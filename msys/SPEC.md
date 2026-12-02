@@ -69,7 +69,7 @@ Formlerne og eksempler står i `notes/L13–L15`. Skriv enhedstest for hver form
 
 ## 9. Tillæg: reference-materiale (lektion "REF")
 - `reference/timer-register-tables.json` er **kilde til sandhed for kalkulatorerne og register-hjælperen**: CS-/prescaler-koder pr. timer (Timer 2 afviger: 32 og 128), WGM-modes og TOP for 8-bit og 16-bit timere, COM-tabeller (non-PWM, Fast, Phase Correct), OC-pins, T-pins, flag-registre, ISR-vektornavne, ISC-koder og formler. Brug den i stedet for at hårdkode tabeller. Skriv enhedstest, der tjekker mod den.
-- `notes/REF-timere-hargaard.md` og `notes/REF-ekstra-noter-og-fejl.md` vises under lektionen "Reference". Den sidste indeholder en **fejlliste** over uofficielle studienoter (fx forkerte OC-pins og prescalere); vis den som advarselsboks.
-- `questions/REF.json` (24 spørgsmål) dækker Hargaards timer-note, ASCII-tricks, hex-filer, ADC-successiv approximation m.m.
-- Kalkulatoren for PWM skal have en vælger: **ikke-inverterende (COM = 10): duty = OCR/TOP** og **inverterende (COM = 11): duty = 1 − OCR/TOP**. Phase Correct-frekvens: vis begge formler (slides: N·2·(TOP+1); Hargaard/databog: N·2·TOP) med en tydelig note.
+- `notes/REF-timere.md` og `notes/REF-ekstra-noter-og-fejl.md` vises under lektionen "Reference". Den sidste indeholder en **fejlliste** over uofficielle studienoter (fx forkerte OC-pins og prescalere); vis den som advarselsboks.
+- `questions/REF.json` (24 spørgsmål) dækker timer-noten, ASCII-tricks, hex-filer, ADC-successiv approximation m.m.
+- Kalkulatoren for PWM skal have en vælger: **ikke-inverterende (COM = 10): duty = OCR/TOP** og **inverterende (COM = 11): duty = 1 − OCR/TOP**. Phase Correct-frekvens: vis begge formler (slides: N·2·(TOP+1); timer-note/databog: N·2·TOP) med en tydelig note.
 - Vis ved spørgsmål om knapper en hjælpetekst: "SW0–SW7 (PORTA)" er ikke det samme som tælleknappen T0 = PD7 (også kaldt SW0) eller INT2/INT3-knapperne på PD2/PD3.

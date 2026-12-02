@@ -1,4 +1,4 @@
-# Reference – Timere på Mega2560 (efter Henning Hargaards note, 2016)
+# Reference – Timere på Mega2560 (efter timer-noten "Mega2560 Timers", 2016)
 
 > Kilde: "Mega2560 Timers" (28 s.). Supplerer L13–L15. **[ny]** = min uddybning. Registertabeller ligger maskinlæsbart i `reference/timer-register-tables.json`.
 
@@ -39,7 +39,7 @@ Metode (polling):
 5. Nulstil flaget ved at **skrive 1 til det**: `TIFRn = (1<<TOVn);`
 
 `Delay = (MAX+1 − x) · N / f_cpu` og `x = (MAX+1) − T · f_cpu / N`. **Længste delay:** x = 0 og N = 1024 → Timer 0: 16,384 ms; Timer 1: 4,194 s (ved 16 MHz).
-**Hargaards eksempel (3 s på Timer 1):** 16 MHz / 1024 = 15625 ticks/s → `TCNT1 = 65536 − (3·15625) = 18661; TCCR1A = 0; TCCR1B = 0b00000101;`.
+**Timer-notens eksempel (3 s på Timer 1):** 16 MHz / 1024 = 15625 ticks/s → `TCNT1 = 65536 − (3·15625) = 18661; TCCR1A = 0; TCCR1B = 0b00000101;`.
 **Lavest mulige frekvens for et firkantsignal** = 1 / (2 · længste delay) ≈ 0,119 Hz på Timer 1. Faktoren 2 kommer af, at signalet skal toggle to gange pr. periode.
 **Hvorfor skrive 1 for at nulstille?** Flaget kan kun sættes af hardwaren og nulstilles af software, og det gøres ved at skrive 1. **[ny]** Brug derfor `TIFRn = (1<<TOVn)` og **ikke** `|=`: `|=` læser først hele registeret og skriver 1 tilbage til *alle* flag, der tilfældigvis er sat, og nulstiller dem ved et uheld.
 
@@ -58,8 +58,8 @@ COM-tabel (ikke-PWM): 00 frakoblet · 01 toggle · 10 clear · 11 set (ved compa
 
 ## 7. PWM mode (variabel duty cycle)
 Vigtigste opdeling: **Fast PWM** (tæller kun opad) og **ikke-fast** (Phase Correct / Phase-and-Frequency Correct: tæller op og ned).
-- **Fast PWM:** `f = f_cpu / (N · (1 + TOP))`. Figuren viser et signal sat ved match og nulstillet ved TOP, så **Hargaards duty = 1 − OCRn/TOP** (COM = 11, *inverterende*). Med COM = 10 (*ikke-inverterende*, clear ved match, set ved BOTTOM) er duty = **OCRn/TOP** (slidenes formel). Samme formel, to COM-valg.
-- **Phase Correct:** `f = f_cpu / (N · 2 · TOP)` (Hargaard og databog). **Slidene bruger N·2·(TOP+1)** *(se L15-noten)*. Forskellen er under 0,5 % ved 8 bit. Duty = 1 − OCRn/TOP i Hargaards figur.
+- **Fast PWM:** `f = f_cpu / (N · (1 + TOP))`. Figuren viser et signal sat ved match og nulstillet ved TOP, så **timer-notens duty = 1 − OCRn/TOP** (COM = 11, *inverterende*). Med COM = 10 (*ikke-inverterende*, clear ved match, set ved BOTTOM) er duty = **OCRn/TOP** (slidenes formel). Samme formel, to COM-valg.
+- **Phase Correct:** `f = f_cpu / (N · 2 · TOP)` (timer-noten og databog). **Slidene bruger N·2·(TOP+1)** *(se L15-noten)*. Forskellen er under 0,5 % ved 8 bit. Duty = 1 − OCRn/TOP i timer-notens figur.
 - **TOP afhænger af mode!** 8-bit: 0xFF eller OCRA. 16-bit: 0x00FF / 0x01FF / 0x03FF (8/9/10-bit), ICRn eller OCRnA.
 
 **Alle WGM-modes (16-bit timere):**

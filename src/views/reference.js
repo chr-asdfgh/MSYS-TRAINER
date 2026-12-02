@@ -13,7 +13,7 @@
       : s === 'databog'
         ? '<span class="badge slide" title="Fra databogen / AVR instruction set manual">databog</span>'
         : s === 'ref'
-          ? '<span class="badge" title="reference/timer-register-tables.json (Hargaards timer-note + noter)">REF-tabel</span>'
+          ? '<span class="badge" title="reference/timer-register-tables.json (timer-noten + noter)">REF-tabel</span>'
           : '<span class="badge ny" title="C-standarden / avr-gcc">C</span>';
 
   // Timer tables built directly from reference/timer-register-tables.json (SPEC §9).
@@ -125,7 +125,7 @@
     ]);
     main.innerHTML = `
       <h1>Opslag: timere, C og assembly</h1>
-      <p class="lead">Tabeller, formler, variabeltyper, operatorer og instruktioner samlet ét sted. ${srcBadge('ref')} kommer fra reference-tabellen (Hargaards timer-note), ${srcBadge('noter')} står i dine noter, ${srcBadge('databog')} er fra databogen / instruction set manual, ${srcBadge('C')} er C-standarden / avr-gcc.</p>
+      <p class="lead">Tabeller, formler, variabeltyper, operatorer og instruktioner samlet ét sted. ${srcBadge('ref')} kommer fra reference-tabellen (timer-noten), ${srcBadge('noter')} står i dine noter, ${srcBadge('databog')} er fra databogen / instruction set manual, ${srcBadge('C')} er C-standarden / avr-gcc.</p>
       <div class="actions" style="margin-top:0">${sections.map(([id, label]) => `<a class="btn small" href="#/opslag" data-jump="${id}">${esc(label)}</a>`).join('')}</div>
       <div class="field" style="max-width:420px"><label for="ref-search">Søg i tabellerne</label><input type="text" id="ref-search" placeholder="fx BRNE, uint16_t, &amp;&amp;, SBI" autocomplete="off" spellcheck="false"></div>
       ${sections.map((s) => s[2]).join('')}`;

@@ -38,9 +38,21 @@ function buildBundle(files) {
   );
 }
 
+// Files in content/ that no longer exist in msys/ (e.g. after a rename).
+function staleFiles(files) {
+  const wanted = new Set(files);
+  const stale = [];
+  for (const dir of ['notes', 'questions', 'reference']) {
+    const d = path.join(DST, dir);
+    if (!fs.existsSync(d)) continue;
+    for (const f of fs.readdirSync(d)) if (!wanted.has(`${dir}/${f}`)) stale.push(`${dir}/${f}`);
+  }
+  return stale;
+}
+
 function check() {
   const { files } = listSourceFiles();
-  const problems = [];
+  const problems = staleFiles(files).map((rel) => `not in msys/ any more: content/${rel}`);
   for (const rel of files) {
     const a = path.join(SRC, rel);
     const b = path.join(DST, rel);
@@ -55,6 +67,7 @@ function check() {
 
 function sync() {
   const { files } = listSourceFiles();
+  for (const rel of staleFiles(files)) fs.unlinkSync(path.join(DST, rel));
   for (const rel of files) {
     const dst = path.join(DST, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });

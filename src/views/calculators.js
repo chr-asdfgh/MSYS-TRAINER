@@ -250,7 +250,7 @@
       const val = r.values;
       let summary =
         v.kind === 'phase'
-          ? stat('Frekvens (slides, N·2·(TOP+1))', F.si(val.f, 'Hz'), true) + stat('Frekvens (Hargaard/databog, N·2·TOP)', F.si(val.fDatasheet, 'Hz'), true)
+          ? stat('Frekvens (slides, N·2·(TOP+1))', F.si(val.f, 'Hz'), true) + stat('Frekvens (timer-note/databog, N·2·TOP)', F.si(val.fDatasheet, 'Hz'), true)
           : stat('PWM-frekvens', F.si(val.f, 'Hz'), true);
       summary += stat('Periode', F.si(val.period, 's'));
       if (val.duty != null) summary += stat('Duty', F.pct(val.duty)) + stat('Gennemsnit (5 V)', F.si(val.vAvg, 'V'));
@@ -542,7 +542,7 @@
       if (val.kind === 'ctc' && val.fMatch != null) summary += stat('f_match', F.si(val.fMatch, 'Hz'), true) + stat('f på ben (toggle)', F.si(val.fPin, 'Hz'));
       if ((val.kind === 'fast' || val.kind === 'phase') && val.f != null) {
         summary += val.kind === 'phase'
-          ? stat('Frekvens (slides)', F.si(val.f, 'Hz'), true) + stat('Frekvens (Hargaard/databog)', F.si(val.fDatasheet, 'Hz'), true)
+          ? stat('Frekvens (slides)', F.si(val.f, 'Hz'), true) + stat('Frekvens (timer-note/databog)', F.si(val.fDatasheet, 'Hz'), true)
           : stat('PWM-frekvens', F.si(val.f, 'Hz'), true);
         for (const ch of Object.keys(val.channels)) if (val.channels[ch].duty != null) summary += stat(`Duty OC${t.n}${ch}`, F.pct(val.channels[ch].duty));
       }

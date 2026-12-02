@@ -1,4 +1,4 @@
-"""REF questions (from Hargaard timer note + student AVR cheat-sheets) and reference/timer-register-tables.json. Numbers asserted."""
+"""REF questions (from the "Mega2560 Timers" note + student AVR cheat-sheets) and reference/timer-register-tables.json. Numbers asserted."""
 import json, os
 B = os.path.dirname(os.path.abspath(__file__))
 LET = "ABCDEFG"; X = "Forkert, se forklaringen."; F = 16_000_000
@@ -26,14 +26,14 @@ assert F / 8 == 2e6 and 1 / 2e6 == 5e-7 and 1 / (F / 256) == 16e-6 and 1 / (F / 
 Q = [
  mcq("REF-01","timer-delay",3,"Timer 1, Normal mode, N = 1024, f_cpu = 16 MHz. Hvilken startværdi i TCNT1 giver 3 sekunder til overflow?",
   [("18661","Rigtigt: 15625 ticks/s · 3 s = 46875; 65536 − 46875 = 18661."),("46875","Det er antal ticks, ikke startværdien."),("15625","Det er ticks pr. sekund."),("65536 − 15625 = 49911","Det giver 1 sekund.")],0,
-  "x = (MAX+1) − T·f_cpu/N. Samme eksempel står i Hargaards T1Delay-funktion: `TCNT1 = 65536-(3*15625);`."),
+  "x = (MAX+1) − T·f_cpu/N. Samme eksempel står i timer-notens T1Delay-funktion: `TCNT1 = 65536-(3*15625);`."),
  mcq("REF-02","timer-delay",2,"Hvad er den længste forsinkelse Timer 1 kan give i Normal mode ved 16 MHz?",
   [("4,194 s (TCNT1 = 0, N = 1024)","Rigtigt: 65536 · 1024 / 16 MHz."),("16,384 ms","Det er Timer 0 med N = 1024."),("262 ms","Det er N = 64."),("65,5 ms","Det ville kræve en tick på 1 µs (N = 16), som ikke findes.")],0,
   "Længste delay: TCNT = 0 og største prescaler (1024)."),
  mcq("REF-03","timer-delay",2,"Hvad er den længste forsinkelse Timer 0 (8 bit) kan give i Normal mode ved 16 MHz?",
   [("16,384 ms","Rigtigt: 256 · 1024 / 16 MHz."),("4,19 s","Det er Timer 1."),("1 ms","Kan ikke være, 8 bit og N = 1024 giver længere."),("256 µs","Det er N = 1.")],0,"8 bit: 256 ticks; tick = 64 µs ved N = 1024."),
  mcq("REF-04","timer-delay",3,"Hvad er den laveste frekvens, et firkantsignal kan have, hvis det laves med Timer 1 i Normal mode (16 MHz)?",
-  [("ca. 0,12 Hz","Rigtigt: 1 / (2 · 4,194 s)."),("ca. 0,24 Hz","Glemt faktor 2: signalet skal toggle to gange pr. periode."),("ca. 15 Hz","X"),("ca. 1 Hz","X")],0,"F_sqw = 1 / (2 · delay) (Hargaards noter)."),
+  [("ca. 0,12 Hz","Rigtigt: 1 / (2 · 4,194 s)."),("ca. 0,24 Hz","Glemt faktor 2: signalet skal toggle to gange pr. periode."),("ca. 15 Hz","X"),("ca. 1 Hz","X")],0,"F_sqw = 1 / (2 · delay) (timer-noten)."),
  mcq("REF-05","timer-tick",1,"Hvor lang er én timer-tick ved f_cpu = 16 MHz og prescaler 256?",
   [("16 µs","Rigtigt: 1 / 62,5 kHz."),("4 µs","Det er N = 64."),("64 µs","Det er N = 1024."),("62,5 ns","Det er N = 1.")],0,"Tabel: N = 8 → 0,5 µs · 64 → 4 µs · 256 → 16 µs · 1024 → 64 µs."),
  mcq("REF-06","timer-hardware",2,"Hvilken port-pin er tælleindgangen T0 (ekstern clock) på Mega2560?",
@@ -46,14 +46,14 @@ Q = [
  mcq("REF-09","timer-hardware",2,"CSn2:0 = 110 i TCCRnB. Hvad betyder det?",
   [("Ekstern clock på Tn-benet, tæl på faldende kant","Rigtigt. 111 = stigende kant."),("Prescaler 256","Det er 100."),("Timeren er stoppet","Det er 000."),("Prescaler 1024","Det er 101.")],0,"CS 000 stop, 001 /1, 010 /8, 011 /64, 100 /256, 101 /1024, 110 ext falling, 111 ext rising."),
  mcq("REF-10","timer-hardware",2,"Hvilke ben er OC-benene for Timer 3 (A, B, C)?",
-  [("PE3, PE4, PE5","Rigtigt. (Timer 4: PH3–PH5, Timer 5: PL3–PL5, Timer 1: PB5–PB7.)"),("PE5, PE6, PE7","Forkert: det står i et uofficielt notedokument, men databogen siger PE3–PE5."),("PB5, PB6, PB7","Det er Timer 1."),("PH3, PH4, PH5","Det er Timer 4.")],0,"Hargaards timer-note s. 11 og datablad. Husk at sætte DDR til udgang."),
+  [("PE3, PE4, PE5","Rigtigt. (Timer 4: PH3–PH5, Timer 5: PL3–PL5, Timer 1: PB5–PB7.)"),("PE5, PE6, PE7","Forkert: det står i et uofficielt notedokument, men databogen siger PE3–PE5."),("PB5, PB6, PB7","Det er Timer 1."),("PH3, PH4, PH5","Det er Timer 4.")],0,"Timer-noten s. 11 og datablad. Husk at sætte DDR til udgang."),
  mcq("REF-11","pwm",3,"Timer 0 Fast PWM, TOP = 255, OCR0A = 64, COM0A1:0 = 11 (inverterende). Hvad er duty cycle (høj-tid)?",
-  [("ca. 74,9 %","Rigtigt: 1 − 64/255. Inverterende: sæt ved match, nulstil ved BOTTOM."),("ca. 25,1 %","Det er ikke-inverterende (COM = 10): clear ved match."),("50 %","X"),("100 %","X")],0,"Hargaard: Duty = 1 − OCRn/TOP (figuren viser et signal der sættes ved match). Slides: OCR/TOP ved COM = 10."),
+  [("ca. 74,9 %","Rigtigt: 1 − 64/255. Inverterende: sæt ved match, nulstil ved BOTTOM."),("ca. 25,1 %","Det er ikke-inverterende (COM = 10): clear ved match."),("50 %","X"),("100 %","X")],0,"Timer-noten: Duty = 1 − OCRn/TOP (figuren viser et signal der sættes ved match). Slides: OCR/TOP ved COM = 10."),
  mcq("REF-12","pwm",3,"Fast PWM, 10 bit (Timer 1, mode 7), N = 8, f_cpu = 16 MHz. Hvad er PWM-frekvensen?",
   [("1953,125 Hz","Rigtigt: 16 MHz / (8 · 1024)."),("1953,125 kHz","Forkert enhed."),("1,95 Hz","Kommatal-/enhedsfejl: 1953 Hz, ikke 1,95 Hz."),("15,6 kHz","X")],0,"Fast PWM: f = f_cpu / (N · (1 + TOP)), TOP = 1023."),
- mcq("REF-13","pwm",3,"Phase Correct PWM 8 bit (TOP = 255), N = 64, 16 MHz. Hvad er frekvensen efter Hargaards formel `f = f_cpu / (N · 2 · TOP)`?",
+ mcq("REF-13","pwm",3,"Phase Correct PWM 8 bit (TOP = 255), N = 64, 16 MHz. Hvad er frekvensen efter timer-notens formel `f = f_cpu / (N · 2 · TOP)`?",
   [("ca. 490,2 Hz","Rigtigt: 16 MHz / (64 · 2 · 255)."),("ca. 488,3 Hz","Det giver slidens variant (N · 2 · (TOP+1))."),("ca. 976,6 Hz","Det er Fast PWM."),("ca. 245 Hz","X")],0,
-  "Databogen og Hargaard bruger N·2·TOP; slides bruger N·2·(TOP+1). Forskellen er 0,4 %. Svar efter den formel opgaven angiver."),
+  "Databogen og timer-noten bruger N·2·TOP; slides bruger N·2·(TOP+1). Forskellen er 0,4 %. Svar efter den formel opgaven angiver."),
  mcq("REF-14","pwm",3,"Hvilken konfiguration giver Timer 1 i mode 14 (Fast PWM, TOP = ICR1) uden prescaler?",
   [("TCCR1A = 0b00000010; TCCR1B = 0b00011001","Rigtigt: WGM13:0 = 1110 → WGM11 = 1 (TCCR1A), WGM13 + WGM12 = 1 (TCCR1B bit 4,3), CS10 = 1."),("TCCR1A = 0b00000011; TCCR1B = 0b00001001","Det giver WGM = 0111: mode 7 (Fast PWM 10-bit)."),("TCCR1A = 0b00000000; TCCR1B = 0b00001001","Det giver WGM = 0100: mode 4 (CTC)."),("TCCR1A = 0b00000010; TCCR1B = 0b00000001","Det giver WGM = 0010: mode 2 (Phase Correct 9-bit).")],0,
   "WGM-bits er delt: WGM11:10 i TCCR1A bit 1:0 og WGM13:12 i TCCR1B bit 4:3."),
@@ -62,9 +62,9 @@ Q = [
  mcq("REF-16","pwm",2,"Hvor mange PWM-signaler kan Timer 1 lave samtidigt, med forskellig duty cycle?",
   [("3 (OC1A, OC1B, OC1C)","Rigtigt: systemerne A, B og C har hver sit OCR og waveform generator."),("1","X"),("2","Det er Timer 0 og 2."),("6","X")],0,"Timer 0/2: to systemer (A, B). Timer 1/3/4/5: tre systemer (A, B, C). De deler dog samme TOP og frekvens."),
  mcq("REF-17","pwm",3,"I hvilken Fast PWM-mode kan OC1A IKKE bruges til PWM, fordi OCR1A er TOP?",
-  [("Mode 15 (Fast PWM, TOP = OCR1A)","Rigtigt: her kan OC1A kun toggle (COM1A = 01); brug OC1B/OC1C til PWM."),("Mode 14","TOP = ICR1, så OCR1A er fri."),("Mode 5","TOP = 0x00FF."),("Mode 4","CTC.")],0,"Hargaards COM-tabel: WGM13:0 = 14 eller 15 + COM = 01 → toggle OC1A."),
+  [("Mode 15 (Fast PWM, TOP = OCR1A)","Rigtigt: her kan OC1A kun toggle (COM1A = 01); brug OC1B/OC1C til PWM."),("Mode 14","TOP = ICR1, så OCR1A er fri."),("Mode 5","TOP = 0x00FF."),("Mode 4","CTC.")],0,"Timer-notens COM-tabel: WGM13:0 = 14 eller 15 + COM = 01 → toggle OC1A."),
  mcq("REF-18","tid-fra-cyklusser",1,"Hvad skal du sikre dig, før en OC-pin (fx OC1A) kan vise CTC-/PWM-signalet?",
-  [("At pinden er sat som udgang (DDRB bit 5 = 1)","Rigtigt: ellers kommer signalet ikke ud på benet."),("At interrupts er aktiveret","Ikke nødvendigt."),("At timeren er 8 bit","X"),("At PORTB bit 5 er 0","X")],0,"Hargaard: 'Det er vigtigt at huske at sætte det anvendte OC-ben op til at være en udgang.'"),
+  [("At pinden er sat som udgang (DDRB bit 5 = 1)","Rigtigt: ellers kommer signalet ikke ud på benet."),("At interrupts er aktiveret","Ikke nødvendigt."),("At timeren er 8 bit","X"),("At PORTB bit 5 er 0","X")],0,"Timer-noten: 'Det er vigtigt at huske at sætte det anvendte OC-ben op til at være en udgang.'"),
  mcq("REF-19","ascii",2,"Hvordan laver man ASCII-tegnet '7' (0x37) om til tallet 7, og tallet 5 om til '5'?",
   [("AND 0x0F og OR 0x30","Rigtigt: maskér øvre nibble væk / sæt '3' i øvre nibble."),("OR 0x0F og AND 0x30","Omvendt."),("Træk 0x30 fra begge veje","Virker kun den ene vej."),("EOR 0xFF","X")],0,"ASCII '0'–'9' = 0x30–0x39."),
  mcq("REF-20","ascii",2,"Hvilken bit skifter et bogstav mellem stort og lille i ASCII?",
@@ -85,7 +85,7 @@ print("REF", len(Q))
 
 # ---------------- reference tables for the calculators
 ref = {
- "_comment": "Kilde: Hargaard 'Mega2560 Timers' (2016) + noter L11-L19. Bruges af timer-lommeregnerne og register-hjælperen.",
+ "_comment": "Kilde: timer-noten 'Mega2560 Timers' (2016) + noter L11-L19. Bruges af timer-lommeregnerne og register-hjælperen.",
  "f_cpu_default_hz": 16000000,
  "timers": {
   "0": {"bits": 8, "tccrA": "TCCR0A", "tccrB": "TCCR0B", "tcnt": "TCNT0", "tifr": "TIFR0", "timsk": "TIMSK0", "t_pin": "PD7",
@@ -132,7 +132,7 @@ ref = {
   "normal_delay": "(MAX+1 - x) * N / f_cpu", "normal_start": "x = (MAX+1) - T * f_cpu / N", "max_8bit": 256, "max_16bit": 65536,
   "ctc_match_freq": "f_cpu / (N * (1 + OCR))", "ctc_pin_freq_toggle": "f_cpu / (2 * N * (1 + OCR))", "ctc_ocr": "f_cpu / (2 * N * f) - 1",
   "fast_pwm_freq": "f_cpu / (N * (1 + TOP))", "phase_correct_freq_slides": "f_cpu / (N * 2 * (1 + TOP))",
-  "phase_correct_freq_hargaard_datasheet": "f_cpu / (N * 2 * TOP)",
+  "phase_correct_freq_datasheet": "f_cpu / (N * 2 * TOP)",
   "duty_non_inverting": "OCR / TOP", "duty_inverting": "1 - OCR / TOP",
   "square_wave_from_delay": "f = 1 / (2 * delay)",
   "ubrr": "f_cpu / (16 * baud) - 1", "baud": "f_cpu / (16 * (UBRR + 1))",

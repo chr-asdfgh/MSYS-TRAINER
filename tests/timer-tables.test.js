@@ -73,6 +73,6 @@ test('formulas in the JSON are the ones the calculators use', () => {
   assert.strictEqual(J.formulas.ctc_pin_freq_toggle, 'f_cpu / (2 * N * (1 + OCR))');
   assert.strictEqual(J.formulas.fast_pwm_freq, 'f_cpu / (N * (1 + TOP))');
   assert.strictEqual(J.formulas.phase_correct_freq_slides, 'f_cpu / (N * 2 * (1 + TOP))');
-  assert.strictEqual(J.formulas.phase_correct_freq_hargaard_datasheet, 'f_cpu / (N * 2 * TOP)');
+  assert.strictEqual(J.formulas.phase_correct_freq_datasheet, 'f_cpu / (N * 2 * TOP)');
   assert.strictEqual(J.formulas.duty_inverting, '1 - OCR / TOP');
 });

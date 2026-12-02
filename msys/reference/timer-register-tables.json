@@ -1,5 +1,5 @@
 {
- "_comment": "Kilde: Hargaard 'Mega2560 Timers' (2016) + noter L11-L19. Bruges af timer-lommeregnerne og register-hjælperen.",
+ "_comment": "Kilde: timer-noten 'Mega2560 Timers' (2016) + noter L11-L19. Bruges af timer-lommeregnerne og register-hjælperen.",
  "f_cpu_default_hz": 16000000,
  "timers": {
   "0": {
@@ -275,7 +275,7 @@
   "ctc_ocr": "f_cpu / (2 * N * f) - 1",
   "fast_pwm_freq": "f_cpu / (N * (1 + TOP))",
   "phase_correct_freq_slides": "f_cpu / (N * 2 * (1 + TOP))",
-  "phase_correct_freq_hargaard_datasheet": "f_cpu / (N * 2 * TOP)",
+  "phase_correct_freq_datasheet": "f_cpu / (N * 2 * TOP)",
   "duty_non_inverting": "OCR / TOP",
   "duty_inverting": "1 - OCR / TOP",
   "square_wave_from_delay": "f = 1 / (2 * delay)",

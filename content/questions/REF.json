@@ -32,7 +32,7 @@
    }
   ],
   "answer": "A",
-  "explanation": "x = (MAX+1) − T·f_cpu/N. Samme eksempel står i Hargaards T1Delay-funktion: `TCNT1 = 65536-(3*15625);`."
+  "explanation": "x = (MAX+1) − T·f_cpu/N. Samme eksempel står i timer-notens T1Delay-funktion: `TCNT1 = 65536-(3*15625);`."
  },
  {
   "id": "REF-02",
@@ -137,7 +137,7 @@
    }
   ],
   "answer": "A",
-  "explanation": "F_sqw = 1 / (2 · delay) (Hargaards noter)."
+  "explanation": "F_sqw = 1 / (2 · delay) (timer-noten)."
  },
  {
   "id": "REF-05",
@@ -347,7 +347,7 @@
    }
   ],
   "answer": "A",
-  "explanation": "Hargaards timer-note s. 11 og datablad. Husk at sætte DDR til udgang."
+  "explanation": "Timer-noten s. 11 og datablad. Husk at sætte DDR til udgang."
  },
  {
   "id": "REF-11",
@@ -382,7 +382,7 @@
    }
   ],
   "answer": "A",
-  "explanation": "Hargaard: Duty = 1 − OCRn/TOP (figuren viser et signal der sættes ved match). Slides: OCR/TOP ved COM = 10."
+  "explanation": "Timer-noten: Duty = 1 − OCRn/TOP (figuren viser et signal der sættes ved match). Slides: OCR/TOP ved COM = 10."
  },
  {
   "id": "REF-12",
@@ -427,7 +427,7 @@
   "slide": null,
   "topic": "pwm",
   "difficulty": 3,
-  "question": "Phase Correct PWM 8 bit (TOP = 255), N = 64, 16 MHz. Hvad er frekvensen efter Hargaards formel `f = f_cpu / (N · 2 · TOP)`?",
+  "question": "Phase Correct PWM 8 bit (TOP = 255), N = 64, 16 MHz. Hvad er frekvensen efter timer-notens formel `f = f_cpu / (N · 2 · TOP)`?",
   "code": null,
   "options": [
    {
@@ -452,7 +452,7 @@
    }
   ],
   "answer": "A",
-  "explanation": "Databogen og Hargaard bruger N·2·TOP; slides bruger N·2·(TOP+1). Forskellen er 0,4 %. Svar efter den formel opgaven angiver."
+  "explanation": "Databogen og timer-noten bruger N·2·TOP; slides bruger N·2·(TOP+1). Forskellen er 0,4 %. Svar efter den formel opgaven angiver."
  },
  {
   "id": "REF-14",
@@ -592,7 +592,7 @@
    }
   ],
   "answer": "A",
-  "explanation": "Hargaards COM-tabel: WGM13:0 = 14 eller 15 + COM = 01 → toggle OC1A."
+  "explanation": "Timer-notens COM-tabel: WGM13:0 = 14 eller 15 + COM = 01 → toggle OC1A."
  },
  {
   "id": "REF-18",
@@ -627,7 +627,7 @@
    }
   ],
   "answer": "A",
-  "explanation": "Hargaard: 'Det er vigtigt at huske at sætte det anvendte OC-ben op til at være en udgang.'"
+  "explanation": "Timer-noten: 'Det er vigtigt at huske at sætte det anvendte OC-ben op til at være en udgang.'"
  },
  {
   "id": "REF-19",

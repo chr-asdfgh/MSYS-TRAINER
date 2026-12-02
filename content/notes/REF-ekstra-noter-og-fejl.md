@@ -1,6 +1,6 @@
 # Reference – Ekstra noter (AVR-regneark/studienoter) og kendte fejl i dem
 
-> Kilde: fire uofficielle Word-noter (gratis studienoter) + Hargaards timer-note. **[ny]** = min tilføjelse. Brug dem som genopfriskning, men **tjek mod slides/databog**, da de indeholder fejl (liste nederst).
+> Kilde: fire uofficielle Word-noter (gratis studienoter) + timer-noten "Mega2560 Timers". **[ny]** = min tilføjelse. Brug dem som genopfriskning, men **tjek mod slides/databog**, da de indeholder fejl (liste nederst).
 
 ## 1. Tal og koder (fra "AVR Microcontroller and Embedded Systems")
 - Samme tal, fire skrivemåder: `0b01001100 = 0x4C = 76 = 'L'`.

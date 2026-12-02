@@ -337,7 +337,7 @@ async function main() {
     await go('#/');
     check((await evaluate("return document.querySelectorAll('.card').length")) === 16, '16 lektionskort (inkl. REF)');
     await go('#/lektion/REF/noter');
-    check(await evaluate("return document.querySelector('h1').textContent.includes('Reference: timere (Hargaard)')"), 'REF-lektion med titel fra manifest');
+    check(await evaluate("return document.querySelector('h1').textContent.includes('Reference: timere og ekstra noter')"), 'REF-lektion med titel fra manifest');
     check(await evaluate("const b = document.querySelector('.callout.warn.error-list'); return !!b && b.innerText.includes('Kendte fejl') && b.innerText.includes('PE3, PE4, PE5')"), 'fejllisten vises som advarselsboks');
     check(await evaluate("return document.querySelectorAll('article.md').length === 2"), 'begge REF-noter vises');
     await evaluate("APP.practice.createSession('ref6', { title: 'T', ids: ['REF-06'], href: '#/ov/ref6' });");
@@ -354,7 +354,7 @@ async function main() {
     check((await evaluate(resultText)).includes('74,9'), 'PWM: inverterende giver 1 − 64/255 = 74,9 %');
     await evaluate(`{ const r = document.querySelector('input[name=kind][value=phase]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }`);
     const pc = await evaluate(resultText);
-    check(pc.includes('488,28') && pc.includes('490,2') && pc.includes('Hargaard'), 'Phase Correct: begge formler vises (488,28 og 490,2 Hz)');
+    check(pc.includes('488,28') && pc.includes('490,2') && pc.includes('timer-note'), 'Phase Correct: begge formler vises (488,28 og 490,2 Hz)');
 
     console.log('Opslag');
     await go('#/opslag');

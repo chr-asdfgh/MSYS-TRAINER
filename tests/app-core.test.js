@@ -112,7 +112,7 @@ test('content index: 16 lessons, 249 questions, ASM/REF titles, notes headings',
   const idx = buildIndex(data);
   assert.strictEqual(idx.lessons.length, 16);
   assert.strictEqual(Object.keys(idx.questionById).length, 249);
-  assert.strictEqual(idx.lessonById.REF.title, 'Reference: timere (Hargaard) og ekstra noter');
+  assert.strictEqual(idx.lessonById.REF.title, 'Reference: timere og ekstra noter');
   assert.strictEqual(idx.lessonById.ASM.title, 'Assembly ↔ C og timere fra kode');
   assert.strictEqual(idx.lessonById.L13.shortTitle, 'Timere i Normal Mode (ATmega2560)');
   assert.strictEqual(idx.lessonById['L05-06'].shortTitle, 'Assembly, statusregister og delays');

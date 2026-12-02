@@ -121,10 +121,10 @@
  },
  {
   "lesson": "REF",
-  "title": "Reference: timere (Hargaard) og ekstra noter",
+  "title": "Reference: timere og ekstra noter",
   "questions": "questions/REF.json",
   "notes": [
-   "notes/REF-timere-hargaard.md",
+   "notes/REF-timere.md",
    "notes/REF-ekstra-noter-og-fejl.md"
   ],
   "data": [
