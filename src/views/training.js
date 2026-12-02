@@ -15,6 +15,7 @@
     };
     add('Assembly: cyklusser og løkketid', 'Tæl cyklusser i assemblykode, fra lige kode til indlejrede løkker, tid og baglæns.', TRAIN.asm && TRAIN.asm.LEVELS);
     add('AVR C: timing og typer', 'Tid og frekvens ud fra C-timerkode, hvor mange gange en løkke kører, og hvad der sker ved overløb.', TRAIN.c && TRAIN.c.KINDS);
+    add('Stack: PUSH, POP, CALL og RET', 'SP, hvad der ligger hvor i RAM, returadresser og typiske stack-fejl. Brug Stack-visualiseren til at se det trin for trin.', TRAIN.stack && TRAIN.stack.KINDS);
     add('Talsystemer og bits', 'Binær, hex, decimal, 2-komplement, addition med flag, BCD og bitoperationer.', TRAIN.num && TRAIN.num.KINDS);
     return out;
   }
@@ -97,7 +98,8 @@
       after = `
         <div class="result-banner ${ok ? 'ok' : 'bad'}">${ok ? '✓ Rigtigt!' : '✗ Ikke rigtigt'}</div>
         ${ex.annotated ? `<div class="panel"><strong>Koden med cyklusser pr. linje</strong><pre class="code"><code>${md.codeHtml(ex.annotated)}</code></pre></div>` : ''}
-        <div class="panel"><strong>Løsning trin for trin</strong><ol class="steps">${ex.solution.map((s) => `<li>${APP.math.step(s)}</li>`).join('')}</ol></div>
+        <div class="panel"><strong>Løsning trin for trin</strong><ol class="steps">${ex.solution.map((s) => `<li>${ex.plainSolution ? md.renderInline(s) : APP.math.step(s)}</li>`).join('')}</ol></div>
+        ${ex.figures && APP.stackFig ? `<div class="panel">${ex.figures.map((f) => APP.stackFig(f.snap, { title: f.title })).join('')}<div class="actions"><a class="btn" href="#/stak" data-act="visualise">Gå koden igennem i Stack-visualiseren →</a></div></div>` : ''}
         ${(ex.notes || []).map((n) => `<div class="callout info">ℹ ${md.renderInline(n)}</div>`).join('')}
         <div class="actions">
           <a class="btn primary" href="#/traening/${def.kind}" data-act="next">Næste opgave →</a>
@@ -158,6 +160,16 @@
         current[def.kind] = { ex: def.make(TRAIN.rng.newSeed()), values: {}, results: null };
         if (location.hash !== `#/traening/${def.kind}`) location.hash = `#/traening/${def.kind}`;
         else drill(main, { kind: def.kind });
+      });
+    }
+    const vis = main.querySelector('[data-act="visualise"]');
+    if (vis) {
+      vis.addEventListener('click', () => {
+        const sv = APP.stackView.state;
+        sv.exId = null;
+        sv.code = ex.code;
+        sv.retBytes = 2;
+        sv.result = null;
       });
     }
     const nextBtn = main.querySelector('[data-act="next"]');

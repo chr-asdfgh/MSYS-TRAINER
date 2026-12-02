@@ -335,6 +335,13 @@ async function main() {
       }
       return { kinds: kinds.length, problems };`);
     check(allKinds.problems.length === 0, `alle ${allKinds.kinds} opgavetyper: det rigtige svar godkendes (15 opgaver hver)`, allKinds.problems.slice(0, 5));
+    await evaluate(typeAnswer + " APP.training.drill(document.getElementById('main'), { kind: 'stack3', seed: '7' }); const ex = APP.training.current.stack3.ex; document.querySelectorAll('[data-field]').forEach(inp => { inp.value = toInput(ex.fields.find(x => x.id === inp.dataset.field)); inp.dispatchEvent(new Event('input')); }); document.querySelector('[data-act=check]').click();");
+    await sleep(50);
+    await shot('stack-drill');
+    check(await evaluate("return document.querySelector('.stack-fig .is-sp') !== null"), 'stack-opgave: løsningen viser billede af stacken med SP');
+    await evaluate("document.querySelector('[data-act=visualise]').click();");
+    await sleep(150);
+    check(await evaluate("return location.hash === '#/stak' && document.getElementById('sv-intro').textContent.includes('træningsopgave')"), 'stack-opgave: koden kan åbnes i visualiseren');
 
     console.log('Reference (REF)');
     await go('#/');
@@ -374,6 +381,7 @@ async function main() {
     console.log('Stack-visualiser');
     await go('#/stak');
     check(await evaluate("return !!document.querySelector('.stack-fig') && document.querySelectorAll('[data-ex]').length >= 8"), 'stack-visualiser vises med eksempler');
+    await evaluate("document.querySelector('[data-ex=\"pushpop\"]').click();");
     await evaluate("document.querySelector('[data-go=\"last\"]').click();");
     check(await evaluate("return document.getElementById('sv-regs').innerText.includes('0x21FF') && /R21\\s*0x30/.test(document.getElementById('sv-regs').innerText)"), 'PUSH/POP-eksemplet ender med SP = 0x21FF og R21 = 0x30');
     await evaluate("document.querySelector('[data-ex=\"call\"]').click();");

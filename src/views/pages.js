@@ -59,6 +59,11 @@
       text: '255 × 255 passer, hvis begge registre startes med 255. Det største antal gennemløb får man ved at starte med 0 (DEC 0 → 255): **256 × 256 = 65 536**.',
     },
     {
+      lessons: ['L07'],
+      title: 'L07: SP før opsætning',
+      text: 'Noten siger, at SP "peger et tilfældigt sted", hvis den ikke sættes op. Ifølge ATmega2560-databogen er startværdien for SPH:SPL efter reset = RAMEND (0x21FF). På ældre AVR\'er var den 0. Sæt den altid op, som slides siger.',
+    },
+    {
       lessons: ['REF'],
       title: 'Ekstra noter: "differentiel 2,5×"',
       text: 'Formuleringen ved ADC-konverteringstider er uklar: det fremgår ikke, hvad "2,5×" refererer til. Tjek mod slides/databog.',

@@ -142,7 +142,7 @@ SUB:    PUSH R16
   function stackFig(snap, opts) {
     opts = opts || {};
     const RAMEND = S().RAMEND;
-    const written = Object.keys(snap.mem).map(Number);
+    const written = Object.keys(snap.mem).map(Number).filter((a) => a > RAMEND - 64); // ignore variables far below the stack
     let bottom = Math.min(RAMEND - (opts.minRows || 6) + 1, ...(snap.sp != null ? [snap.sp - 1] : []), ...written.map((a) => a - 1));
     bottom = Math.max(bottom, RAMEND - 23);
     const changed = new Set(snap.changed.mem || []);
@@ -188,7 +188,7 @@ SUB:    PUSH R16
   }
 
   function page(main) {
-    const ex = EXAMPLES.find((e) => e.id === state.exId) || EXAMPLES[0];
+    const ex = EXAMPLES.find((e) => e.id === state.exId) || { id: null, code: EXAMPLES[1].code, text: "Koden fra din træningsopgave (2 bytes pr. CALL som på slides). Tryk Næste og følg SP." };
     if (state.code == null) state.code = ex.code;
     if (!state.result) runCode();
     main.innerHTML = `

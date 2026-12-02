@@ -266,6 +266,19 @@
           break;
         }
         snap(idx, `Hop til ${a[0]} (${hex(target, 4)}).`, null);
+      } else if (op === 'STS' || op === 'LDS') {
+        // plain data memory access; shown, but it does not touch SP
+        const addr = val(op === 'STS' ? a[0] : a[1]);
+        const r = regOf(op === 'STS' ? a[1] : a[0]);
+        if (addr == null || r == null) return finish(fail(idx, `Forstår ikke "${L.text}".`));
+        if (op === 'STS') {
+          s.mem[addr] = s.regs[r];
+          s.tags[addr] = `STS (variabel)`;
+          snap(idx, `Skriv R${r} (${fmt(s.regs[r])}) til adresse ${hex(addr, 4)}. SP ændres ikke.`, { mem: [addr] });
+        } else {
+          s.regs[r] = s.mem[addr] == null ? null : s.mem[addr];
+          snap(idx, `R${r} = indholdet af ${hex(addr, 4)} = ${fmt(s.regs[r])}. SP ændres ikke.`, { regs: [r] });
+        }
       } else if (op === 'NOP') {
         snap(idx, 'Ingenting.', null);
       } else if (op === 'SEI' || op === 'CLI') {
