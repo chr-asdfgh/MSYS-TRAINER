@@ -32,6 +32,37 @@
       title: 'Slide 25 vs. slide 422',
       text: 'De to slides er uenige om, hvilke shield-knapper der er INT2/3/4.',
     },
+    // Found while reviewing the content. Listed only; the content itself is not changed.
+    {
+      lessons: ['ASM'],
+      title: 'ASM-25: svar B (SBI TIFR1,0) er også rigtigt',
+      text: 'Spørgsmålet kalder `SBI TIFR1,0` forkert ("read-modify-write"). Databogen for ATmega2560 siger, at SBI/CBI kun påvirker den angivne bit og godt må bruges på flag-registre. TIFR1 ligger på I/O-adresse 0x16 (under 0x20), så SBI virker. Både A og B nulstiller TOV1.',
+    },
+    {
+      lessons: ['REF'],
+      title: 'REF-22: forkert spænding i forklaringen',
+      text: 'Forklaringen skriver "Bit 3: 1,08 V". Med trin 10 mV og bit 6+5 sat (0,96 V) giver bit 3 0,96 + 0,08 = **1,04 V**. Svaret (100 = 0b01100100) er rigtigt.',
+    },
+    {
+      lessons: ['REF'],
+      title: 'REF-18: forkert emne-mærke',
+      text: 'Spørgsmålet handler om, at OC-pinden skal være udgang (DDR), men er mærket med emnet "tid-fra-cyklusser".',
+    },
+    {
+      lessons: ['REF'],
+      title: 'Ekstra noter: include-filens navn',
+      text: 'Der står `.INCLUDE "M2560DEC.INC"`. Filen hedder **m2560def.inc** (def, ikke dec).',
+    },
+    {
+      lessons: ['REF'],
+      title: 'Ekstra noter: "max 255 × 255 = 65 025"',
+      text: '255 × 255 passer, hvis begge registre startes med 255. Det største antal gennemløb får man ved at starte med 0 (DEC 0 → 255): **256 × 256 = 65 536**.',
+    },
+    {
+      lessons: ['REF'],
+      title: 'Ekstra noter: "differentiel 2,5×"',
+      text: 'Formuleringen ved ADC-konverteringstider er uklar: det fremgår ikke, hvad "2,5×" refererer til. Tjek mod slides/databog.',
+    },
   ];
 
   // A notes section whose heading contains "Kendte fejl" (REF-ekstra-noter) is shown as a warning box (SPEC §9).
