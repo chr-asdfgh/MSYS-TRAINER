@@ -1,4 +1,53 @@
-node_modules/
+# --- Archives and raw deliveries (content lives in msys/, copied to content/) ---
 *.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
 msys-complete*/
-.screens/
+
+# --- Original documents that are not part of the app ---
+*.pdf
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+~$*
+
+# --- Dependencies and build output (npm, future .exe packaging) ---
+node_modules/
+dist/
+build/
+out/
+release/
+src-tauri/target/
+*.exe
+*.msi
+
+# --- Logs, test output and temporary files ---
+*.log
+npm-debug.log*
+coverage/
+*.tmp
+*.bak
+*~
+*.swp
+
+# --- Python cache (msys/build_*.py) ---
+__pycache__/
+*.pyc
+
+# --- Editors and operating system ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Local settings and secrets ---
+.env
+.env.*
+.claude/settings.local.json
