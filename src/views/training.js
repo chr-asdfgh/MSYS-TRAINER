@@ -96,7 +96,7 @@
       after = `
         <div class="result-banner ${ok ? 'ok' : 'bad'}">${ok ? '✓ Rigtigt!' : '✗ Ikke rigtigt'}</div>
         ${ex.annotated ? `<div class="panel"><strong>Koden med cyklusser pr. linje</strong><pre class="code"><code>${md.codeHtml(ex.annotated)}</code></pre></div>` : ''}
-        <div class="panel"><strong>Løsning trin for trin</strong><ol class="steps">${ex.solution.map((s) => `<li>${md.codeHtml(s)}</li>`).join('')}</ol></div>
+        <div class="panel"><strong>Løsning trin for trin</strong><ol class="steps">${ex.solution.map((s) => `<li>${APP.math.step(s)}</li>`).join('')}</ol></div>
         ${(ex.notes || []).map((n) => `<div class="callout info">ℹ ${md.renderInline(n)}</div>`).join('')}
         <div class="actions">
           <a class="btn primary" href="#/traening/${def.kind}" data-act="next">Næste opgave →</a>

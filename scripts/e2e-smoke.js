@@ -247,14 +247,17 @@ async function main() {
     console.log('Lommeregnere');
     const setField = (name, value) => `{ const e = document.querySelector('form').elements[${JSON.stringify(name)}]; e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('change', { bubbles: true })); }`;
     const resultText = "return document.querySelector('.results').innerText.replace(/\u00a0/g, ' ')";
+    // formulas are MathML now: compare their text without any whitespace
+    const resultFlat = String.raw`return document.querySelector('.results').textContent.replace(/[\s\u00a0\u2009]/g, '')`;
+    const flat = (x) => x.replace(/[\s\u00a0\u2009]/g, '');
     await go('#/lommeregner/normal');
-    check((await evaluate(resultText)).includes('256 − 250 = 6'), 'Normal: 1 ms, Timer 0, N=64 → 6');
+    check((await evaluate(resultFlat)).includes(flat('256 − 250 = 6')), 'Normal: 1 ms, Timer 0, N=64 → 6');
     await evaluate(setField('timer', '1'));
     await evaluate(setField('N', '256'));
     await evaluate(setField('T', '0,5 s'));
     check((await evaluate(resultText)).includes('34286'), 'Normal: 0,5 s, Timer 1, N=256 → 34286');
     await go('#/lommeregner/ctc');
-    check((await evaluate(resultText)).includes('125 − 1 = 124'), 'CTC: 1 kHz på ben → 124');
+    check((await evaluate(resultFlat)).includes(flat('125 − 1 = 124')), 'CTC: 1 kHz på ben → 124');
     await go('#/lommeregner/pwm');
     check((await evaluate(resultText)).includes('976,56'), 'PWM: 976,56 Hz');
     await go('#/lommeregner/uart');
@@ -268,7 +271,7 @@ async function main() {
     check((await evaluate(resultText)).replace(/\s/g, '').includes('154005'), 'Cyklustæller: preset s. 105 → 154005');
     await go('#/lommeregner/tal');
     const tal = await evaluate(resultText);
-    check(tal.includes('0xD9') && tal.includes('217 = 128 + 64 + 16 + 8 + 1'), 'Talsystemer: 217 → 0xD9 med 2-potenser');
+    check(tal.includes('0xD9') && (await evaluate(resultFlat)).includes(flat('217 = 128 + 64 + 16 + 8 + 1')), 'Talsystemer: 217 → 0xD9 med 2-potenser');
     await go('#/lommeregner/registre');
     check((await evaluate(resultText)).includes('TCCR1B = (1<<WGM12)|(1<<CS11)|(1<<CS10);'), 'Register-hjælper: SPEC-eksemplet');
     await go('#/lommeregner/timerkode');
@@ -358,10 +361,19 @@ async function main() {
 
     console.log('Opslag');
     await go('#/opslag');
-    check((await evaluate("return document.querySelectorAll('.ref-section').length")) === 16, 'opslag har 16 sektioner (8 fra reference-tabellen)');
+    check((await evaluate("return document.querySelectorAll('.ref-section').length")) === 17, 'opslag har 17 sektioner (9 fra reference-tabellen)');
     await evaluate("const s = document.getElementById('ref-search'); s.value = 'brne'; s.dispatchEvent(new Event('input'));");
     const visible = await evaluate("return [...document.querySelectorAll('tr[data-search]')].filter(tr => !tr.classList.contains('hidden')).map(tr => tr.textContent)");
     check(visible.length >= 1 && visible.every((t) => /BRNE/i.test(t)), 'søgning filtrerer rækker', visible);
+
+    console.log('Formler og prescaler-tabel');
+    check(await evaluate("return document.querySelectorAll('#formler math.fm mfrac').length >= 10"), 'Opslag: formler vises som brøker (MathML)');
+    check(await evaluate(String.raw`const t = document.querySelector('#cs tbody'); const x = t.textContent.replace(/\u00a0/g, ' '); return t.rows.length === 8 && x.includes('N = 128') && /4\s?µs/.test(x)`), 'Opslag: CS-tabel med én række pr. kode');
+    check(await evaluate("return !document.querySelector('#timer-oversigt').innerText.includes('·')"), 'Opslag: ingen lange CS-strenge i oversigten');
+    await go('#/lommeregner/normal');
+    check(await evaluate("return document.querySelectorAll('.steps math.fm mfrac').length >= 3 && document.querySelector('.steps msub') !== null"), 'Mellemregning: brøker og f_cpu som subscript');
+    await go('#/lektion/L13/noter');
+    check(await evaluate("return document.querySelectorAll('.formula-block').length >= 2 && document.body.innerText.includes('void T1Delay')"), 'Noter: formelblokke som matematik, C-kode uændret');
 
     console.log('Tema og eksport/import');
     const before = await evaluate('return document.documentElement.dataset.theme');

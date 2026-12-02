@@ -19,25 +19,37 @@
   // Timer tables built directly from reference/timer-register-tables.json (SPEC §9).
   function timerTables() {
     const J = g.MSYS.timers.TABLES;
+    const F = g.MSYS.format;
     const code = (s) => '`' + s + '`';
-    const csText = (p) =>
-      Object.keys(p)
-        .sort()
-        .map((k) => code(k) + ' ' + (p[k] === null ? 'stop' : typeof p[k] === 'number' ? '/' + p[k] : p[k].replace('ext falling', 'ekstern ↓').replace('ext rising', 'ekstern ↑')))
-        .join(' · ');
+    const fcpu = J.f_cpu_default_hz || 16e6;
+    const nList = (p) => Object.values(p).filter((v) => typeof v === 'number').sort((a, b) => a - b);
     const overview = {
       title: 'Timere: registre, prescalere og ben',
-      head: ['Timer', 'Bit', 'Registre', 'CS2:0 → prescaler', 'T-pin', 'OC-pins', 'Kilde'],
+      head: ['Timer', 'Bit', 'Registre', 'Prescalere N', 'T-pin (ekstern clock)', 'OC-pins', 'Kilde'],
       rows: Object.entries(J.timers).map(([n, t]) => [
         'Timer ' + n,
         String(t.bits),
         [t.tccrA, t.tccrB, t.tcnt, t.tifr, t.timsk].map(code).join(' '),
-        csText(t.prescalers),
+        nList(t.prescalers).join(', '),
         t.t_pin ? code(t.t_pin) : 'ingen' + (t.note ? ' (' + t.note + ')' : ''),
         Object.entries(t.oc).map(([ch, p]) => 'OC' + n + ch + ' = ' + code(p)).join(', '),
         'ref',
       ]),
-      notes: ['Timer 2 har sin egen prescaler-liste (32 og 128 findes kun her) og ingen T-pin.'],
+      notes: ['Timer 2 har sin egen prescaler-liste (32 og 128 findes kun her) og ingen T-pin. CS-koderne står i tabellen nedenfor.'],
+    };
+    // One row per CSn2:0 code. Timer 0, 1, 3, 4, 5 share one list; Timer 2 has its own.
+    const csCell = (v, tName) =>
+      v === null ? 'Stoppet (ingen clock)' : typeof v === 'number' ? 'N = ' + v : 'Ekstern clock på ' + tName + ', ' + (/falling/.test(v) ? 'faldende kant' : 'stigende kant');
+    const tick = (v) => (typeof v === 'number' ? F.si(v / fcpu, 's') : '–');
+    const std = J.timers['0'].prescalers;
+    const t2 = J.timers['2'].prescalers;
+    const cs = {
+      title: 'CSn2:0 i TCCRnB: prescaler-koder',
+      head: ['CSn2:0', 'Timer 0, 1, 3, 4, 5', `Tick ved ${F.si(fcpu, 'Hz')}`, 'Timer 2', `Tick ved ${F.si(fcpu, 'Hz')}`, 'Kilde'],
+      rows: Object.keys(std)
+        .sort()
+        .map((k) => [code(k), csCell(std[k], 'Tn-benet'), tick(std[k]), csCell(t2[k], 'T2'), tick(t2[k]), 'ref']),
+      notes: ['Tick = N / f_cpu. Tn-benet: T0 = PD7, T1 = PD6, T3 = PE6, T4 = PH7, T5 = PL2 (se oversigten).'],
     };
     const wgm = (key, bits, title) => ({
       title,
@@ -67,13 +79,48 @@
       head: ['Fra → til', 'Instruktion', 'Kilde'],
       rows: [['ASCII-ciffer → tal', 'digit_to_value'], ['tal → ASCII-ciffer', 'value_to_digit'], ['stort → lille bogstav', 'upper_to_lower'], ['lille → stort bogstav', 'lower_to_upper']].map(([label, k]) => [label, code(J.ascii[k]), 'ref']),
     };
+    const LABELS = {
+      timer_clock: 'Timer-clock',
+      tick: 'Tid pr. tick',
+      normal_delay: 'Delay (Normal mode)',
+      normal_start: 'Startværdi x (Normal mode)',
+      max_8bit: 'MAX+1 (8 bit)',
+      max_16bit: 'MAX+1 (16 bit)',
+      ctc_match_freq: 'CTC match-frekvens (interrupt)',
+      ctc_pin_freq_toggle: 'CTC ben-frekvens (toggle)',
+      ctc_ocr: 'OCR for ønsket ben-frekvens',
+      fast_pwm_freq: 'Fast PWM-frekvens',
+      phase_correct_freq_slides: 'Phase Correct-frekvens (slides)',
+      phase_correct_freq_datasheet: 'Phase Correct-frekvens (timer-note/databog)',
+      duty_non_inverting: 'Duty, ikke-inverterende (COM = 10)',
+      duty_inverting: 'Duty, inverterende (COM = 11)',
+      square_wave_from_delay: 'Firkantsignal ud fra delay',
+      ubrr: 'UBRR',
+      baud: 'Baud rate',
+      adc_step: 'ADC-trin (opløsning)',
+      adc_clock: 'ADC-clock',
+      adc_conversion_time: 'Konverteringstid',
+    };
+    // Formula typeset as math; a trailing "(…)" remark stays text; anything unreadable stays code.
+    const formulaCell = (v) => {
+      if (typeof v === 'number') return { html: `<math class="fm"><mn>${v}</mn></math>`, text: String(v) };
+      const m = g.APP.math;
+      let html = v.includes('=') ? m.equation(v) : m.expression(v);
+      if (!html) {
+        const cm = v.match(/^(.*?)\s*(\([^()]*\))$/);
+        const main = cm && (cm[1].includes('=') ? m.equation(cm[1]) : m.expression(cm[1]));
+        if (main) html = `${main} <span class="step-comment">${esc(cm[2])}</span>`;
+      }
+      return { html: html || `<code>${esc(v)}</code>`, text: v };
+    };
     const formulas = {
       title: 'Formler',
       head: ['Hvad', 'Formel', 'Kilde'],
-      rows: Object.entries(J.formulas).map(([k, v]) => [k.replace(/_/g, ' '), typeof v === 'number' ? String(v) : code(v), 'ref']),
+      rows: Object.entries(J.formulas).map(([k, v]) => [LABELS[k] || k.replace(/_/g, ' '), formulaCell(v), 'ref']),
     };
     return [
       ['timer-oversigt', 'Timere', overview],
+      ['cs', 'Prescaler-koder (CS)', cs],
       ['wgm8', 'WGM 8 bit', wgm('wgm_8bit', 8, 'WGM-modes, 8-bit timere (Timer 0, 2)')],
       ['wgm16', 'WGM 16 bit', wgm('wgm_16bit', 16, 'WGM-modes, 16-bit timere (Timer 1, 3, 4, 5)')],
       ['com', 'COM', com],
@@ -89,7 +136,11 @@
     return `<section id="${id}" class="ref-section">
       <h2>${esc(t.title)}</h2>
       <div class="md"><table><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows
-        .map((r) => `<tr data-search="${esc(r.join(' ').toLowerCase())}">${r.map((c, i) => `<td>${i === srcCol ? srcBadge(c) : md.renderInline(c)}</td>`).join('')}</tr>`)
+        .map((r) => {
+          const plain = r.map((c) => (c && typeof c === 'object' ? c.text : c)).join(' ');
+          const cell = (c, i) => (i === srcCol ? srcBadge(c) : c && typeof c === 'object' ? c.html : md.renderInline(c));
+          return `<tr data-search="${esc(plain.toLowerCase())}">${r.map((c, i) => `<td>${cell(c, i)}</td>`).join('')}</tr>`;
+        })
         .join('')}</tbody></table></div>
       ${(t.notes || []).map((n) => `<div class="callout info">${md.renderInline(n)}</div>`).join('')}
     </section>`;

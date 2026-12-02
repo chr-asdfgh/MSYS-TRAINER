@@ -90,7 +90,7 @@
       ${title ? `<h3>${title}</h3>` : ''}
       ${summaryHtml ? `<div class="summary">${summaryHtml}</div>` : ''}
       ${r.warnings.map((w) => `<div class="callout warn">⚠ ${md.renderInline(w)}</div>`).join('')}
-      <div class="panel"><strong>Mellemregning</strong><ol class="steps">${r.steps.map((s) => `<li>${md.codeHtml(s)}</li>`).join('')}</ol></div>
+      <div class="panel"><strong>Mellemregning</strong><ol class="steps">${r.steps.map((s) => `<li>${APP.math.step(s)}</li>`).join('')}</ol></div>
       ${r.notes.map((n) => `<div class="callout info">ℹ ${md.renderInline(n)}</div>`).join('')}
       ${extraHtml || ''}`;
   }
@@ -258,7 +258,7 @@
       if (duty != null) {
         const d = M.pwm.ocrForDuty({ top, duty: duty / 100, inverting });
         extra = d.ok
-          ? `<div class="panel"><strong>OCR for ${esc(F.num(duty))} % duty</strong><ol class="steps">${d.steps.map((s) => `<li>${md.codeHtml(s)}</li>`).join('')}</ol><div class="summary">${stat('OCR', String(d.values.ocr), true)}</div></div>`
+          ? `<div class="panel"><strong>OCR for ${esc(F.num(duty))} % duty</strong><ol class="steps">${d.steps.map((s) => `<li>${APP.math.step(s)}</li>`).join('')}</ol><div class="summary">${stat('OCR', String(d.values.ocr), true)}</div></div>`
           : errorBox([d.error]);
       }
       return resultBlock(r, summary, extra);
@@ -317,7 +317,7 @@
       const frame = M.uart.frameTime({ baud, dataBits: Number(v.dataBits), parity: v.parity, stopBits: Number(v.stopBits) });
       const frameHtml = frame.ok
         ? `<div class="panel"><strong>Tid pr. tegn</strong><div class="summary" style="margin-top:8px">${stat('Bits pr. tegn', String(frame.values.bitsPerChar))}${stat('Bit-tid', F.si(frame.values.bitTime, 's'))}${stat('Tegn-tid', F.si(frame.values.charTime, 's'), true)}</div><ol class="steps">${frame.steps
-            .map((s) => `<li>${md.codeHtml(s)}</li>`)
+            .map((s) => `<li>${APP.math.step(s)}</li>`)
             .join('')}</ol></div>`
         : '';
       return resultBlock(r, summary, frameHtml);

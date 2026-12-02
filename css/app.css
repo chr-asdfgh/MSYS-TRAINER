@@ -276,3 +276,25 @@ article.md > h1:first-child { display: none; }
 .sidebar .sid { flex: 0 0 54px; }
 
 pre.code.fill { line-height: 2.1; }
+
+/* ---------- Typeset formulas (src/mathfmt.js, MathML) ---------- */
+math.fm {
+  math-style: normal; /* full-size fractions like Word, not the compact inline style */
+  font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', math, serif;
+  font-size: 1.15em;
+  color: var(--text);
+}
+math.fm mfrac { padding: 0 0.15em; }
+.steps { font-family: var(--sans); font-size: 15px; line-height: 2.1; }
+.steps li { margin: 4px 0; }
+.steps .step-code { font-family: var(--mono); font-size: 14px; white-space: pre; background: none; padding: 0; }
+.step-label { font-weight: 600; }
+.step-comment { color: var(--muted); font-size: 0.92em; }
+.step-arrow { color: var(--muted); padding: 0 0.15em; }
+.formula-block {
+  background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 16px; margin: 12px 0; overflow-x: auto;
+}
+.formula-line { padding: 6px 0; line-height: 2; }
+.formula-gap { display: inline-block; width: 2.5em; }
+.md td math.fm { font-size: 1.1em; }

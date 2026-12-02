@@ -4,6 +4,12 @@
 (function (g) {
   'use strict';
 
+  // Formula typesetting (src/mathfmt.js), if loaded.
+  function mathfmt() {
+    if (typeof module !== 'undefined' && module.exports) return require('./mathfmt.js');
+    return g.APP && g.APP.math;
+  }
+
   function escapeHtml(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -71,12 +77,15 @@
       const line = lines[i];
       const t = line.trim();
       if (t.startsWith('```')) {
+        const lang = t.slice(3).trim();
         flushPara();
         const buf = [];
         i++;
         while (i < lines.length && !lines[i].trim().startsWith('```')) buf.push(lines[i++]);
         i++; // closing fence
-        out.push(`<pre class="code"><code>${codeHtml(buf.join('\n'))}</code></pre>`);
+        // A block without language tag that only holds formulas is typeset as math.
+        const formula = !lang && mathfmt() ? mathfmt().formulaBlock(buf.join('\n')) : null;
+        out.push(formula || `<pre class="code"><code>${codeHtml(buf.join('\n'))}</code></pre>`);
         continue;
       }
       if (t === '') {
