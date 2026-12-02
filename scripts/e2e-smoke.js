@@ -266,6 +266,9 @@ async function main() {
     await evaluate("document.querySelector('[data-preset=s105]').click();");
     await sleep(50);
     check((await evaluate(resultText)).replace(/\s/g, '').includes('154005'), 'Cyklustæller: preset s. 105 → 154005');
+    await go('#/lommeregner/tal');
+    const tal = await evaluate(resultText);
+    check(tal.includes('0xD9') && tal.includes('217 = 128 + 64 + 16 + 8 + 1'), 'Talsystemer: 217 → 0xD9 med 2-potenser');
     await go('#/lommeregner/registre');
     check((await evaluate(resultText)).includes('TCCR1B = (1<<WGM12)|(1<<CS11)|(1<<CS10);'), 'Register-hjælper: SPEC-eksemplet');
     await go('#/lommeregner/timerkode');
@@ -312,15 +315,19 @@ async function main() {
       const kinds = APP.training.groups().flatMap(g => g.kinds.map(k => k.kind));
       for (const kind of kinds) {
         for (let seed = 1; seed <= 15; seed++) {
-          location.hash = '#/traening/' + kind + '/' + seed;
-          await new Promise(r => setTimeout(r, 15));
+          // render directly: 200+ hash changes in a burst trip Chromium's navigation flood protection
+          APP.training.drill(document.getElementById('main'), { kind, seed: String(seed) });
+          for (let w = 0; w < 50 && !(APP.training.current[kind] && APP.training.current[kind].ex.seed === seed && document.querySelector('[data-act=check]')); w++) await new Promise(r => setTimeout(r, 10));
+          if (!APP.training.current[kind]) { problems.push(kind + ' seed ' + seed + ': ikke vist: ' + document.getElementById('main').innerText.slice(0, 120)); continue; }
           const ex = APP.training.current[kind].ex;
           document.querySelectorAll('[data-field]').forEach(inp => {
             const f = ex.fields.find(x => x.id === inp.dataset.field);
             inp.value = toInput(f); inp.dispatchEvent(new Event('input'));
           });
-          document.querySelector('[data-act=check]').click();
-          if (!document.querySelector('.result-banner.ok')) problems.push(kind + ' seed ' + seed);
+          const btn = document.querySelector('[data-act=check]');
+          if (!btn) { problems.push(kind + ' seed ' + seed + ': ' + document.getElementById('main').innerText.slice(0, 160)); continue; }
+          btn.click();
+          if (!document.querySelector('.result-banner.ok')) problems.push(kind + ' seed ' + seed + ': ' + (document.querySelector('[data-msg]') || {}).textContent);
         }
       }
       return { kinds: kinds.length, problems };`);
