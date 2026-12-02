@@ -107,7 +107,7 @@
     }
 
     main.innerHTML = `
-      <div class="badges"><a href="#/traening" class="small">← Træning</a><span class="badge">${esc(group.title)}</span>${st.replay ? '<span class="badge bad">fra fejllisten</span>' : ''}</div>
+      <div class="badges"><a href="#/traening" class="small">← Træning</a><span class="badge">${esc(group.title)}</span>${st.replay && store.state.trainingMistakes[def.kind + '|' + ex.seed] ? '<span class="badge bad">fra fejllisten</span>' : ''}</div>
       <h1>${esc(def.title)}</h1>
       <p class="lead">${esc(def.desc)}</p>
       <div class="actions" style="margin-top:0">
