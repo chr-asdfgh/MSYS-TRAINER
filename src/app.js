@@ -30,6 +30,7 @@
           <a href="#/" data-nav="home">Lektioner</a>
           <a href="#/traening" data-nav="train">Træning</a>
           <a href="#/lommeregnere" data-nav="calc">Lommeregnere</a>
+          <a href="#/opslag" data-nav="ref">Opslag</a>
           <a href="#/fejl" data-nav="fejl">Fejl <span class="count-badge hidden" id="mistake-count"></span></a>
           <a href="#/forbehold" data-nav="forbehold">Forbehold</a>
         </nav>
@@ -127,6 +128,9 @@
     } else if (parts[0] === 'lommeregner' && parts[1]) {
       setActive('calc', null, parts[1]);
       calculators.page(main, { slug: parts[1] });
+    } else if (parts[0] === 'opslag') {
+      setActive('ref');
+      APP.reference.page(main);
     } else if (parts[0] === 'forbehold') {
       setActive('forbehold');
       pages.caveats(main);

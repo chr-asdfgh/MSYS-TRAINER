@@ -333,6 +333,13 @@ async function main() {
       return { kinds: kinds.length, problems };`);
     check(allKinds.problems.length === 0, `alle ${allKinds.kinds} opgavetyper: det rigtige svar godkendes (15 opgaver hver)`, allKinds.problems.slice(0, 5));
 
+    console.log('Opslag');
+    await go('#/opslag');
+    check((await evaluate("return document.querySelectorAll('.ref-section').length")) === 8, 'opslag har 8 sektioner');
+    await evaluate("const s = document.getElementById('ref-search'); s.value = 'brne'; s.dispatchEvent(new Event('input'));");
+    const visible = await evaluate("return [...document.querySelectorAll('tr[data-search]')].filter(tr => !tr.classList.contains('hidden')).map(tr => tr.textContent)");
+    check(visible.length >= 1 && visible.every((t) => /BRNE/i.test(t)), 'søgning filtrerer rækker', visible);
+
     console.log('Tema og eksport/import');
     const before = await evaluate('return document.documentElement.dataset.theme');
     await evaluate("document.getElementById('theme-btn').click();");
