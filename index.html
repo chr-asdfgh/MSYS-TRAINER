@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MSYS Trainer</title>
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Set the theme before first paint to avoid a flash.
+    try {
+      var s = JSON.parse(localStorage.getItem('msys-trainer-v1') || '{}');
+      var t = s.theme || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <noscript>MSYS Trainer kræver JavaScript.</noscript>
+  <!-- Content (generated from msys/ by scripts/sync-content.js) -->
+  <script src="content/content.bundle.js"></script>
+  <!-- Calculators (also used by the tests) -->
+  <script src="src/answer.js"></script>
+  <script src="src/calc/format.js"></script>
+  <script src="src/calc/timers.js"></script>
+  <script src="src/calc/normal.js"></script>
+  <script src="src/calc/ctc.js"></script>
+  <script src="src/calc/pwm.js"></script>
+  <script src="src/calc/uart.js"></script>
+  <script src="src/calc/adc.js"></script>
+  <script src="src/calc/cycles.js"></script>
+  <script src="src/calc/reghelper.js"></script>
+  <script src="src/calc/decode.js"></script>
+  <!-- App -->
+  <script src="src/markdown.js"></script>
+  <script src="src/store.js"></script>
+  <script src="src/content.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/views/practice.js"></script>
+  <script src="src/views/pages.js"></script>
+  <script src="src/views/calculators.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

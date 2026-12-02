@@ -1,0 +1,142 @@
+// App shell: top bar, sidebar, theme, export/import and hash router.
+(function (g) {
+  'use strict';
+  const APP = g.APP;
+  const { md, store, content, pages, calculators } = APP;
+  const esc = md.escapeHtml;
+
+  APP.returnTo = null;
+
+  // ---------- theme ----------
+  function applyTheme() {
+    let theme = store.get('theme');
+    if (!theme) theme = g.matchMedia && g.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    const btn = document.getElementById('theme-btn');
+    if (btn) btn.textContent = theme === 'dark' ? '☀ Lyst tema' : '🌙 Mørkt tema';
+  }
+  function toggleTheme() {
+    const now = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    store.set('theme', now);
+    applyTheme();
+  }
+
+  // ---------- chrome ----------
+  function buildChrome() {
+    document.body.innerHTML = `
+      <header class="topbar">
+        <a class="brand" href="#/">MSYS <span>Trainer</span></a>
+        <nav class="topnav">
+          <a href="#/" data-nav="home">Lektioner</a>
+          <a href="#/lommeregnere" data-nav="calc">Lommeregnere</a>
+          <a href="#/fejl" data-nav="fejl">Fejl <span class="count-badge hidden" id="mistake-count"></span></a>
+          <a href="#/forbehold" data-nav="forbehold">Forbehold</a>
+        </nav>
+        <button class="tbtn" id="export-btn" title="Gem dit fremskridt som JSON-fil">⬇ Eksportér</button>
+        <button class="tbtn" id="import-btn" title="Hent fremskridt fra en JSON-fil">⬆ Importér</button>
+        <button class="tbtn" id="theme-btn"></button>
+        <input type="file" id="import-file" accept=".json,application/json" class="hidden">
+      </header>
+      <div class="layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main id="main"></main>
+      </div>`;
+    const lessonLinks = content.lessons
+      .map((l) => `<a href="#/lektion/${encodeURIComponent(l.id)}/noter" data-lesson="${esc(l.id)}"><span class="sid">${esc(l.isAsm ? 'ASM' : l.id)}</span>${esc(l.shortTitle)}</a>`)
+      .join('');
+    const calcLinks = calculators.CALCS.map((c) => `<a href="#/lommeregner/${c.slug}" data-calc="${c.slug}">${esc(c.title)}</a>`).join('');
+    document.getElementById('sidebar').innerHTML = `<h3>Lektioner</h3>${lessonLinks}<h3>Lommeregnere</h3>${calcLinks}`;
+
+    document.getElementById('theme-btn').addEventListener('click', toggleTheme);
+    document.getElementById('export-btn').addEventListener('click', () => {
+      const d = new Date();
+      const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      APP.ui.downloadText(`msys-trainer-fremskridt-${stamp}.json`, store.exportJson());
+    });
+    const file = document.getElementById('import-file');
+    document.getElementById('import-btn').addEventListener('click', () => file.click());
+    file.addEventListener('change', () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      f.text().then((txt) => {
+        try {
+          store.importJson(txt);
+          alert('Fremskridt importeret.');
+          applyTheme();
+          route();
+        } catch (e) {
+          alert('Import mislykkedes: ' + e.message);
+        }
+        file.value = '';
+      });
+    });
+    applyTheme();
+  }
+
+  function refreshChrome() {
+    const n = store.mistakeIds().filter((id) => content.questionById[id]).length;
+    const badge = document.getElementById('mistake-count');
+    if (badge) {
+      badge.textContent = String(n);
+      badge.classList.toggle('hidden', n === 0);
+    }
+  }
+  APP.refreshChrome = refreshChrome;
+
+  function setActive(nav, lessonId, calcSlug) {
+    document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
+    document.querySelectorAll('[data-lesson]').forEach((a) => a.classList.toggle('active', a.dataset.lesson === lessonId));
+    document.querySelectorAll('[data-calc]').forEach((a) => a.classList.toggle('active', a.dataset.calc === calcSlug));
+  }
+
+  // ---------- router ----------
+  function route() {
+    const hash = decodeURIComponent((location.hash || '#/').slice(1));
+    const parts = hash.split('/').filter(Boolean);
+    const main = document.getElementById('main');
+    const isNotes = parts[0] === 'lektion' && (parts[2] || 'noter') === 'noter';
+    if (!isNotes) APP.returnTo = null;
+    refreshChrome();
+
+    if (parts.length === 0) {
+      setActive('home');
+      pages.home(main);
+    } else if (parts[0] === 'lektion' && parts[1]) {
+      setActive('home', parts[1]);
+      if (parts[2] === 'fejl' && parts[3] === 'ov') location.hash = `#/lektion/${encodeURIComponent(parts[1])}/fejl`;
+      else pages.lesson(main, { id: parts[1], tab: parts[2] });
+    } else if (parts[0] === 'fejl') {
+      setActive('fejl');
+      pages.mistakes(main);
+    } else if (parts[0] === 'ov' && parts[1]) {
+      setActive('fejl');
+      pages.session(main, { key: parts[1] });
+    } else if (parts[0] === 'lommeregnere') {
+      setActive('calc');
+      calculators.index(main);
+    } else if (parts[0] === 'lommeregner' && parts[1]) {
+      setActive('calc', null, parts[1]);
+      calculators.page(main, { slug: parts[1] });
+    } else if (parts[0] === 'forbehold') {
+      setActive('forbehold');
+      pages.caveats(main);
+    } else {
+      setActive(null);
+      pages.notFound(main);
+    }
+    const label = main.querySelector('h1');
+    document.title = (label ? label.textContent + ' · ' : '') + 'MSYS Trainer';
+  }
+
+  function start() {
+    buildChrome();
+    g.addEventListener('hashchange', () => {
+      route();
+      g.scrollTo(0, 0);
+    });
+    route();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})(this);
