@@ -91,8 +91,9 @@
   const COM_SHIFT = { A: 6, B: 4, C: 2 };
 
   // Text for a COM setting in the given mode (L14 §3 and L15 §4; toggle rules from the datasheet).
-  function comMeaning(kind, com, channel, mode, bits) {
-    if (com === 0) return { text: `Frakoblet: OC${channel}-benet er en normal port`, pwm: false };
+  function comMeaning(kind, com, channel, mode, bits, n) {
+    const oc = `OC${n != null ? n : 'n'}${channel}`;
+    if (com === 0) return { text: `Frakoblet: ${oc}-benet er en normal port`, pwm: false };
     if (kind === 'normal' || kind === 'ctc') {
       return [null,
         { text: 'Toggle på compare match', toggle: true },
@@ -104,7 +105,7 @@
       if (bits === 8) toggles = channel === 'A' && (mode === 5 || mode === 7);
       else toggles = channel === 'A' && (kind === 'fast' ? mode === 14 || mode === 15 : mode >= 8 && mode <= 11);
       return toggles
-        ? { text: `Toggle OC${channel} på compare match (kun fordi WGM-topbit = 1)`, toggle: true }
+        ? { text: `Toggle ${oc} på compare match (kun fordi WGM-topbit = 1)`, toggle: true }
         : { text: 'Frakoblet (01 giver kun toggle på kanal A når WGMn2/WGMn3 = 1)', pwm: false };
     }
     if (kind === 'fast') {
