@@ -153,9 +153,9 @@
       <p class="muted small">Cyklustal som på slides. Hvor en rigtig ATmega2560 (22-bit PC) bruger flere, står det i kolonnen ved siden af. Til eksamen bruges slidens tal.</p>
       ${D.asmGroups
         .map(
-          (gr) => `<h3>${esc(gr.group)}</h3><div class="md"><table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${gr.rows
+          (gr) => `<div class="ref-group"><h3>${esc(gr.group)}</h3><div class="md"><table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${gr.rows
             .map((r) => `<tr data-search="${esc(r.join(' ').toLowerCase())}">${r.map((c, i) => `<td>${i === 6 ? srcBadge(c) : c ? md.renderInline(c) : ''}</td>`).join('')}</tr>`)
-            .join('')}</tbody></table></div>`
+            .join('')}</tbody></table></div></div>`
         )
         .join('')}
     </section>`;
@@ -178,7 +178,7 @@
       <h1>Opslag: timere, C og assembly</h1>
       <p class="lead">Tabeller, formler, variabeltyper, operatorer og instruktioner samlet ét sted. ${srcBadge('ref')} kommer fra reference-tabellen (timer-noten), ${srcBadge('noter')} står i dine noter, ${srcBadge('databog')} er fra databogen / instruction set manual, ${srcBadge('C')} er C-standarden / avr-gcc.</p>
       <div class="actions" style="margin-top:0">${sections.map(([id, label]) => `<a class="btn small" href="#/opslag" data-jump="${id}">${esc(label)}</a>`).join('')}</div>
-      <div class="field" style="max-width:420px"><label for="ref-search">Søg i tabellerne</label><input type="text" id="ref-search" placeholder="fx BRNE, uint16_t, &amp;&amp;, SBI" autocomplete="off" spellcheck="false"></div>
+      <div class="field" style="max-width:420px"><label for="ref-search">Søg i tabellerne</label><input type="text" id="ref-search" placeholder="fx BRNE, uint16_t, &amp;&amp;, SBI" autocomplete="off" spellcheck="false"><div id="ref-count" class="muted small" aria-live="polite"></div></div>
       ${sections.map((s) => s[2]).join('')}`;
 
     main.querySelectorAll('[data-jump]').forEach((a) =>
@@ -189,9 +189,32 @@
       })
     );
     const search = main.querySelector('#ref-search');
+    // While searching, only matching rows are shown, and tables/sections without a match disappear
+    // completely (heading, intro text and notes included), so the hits are right below the search field.
+    const count = main.querySelector('#ref-count');
+    const jumps = main.querySelector('.actions');
     search.addEventListener('input', () => {
       const q = search.value.trim().toLowerCase();
-      main.querySelectorAll('tr[data-search]').forEach((tr) => tr.classList.toggle('hidden', q !== '' && !tr.dataset.search.includes(q)));
+      let total = 0;
+      main.querySelectorAll('.ref-section').forEach((sec) => {
+        let secHits = 0;
+        const units = sec.querySelectorAll('.ref-group').length ? sec.querySelectorAll('.ref-group') : [sec];
+        units.forEach((u) => {
+          let hits = 0;
+          u.querySelectorAll('tr[data-search]').forEach((tr) => {
+            const ok = q === '' || tr.dataset.search.includes(q);
+            tr.classList.toggle('hidden', !ok);
+            if (ok) hits++;
+          });
+          if (u !== sec) u.classList.toggle('hidden', hits === 0);
+          secHits += hits;
+        });
+        sec.classList.toggle('hidden', secHits === 0);
+        sec.classList.toggle('searching', q !== '');
+        total += secHits;
+      });
+      jumps.classList.toggle('hidden', q !== '');
+      count.textContent = q === '' ? '' : total === 0 ? 'Ingen rækker matcher.' : `${total} ${total === 1 ? 'række' : 'rækker'} matcher.`;
     });
   }
 

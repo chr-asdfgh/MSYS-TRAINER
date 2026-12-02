@@ -365,6 +365,11 @@ async function main() {
     await evaluate("const s = document.getElementById('ref-search'); s.value = 'brne'; s.dispatchEvent(new Event('input'));");
     const visible = await evaluate("return [...document.querySelectorAll('tr[data-search]')].filter(tr => !tr.classList.contains('hidden')).map(tr => tr.textContent)");
     check(visible.length >= 1 && visible.every((t) => /BRNE/i.test(t)), 'søgning filtrerer rækker', visible);
+    const shownHeads = await evaluate("return [...document.querySelectorAll('.ref-section h2, .ref-group h3')].filter(h => h.offsetParent !== null).map(h => h.textContent)");
+    check(shownHeads.includes('Hop, kald og løkker') && !shownHeads.includes('Dataflytning') && !shownHeads.some((h) => /C-typer|SREG/.test(h)),'søgning skjuler sektioner og grupper uden match', shownHeads);
+    check(/matcher/.test(await evaluate("return document.getElementById('ref-count').textContent")), 'søgning viser antal træffere');
+    await evaluate("const s = document.getElementById('ref-search'); s.value = ''; s.dispatchEvent(new Event('input'));");
+    check((await evaluate("return [...document.querySelectorAll('.ref-section')].filter(s => s.offsetParent !== null).length")) === 17, 'tom søgning viser alle sektioner igen');
 
     console.log('Formler og prescaler-tabel');
     check(await evaluate("return document.querySelectorAll('#formler math.fm mfrac').length >= 10"), 'Opslag: formler vises som brøker (MathML)');

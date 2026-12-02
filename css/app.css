@@ -298,3 +298,7 @@ math.fm mfrac { padding: 0 0.15em; }
 .formula-line { padding: 6px 0; line-height: 2; }
 .formula-gap { display: inline-block; width: 2.5em; }
 .md td math.fm { font-size: 1.1em; }
+
+/* Opslag search: hide intro text and notes of sections while filtering */
+.ref-section.searching > p,
+.ref-section.searching > .callout { display: none; }
