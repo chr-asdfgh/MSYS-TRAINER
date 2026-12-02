@@ -142,3 +142,13 @@ test('markdown: no literal ** left in any rendered note', () => {
     assert.ok(!html.includes('**'), `${f} has unrendered **`);
   }
 });
+
+test('store: training stats and replayable training mistakes', () => {
+  const s = createStore(memoryStorage());
+  s.recordTraining('asm3', 123, false, 10);
+  s.recordTraining('asm3', 456, true, 11);
+  assert.deepStrictEqual(s.state.training.asm3, { attempts: 2, correct: 1, at: 11 });
+  assert.deepStrictEqual(s.trainingMistakes(), [{ kind: 'asm3', seed: 123, at: 10 }]);
+  s.recordTraining('asm3', 123, true, 12);
+  assert.deepStrictEqual(s.trainingMistakes(), []);
+});

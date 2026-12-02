@@ -75,7 +75,8 @@
         <div class="stat"><div class="k">Fejl at øve</div><div class="v">${mistakes}</div></div>
       </div>
       <div class="actions">
-        <a class="btn primary" href="#/lommeregnere">🧮 Timer-lommeregnere</a>
+        <a class="btn primary" href="#/traening">🏋 Træning: cyklusser, timing og talsystemer</a>
+        <a class="btn" href="#/lommeregnere">🧮 Timer-lommeregnere</a>
         ${mistakes ? `<a class="btn" href="#/fejl">Øv dine fejl (${mistakes})</a>` : ''}
         <a class="btn" href="#/forbehold">⚠ Kendte forbehold</a>
       </div>
@@ -174,6 +175,14 @@
   // ---------- All mistakes ----------
   function mistakes(main) {
     const ids = store.mistakeIds().filter((id) => content.questionById[id]);
+    const tm = store.trainingMistakes();
+    const trainingHtml = tm.length
+      ? '<h2>Træningsopgaver</h2><p class="muted small">Den præcis samme opgave vises igen. Den forsvinder fra listen, når du løser den.</p><ul class="list">' +
+        tm
+          .map((m) => `<li><span class="grow">${esc(APP.trainingKindTitle(m.kind))}<div class="small muted">sidst forkert ${ui.formatDate(m.at)}</div></span><a class="btn small" href="#/traening/${encodeURIComponent(m.kind)}/${m.seed}">Prøv igen</a></li>`)
+          .join('') +
+        '</ul>'
+      : '';
     const byLesson = content.lessons
       .map((l) => ({ l, ids: ids.filter((id) => content.questionById[id].lesson === l.id) }))
       .filter((x) => x.ids.length);
@@ -188,8 +197,10 @@
                 (x) => `<h2>${esc(lessonLabel(x.l))} · ${esc(x.l.shortTitle)} <button class="btn small" data-lesson="${esc(x.l.id)}">Øv disse (${x.ids.length})</button></h2>${mistakeList(x.ids)}`
               )
               .join('')
+          : tm.length
+          ? ''
           : '<div class="panel">Ingen fejl at øve lige nu. 🎉 Besvar nogle spørgsmål under Lektioner.</div>'
-      }`;
+      }${trainingHtml}`;
     const start = (list, title) => {
       const key = 'mistakes-' + Date.now();
       practice.createSession(key, { title, ids: list, href: '#/ov/' + key, backHref: '#/fejl' });

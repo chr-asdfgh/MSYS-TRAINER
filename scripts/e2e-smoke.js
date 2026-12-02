@@ -279,6 +279,53 @@ async function main() {
     await evaluate(setField('tccrA', 'hej'));
     check((await evaluate(resultText)).includes('Ugyldig'), 'ugyldig input giver dansk fejlbesked');
 
+    console.log('Træning');
+    const typeAnswer = `
+      const toInput = (f) => {
+        const v = f.expected;
+        if (f.type === 'bin') return '0b' + v.toString(2);
+        if (f.type === 'hex') return '0x' + v.toString(16);
+        if (f.type === 'count') return v === Infinity ? 'uendelig' : String(v);
+        if (f.type === 'quantity') return String(v / ({ ns: 1e-9, 'µs': 1e-6, ms: 1e-3, s: 1, Hz: 1, kHz: 1e3, MHz: 1e6 }[f.unit] || 1)).replace('.', ',');
+        return String(v);
+      };`;
+    await go('#/traening');
+    check((await evaluate("return document.querySelectorAll('.card').length")) >= 5, 'træningsoversigt viser opgavetyper');
+    await go('#/traening/asm2');
+    const ex = await evaluate("return { code: APP.training.current.asm2.ex.code, seed: APP.training.current.asm2.ex.seed }");
+    await evaluate("const i = document.querySelector('[data-field]'); i.value = '1'; i.dispatchEvent(new Event('input')); document.querySelector('[data-act=check]').click();");
+    await sleep(50);
+    await shot('training-wrong');
+    check(await evaluate("return document.querySelector('.result-banner.bad') !== null"), 'forkert svar markeres');
+    check(await evaluate("return document.body.innerText.includes('Koden med cyklusser') && document.querySelectorAll('.steps li').length > 2"), 'cyklusser pr. linje og løsning trin for trin vises');
+    check(await evaluate("return APP.store.trainingMistakes().length === 1"), 'forkert træningsopgave gemmes');
+    await go('#/fejl');
+    check(await evaluate("return document.body.innerText.includes('Træningsopgaver')"), 'fejllisten viser træningsopgaver');
+    await evaluate("document.querySelector('a[href^=\"#/traening/asm2/\"]').click();");
+    await sleep(100);
+    check((await evaluate("return APP.training.current.asm2.ex.code")) === ex.code, 'genspil viser præcis samme opgave');
+    await evaluate(typeAnswer + " const f = APP.training.current.asm2.ex.fields[0]; const i = document.querySelector('[data-field]'); i.value = toInput(f); i.dispatchEvent(new Event('input')); document.querySelector('[data-act=check]').click();");
+    await sleep(50);
+    check(await evaluate("return document.querySelector('.result-banner.ok') !== null && APP.store.trainingMistakes().length === 0"), 'rigtigt svar fjerner den fra fejllisten');
+    const allKinds = await evaluate(typeAnswer + `
+      const problems = [];
+      const kinds = APP.training.groups().flatMap(g => g.kinds.map(k => k.kind));
+      for (const kind of kinds) {
+        for (let seed = 1; seed <= 15; seed++) {
+          location.hash = '#/traening/' + kind + '/' + seed;
+          await new Promise(r => setTimeout(r, 15));
+          const ex = APP.training.current[kind].ex;
+          document.querySelectorAll('[data-field]').forEach(inp => {
+            const f = ex.fields.find(x => x.id === inp.dataset.field);
+            inp.value = toInput(f); inp.dispatchEvent(new Event('input'));
+          });
+          document.querySelector('[data-act=check]').click();
+          if (!document.querySelector('.result-banner.ok')) problems.push(kind + ' seed ' + seed);
+        }
+      }
+      return { kinds: kinds.length, problems };`);
+    check(allKinds.problems.length === 0, `alle ${allKinds.kinds} opgavetyper: det rigtige svar godkendes (15 opgaver hver)`, allKinds.problems.slice(0, 5));
+
     console.log('Tema og eksport/import');
     const before = await evaluate('return document.documentElement.dataset.theme');
     await evaluate("document.getElementById('theme-btn').click();");

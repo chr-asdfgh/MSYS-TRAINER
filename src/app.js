@@ -28,6 +28,7 @@
         <a class="brand" href="#/">MSYS <span>Trainer</span></a>
         <nav class="topnav">
           <a href="#/" data-nav="home">Lektioner</a>
+          <a href="#/traening" data-nav="train">Træning</a>
           <a href="#/lommeregnere" data-nav="calc">Lommeregnere</a>
           <a href="#/fejl" data-nav="fejl">Fejl <span class="count-badge hidden" id="mistake-count"></span></a>
           <a href="#/forbehold" data-nav="forbehold">Forbehold</a>
@@ -45,7 +46,11 @@
       .map((l) => `<a href="#/lektion/${encodeURIComponent(l.id)}/noter" data-lesson="${esc(l.id)}"><span class="sid">${esc(l.isAsm ? 'ASM' : l.id)}</span>${esc(l.shortTitle)}</a>`)
       .join('');
     const calcLinks = calculators.CALCS.map((c) => `<a href="#/lommeregner/${c.slug}" data-calc="${c.slug}">${esc(c.title)}</a>`).join('');
-    document.getElementById('sidebar').innerHTML = `<h3>Lektioner</h3>${lessonLinks}<h3>Lommeregnere</h3>${calcLinks}`;
+    const trainLinks = APP.training
+      .groups()
+      .map((gr) => gr.kinds.map((k) => `<a href="#/traening/${k.kind}" data-train="${k.kind}">${esc(k.title)}</a>`).join(''))
+      .join('');
+    document.getElementById('sidebar').innerHTML = `<h3>Lektioner</h3>${lessonLinks}<h3>Træning</h3>${trainLinks}<h3>Lommeregnere</h3>${calcLinks}`;
 
     document.getElementById('theme-btn').addEventListener('click', toggleTheme);
     document.getElementById('export-btn').addEventListener('click', () => {
@@ -74,7 +79,7 @@
   }
 
   function refreshChrome() {
-    const n = store.mistakeIds().filter((id) => content.questionById[id]).length;
+    const n = store.mistakeIds().filter((id) => content.questionById[id]).length + store.trainingMistakes().length;
     const badge = document.getElementById('mistake-count');
     if (badge) {
       badge.textContent = String(n);
@@ -83,10 +88,11 @@
   }
   APP.refreshChrome = refreshChrome;
 
-  function setActive(nav, lessonId, calcSlug) {
+  function setActive(nav, lessonId, calcSlug, trainKind) {
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
     document.querySelectorAll('[data-lesson]').forEach((a) => a.classList.toggle('active', a.dataset.lesson === lessonId));
     document.querySelectorAll('[data-calc]').forEach((a) => a.classList.toggle('active', a.dataset.calc === calcSlug));
+    document.querySelectorAll('[data-train]').forEach((a) => a.classList.toggle('active', a.dataset.train === trainKind));
   }
 
   // ---------- router ----------
@@ -111,6 +117,10 @@
     } else if (parts[0] === 'ov' && parts[1]) {
       setActive('fejl');
       pages.session(main, { key: parts[1] });
+    } else if (parts[0] === 'traening') {
+      setActive('train', null, null, parts[1]);
+      if (parts[1]) APP.training.drill(main, { kind: parts[1], seed: parts[2] });
+      else APP.training.index(main);
     } else if (parts[0] === 'lommeregnere') {
       setActive('calc');
       calculators.index(main);
