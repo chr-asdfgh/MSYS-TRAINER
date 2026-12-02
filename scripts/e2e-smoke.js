@@ -1,0 +1,310 @@
+#!/usr/bin/env node
+// End-to-end smoke test: drives the real app in headless Microsoft Edge through the
+// DevTools protocol (no dependencies; needs Node 22+ for the global WebSocket).
+//   npm run test:e2e
+'use strict';
+const { spawn } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const EDGE =
+  process.env.EDGE_PATH ||
+  ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
+const URL_INDEX = 'file:///' + path.join(ROOT, 'index.html').replace(/\\/g, '/').replace(/ /g, '%20');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let failures = 0;
+let passes = 0;
+function check(cond, label, detail) {
+  if (cond) {
+    passes++;
+    console.log(`  ✔ ${label}`);
+  } else {
+    failures++;
+    console.log(`  ✖ ${label}${detail !== undefined ? '  → ' + JSON.stringify(detail) : ''}`);
+  }
+}
+
+async function main() {
+  if (!EDGE) {
+    console.log('Microsoft Edge blev ikke fundet; sæt EDGE_PATH. Springer over.');
+    return;
+  }
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'msys-e2e-'));
+  const port = 9400 + Math.floor(Math.random() * 400);
+  const proc = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--window-size=1280,900', 'about:blank'], { stdio: 'ignore' });
+
+  let wsUrl;
+  for (let i = 0; i < 100 && !wsUrl; i++) {
+    try {
+      const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+      const page = list.find((p) => p.type === 'page');
+      if (page) wsUrl = page.webSocketDebuggerUrl;
+    } catch (e) {
+      /* not up yet */
+    }
+    if (!wsUrl) await sleep(100);
+  }
+  if (!wsUrl) throw new Error('Kunne ikke forbinde til Edge');
+
+  const ws = new WebSocket(wsUrl);
+  await new Promise((res, rej) => {
+    ws.onopen = res;
+    ws.onerror = rej;
+  });
+  let id = 0;
+  const pending = new Map();
+  const errors = [];
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg);
+      pending.delete(msg.id);
+    } else if (msg.method === 'Runtime.exceptionThrown') {
+      errors.push(msg.params.exceptionDetails.exception ? msg.params.exceptionDetails.exception.description : msg.params.exceptionDetails.text);
+    } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
+      errors.push(msg.params.args.map((a) => a.value || a.description).join(' '));
+    }
+  };
+  const send = (method, params) =>
+    new Promise((res) => {
+      const mid = ++id;
+      pending.set(mid, res);
+      ws.send(JSON.stringify({ id: mid, method, params: params || {} }));
+    });
+  const evaluate = async (expr) => {
+    const r = await send('Runtime.evaluate', { expression: `(async () => { ${expr} })()`, awaitPromise: true, returnByValue: true });
+    if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception ? r.result.exceptionDetails.exception.description : r.result.exceptionDetails.text);
+    return r.result.result.value;
+  };
+  // Optional screenshots: set E2E_SHOTS=<folder>
+  const shot = async (name) => {
+    if (!process.env.E2E_SHOTS) return;
+    fs.mkdirSync(process.env.E2E_SHOTS, { recursive: true });
+    const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+    fs.writeFileSync(path.join(process.env.E2E_SHOTS, name + '.png'), Buffer.from(r.result.data, 'base64'));
+  };
+  const go = async (hash) => {
+    await evaluate(`location.hash = ${JSON.stringify(hash)};`);
+    await sleep(80);
+  };
+
+  try {
+    await send('Runtime.enable');
+    await send('Page.enable');
+    await send('Page.navigate', { url: URL_INDEX });
+    await sleep(1200);
+    await evaluate('localStorage.clear(); location.reload();');
+    await sleep(1200);
+
+    console.log('Forside');
+    check((await evaluate("return document.querySelectorAll('.card').length")) === 15, '15 lektionskort');
+    check(await evaluate("return document.body.innerText.includes('Assembly ↔ C og timere fra kode')"), 'ASM er egen kategori');
+
+    console.log('MCQ: forkert svar');
+    await go('#/lektion/L13/ovelser');
+    const q1 = await evaluate("return document.querySelector('[data-qid]').dataset.qid");
+    const wrongClicked = await evaluate(`
+      const q = APP.content.questionById[${JSON.stringify(q1)}];
+      const btn = [...document.querySelectorAll('[data-opt]')].find(b => b.dataset.opt !== q.answer);
+      btn.click(); return { n: q.options.length, chosen: btn.dataset.opt, answer: q.answer };`);
+    await sleep(50);
+    await shot('mcq-answered-wrong');
+    check((await evaluate("return document.querySelectorAll('.why').length")) === wrongClicked.n, 'why vises for ALLE options');
+    check(await evaluate("return document.querySelector('.result-banner.bad') !== null"), 'rød "Forkert"-markering');
+    check(await evaluate("return document.querySelector('.opt.correct') !== null && document.querySelector('.opt.wrong') !== null"), 'rigtigt svar grønt, valgt svar rødt');
+    check(await evaluate("return document.querySelector('.callout.info').textContent.includes('Forklaring')"), 'forklaring vises');
+    check(await evaluate("return document.querySelector('[data-act=notes]') !== null"), '"Åbn noter til dette emne" vises ved forkert svar');
+    check((await evaluate("return document.getElementById('mistake-count').textContent")) === '1', 'fejltæller i topmenu = 1');
+    check(await evaluate(`return JSON.parse(localStorage.getItem('msys-trainer-v1')).mistakes[${JSON.stringify(q1)}] > 0`), 'fejl gemt i localStorage');
+
+    console.log('Noter og tilbage til øvelsen');
+    await evaluate("document.querySelector('[data-act=notes]').click();");
+    await sleep(100);
+    check((await evaluate('return location.hash')) === '#/lektion/L13/noter', 'åbner noterne til lektionen');
+    check(await evaluate("return document.querySelector('[data-act=back]') !== null"), '"Tilbage til øvelsen" vises');
+    await evaluate("document.querySelector('[data-act=back]').click();");
+    await sleep(100);
+    check((await evaluate("return document.querySelector('[data-qid]').dataset.qid")) === q1, 'samme spørgsmål efter tilbage');
+    check(await evaluate("return document.querySelector('.result-banner.bad') !== null"), 'svaret er bevaret');
+
+    console.log('MCQ: rigtigt svar');
+    await evaluate("document.querySelector('[data-act=next]').click();");
+    await sleep(50);
+    const q2 = await evaluate("return document.querySelector('[data-qid]').dataset.qid");
+    await evaluate(`const q = APP.content.questionById[${JSON.stringify(q2)}]; document.querySelector('[data-opt=' + JSON.stringify(q.answer) + ']').click();`);
+    await sleep(50);
+    check(await evaluate("return document.querySelector('.result-banner.ok') !== null"), 'grøn "Rigtigt"-markering');
+    check(await evaluate("return document.querySelector('[data-act=notes]') === null"), 'ingen note-knap ved rigtigt svar');
+
+    console.log('Fill: skriv svar');
+    await evaluate("APP.store.set('fillMode','type'); APP.practice.createSession('t1', { title: 'Test', ids: ['L13-F1'], href: '#/ov/t1' });");
+    await go('#/ov/t1');
+    check((await evaluate("return document.querySelectorAll('.gap-input').length")) === 4, '4 inputfelter');
+    await evaluate(`
+      const vals = ['3036', '0X04', ' 0 ', '1 << 0'];
+      document.querySelectorAll('.gap-input').forEach((inp, i) => { inp.value = vals[i]; inp.dispatchEvent(new Event('input', { bubbles: true })); });
+      document.querySelector('[data-act=check]').click();`);
+    await sleep(50);
+    check(await evaluate("return document.querySelector('.result-banner.ok') !== null"), 'godkender store/små bogstaver og mellemrum');
+    await evaluate("APP.practice.createSession('t2', { title: 'Test', ids: ['L13-F2'], href: '#/ov/t2' });");
+    await go('#/ov/t2');
+    await evaluate(`
+      document.querySelectorAll('.gap-input')[0].value = '250'; document.querySelectorAll('.gap-input')[0].dispatchEvent(new Event('input'));
+      document.querySelector('[data-act=check]').click();`);
+    await sleep(50);
+    check(await evaluate("return document.querySelector('[data-msg]').textContent.includes('Udfyld')"), 'beder om at udfylde alle huller');
+    await evaluate(`
+      document.querySelectorAll('.gap-input')[1].value = '3'; document.querySelectorAll('.gap-input')[1].dispatchEvent(new Event('input'));
+      document.querySelector('[data-act=check]').click();`);
+    await sleep(50);
+    check(await evaluate("return document.querySelector('.result-banner.bad') !== null && document.querySelector('.gap-input.wrong') && document.querySelector('.gap-input.correct')"), 'forkert hul rødt, rigtigt hul grønt');
+    await shot('fill-type-checked');
+    check(await evaluate("return document.body.innerText.includes('rigtigt er 6')"), 'viser det rigtige svar for forkert hul');
+
+    console.log('Fill: træk og slip');
+    await evaluate("APP.practice.createSession('t3', { title: 'Test', ids: ['L14-F1'], href: '#/ov/t3' });");
+    await go('#/ov/t3');
+    await evaluate("document.querySelector('[data-mode=drag]').click();");
+    await sleep(50);
+    check((await evaluate("return document.querySelectorAll('.gap-drop').length")) === 4, '4 drop-felter');
+    check((await evaluate("return document.querySelectorAll('.tray').length")) === 4, 'brikker pr. hul (4 bakker)');
+    check((await evaluate("return document.querySelectorAll('.chip').length")) === 16, 'brikkerne kommer fra options (4 × 4)');
+    await evaluate(`
+      const dt = new DataTransfer(); dt.setData('text/plain', JSON.stringify({ gap: '1', value: '7' }));
+      document.querySelector('[data-drop="2"]').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));`);
+    await sleep(30);
+    check(await evaluate("return document.querySelector('[data-msg]').textContent.includes('hul 1')"), 'brik til forkert hul afvises');
+    await evaluate(`
+      const dt = new DataTransfer(); dt.setData('text/plain', JSON.stringify({ gap: '1', value: '7' }));
+      document.querySelector('[data-drop="1"]').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));`);
+    await sleep(30);
+    await shot('fill-drag-partial');
+    check((await evaluate("return document.querySelector('[data-drop=\"1\"]').textContent")) === '7', 'drop placerer brikken');
+    await evaluate(`
+      for (const [gap, val] of [['2','0b01000010'],['3','0b00000011'],['4','124']])
+        document.querySelector('.chip[data-chip-gap="' + gap + '"][data-value="' + val + '"]').click();
+      document.querySelector('[data-act=check]').click();`);
+    await sleep(50);
+    check(await evaluate("return document.querySelector('.result-banner.ok') !== null"), 'alle huller rigtige via træk/klik');
+    check((await evaluate("return APP.store.get('fillMode')")) === 'drag', 'valgt tilstand huskes');
+
+    console.log('Fejlliste');
+    await go('#/fejl');
+    check(await evaluate(`return document.body.innerText.includes(${JSON.stringify(q1)})`), 'fejl vises i listen');
+    await evaluate("document.querySelector('[data-act=all]').click();");
+    await sleep(100);
+    check((await evaluate('return location.hash')).startsWith('#/ov/mistakes-'), '"Øv alle fejl" starter en runde');
+    // answer every question in the round correctly
+    await evaluate(`
+      const s = Object.values(APP.practice.sessions).find(x => x.key.startsWith('mistakes-'));
+      const box = document.querySelector('[data-practice]');
+      for (let i = 0; i < s.ids.length; i++) {
+        const q = APP.content.questionById[s.ids[i]];
+        if (q.type === 'mcq') document.querySelector('[data-opt=' + JSON.stringify(q.answer) + ']').click();
+        else {
+          if (!document.querySelector('.gap-input')) document.querySelector('[data-mode=type]').click();
+          document.querySelectorAll('.gap-input').forEach(inp => { const g = q.gaps.find(x => String(x.id) === inp.dataset.gap); inp.value = g.accept[0]; inp.dispatchEvent(new Event('input')); });
+          document.querySelector('[data-act=check]').click();
+        }
+        document.querySelector('[data-act=next]').click();
+      }`);
+    await sleep(50);
+    check(await evaluate("return document.body.innerText.includes('Resultat')"), 'resultatside efter runden');
+    const remaining = await evaluate("return APP.store.mistakeIds()");
+    check(remaining.length === 0, 'rigtige svar fjerner spørgsmålene fra fejllisten', remaining);
+
+    console.log('Alle 225 spørgsmål renderes');
+    const all = await evaluate(`
+      const ids = Object.keys(APP.content.questionById);
+      APP.practice.createSession('all', { title: 'Alle', ids, href: '#/ov/all' });
+      location.hash = '#/ov/all';
+      await new Promise(r => setTimeout(r, 100));
+      const s = APP.practice.sessions.all;
+      const problems = [];
+      for (let i = 0; i < ids.length; i++) {
+        s.index = i; APP.practice.render(document.querySelector('[data-practice]'), s);
+        const q = APP.content.questionById[ids[i]];
+        const pre = document.querySelector('pre.code');
+        if (q.type === 'mcq') {
+          if (document.querySelectorAll('[data-opt]').length !== q.options.length) problems.push(q.id + ': antal options');
+          if (q.code && (!pre || pre.textContent !== q.code)) problems.push(q.id + ': kode ikke 1:1');
+          if (!q.code && pre) problems.push(q.id + ': uventet kodeblok');
+          document.querySelector('[data-opt]').click();
+          if (document.querySelectorAll('.why').length !== q.options.length) problems.push(q.id + ': why mangler');
+        } else {
+          const n = document.querySelectorAll('.gap-input, .gap-drop').length;
+          if (n !== q.gaps.length) problems.push(q.id + ': antal huller');
+          const stripped = pre.textContent;
+          if (!stripped || stripped.includes('{{')) problems.push(q.id + ': pladsholder ikke erstattet');
+        }
+      }
+      return { n: ids.length, problems };`);
+    check(all.n === 225 && all.problems.length === 0, `225 spørgsmål OK (kode 1:1, why for alle options)`, all.problems.slice(0, 10));
+
+    console.log('Lommeregnere');
+    const setField = (name, value) => `{ const e = document.querySelector('form').elements[${JSON.stringify(name)}]; e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('change', { bubbles: true })); }`;
+    const resultText = "return document.querySelector('.results').innerText.replace(/\u00a0/g, ' ')";
+    await go('#/lommeregner/normal');
+    check((await evaluate(resultText)).includes('256 − 250 = 6'), 'Normal: 1 ms, Timer 0, N=64 → 6');
+    await evaluate(setField('timer', '1'));
+    await evaluate(setField('N', '256'));
+    await evaluate(setField('T', '0,5 s'));
+    check((await evaluate(resultText)).includes('34286'), 'Normal: 0,5 s, Timer 1, N=256 → 34286');
+    await go('#/lommeregner/ctc');
+    check((await evaluate(resultText)).includes('125 − 1 = 124'), 'CTC: 1 kHz på ben → 124');
+    await go('#/lommeregner/pwm');
+    check((await evaluate(resultText)).includes('976,56'), 'PWM: 976,56 Hz');
+    await go('#/lommeregner/uart');
+    check((await evaluate(resultText)).includes('103'), 'UART: 9600 @ 16 MHz → 103');
+    await go('#/lommeregner/adc');
+    const adcText = await evaluate(resultText);
+    check(adcText.includes('125') && adcText.includes('104'), 'ADC: 125 kHz og 104 µs');
+    await go('#/lommeregner/cykler');
+    await evaluate("document.querySelector('[data-preset=s105]').click();");
+    await sleep(50);
+    check((await evaluate(resultText)).replace(/\s/g, '').includes('154005'), 'Cyklustæller: preset s. 105 → 154005');
+    await go('#/lommeregner/registre');
+    check((await evaluate(resultText)).includes('TCCR1B = (1<<WGM12)|(1<<CS11)|(1<<CS10);'), 'Register-hjælper: SPEC-eksemplet');
+    await go('#/lommeregner/timerkode');
+    const dec = await evaluate(resultText);
+    check(dec.includes('CTC') && dec.includes('2 kHz') && dec.includes('1 kHz'), 'Læs timerkode: L14-eksemplet');
+    await evaluate("document.querySelector('[data-preset=s391]').click();");
+    await sleep(50);
+    const s391 = await evaluate(resultText);
+    await shot('decode-s391');
+    check(s391.includes('Phase Correct') && s391.includes('1023') && s391.includes('N·2·TOP'), 'Læs timerkode: slide 391 + databog-note');
+    await evaluate(setField('tccrA', 'hej'));
+    check((await evaluate(resultText)).includes('Ugyldig'), 'ugyldig input giver dansk fejlbesked');
+
+    console.log('Tema og eksport/import');
+    const before = await evaluate('return document.documentElement.dataset.theme');
+    await evaluate("document.getElementById('theme-btn').click();");
+    const after = await evaluate('return document.documentElement.dataset.theme');
+    check(before !== after && (await evaluate("return APP.store.get('theme')")) === after, 'tema skifter og huskes');
+    await go('#/lektion/L13/noter');
+    await shot('notes-other-theme');
+    const exported = await evaluate('return APP.store.exportJson()');
+    check(JSON.parse(exported).answers && Object.keys(JSON.parse(exported).answers).length > 0, 'eksport indeholder svar');
+
+    check(errors.length === 0, 'ingen JavaScript-fejl i konsollen', errors);
+  } finally {
+    ws.close();
+    proc.kill();
+    await sleep(300);
+    try {
+      fs.rmSync(profile, { recursive: true, force: true });
+    } catch (e) {
+      /* Edge may still hold files */
+    }
+  }
+  console.log(`\n${passes} bestået, ${failures} fejlet`);
+  if (failures) process.exitCode = 1;
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});
