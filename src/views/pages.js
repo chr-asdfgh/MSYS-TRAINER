@@ -175,7 +175,8 @@
         caveatBoxes(l.id) +
         l.notes.map((n) => renderNote(n.md)).join('<hr>') +
         `<div class="actions"><a class="btn primary" href="${base}/ovelser">Videre til øvelser →</a></div>`;
-      const b = main.querySelector('[data-act="back"]');
+      if (APP.figures) APP.figures.attach(main, l.id);
+      const b =main.querySelector('[data-act="back"]');
       if (b) b.addEventListener('click', () => (APP.returnTo = null));
       return;
     }

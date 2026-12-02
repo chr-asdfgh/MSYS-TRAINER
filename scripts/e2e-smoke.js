@@ -86,6 +86,15 @@ async function main() {
     const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
     fs.writeFileSync(path.join(process.env.E2E_SHOTS, name + '.png'), Buffer.from(r.result.data, 'base64'));
   };
+  // Screenshot of every element matching a selector (only with E2E_SHOTS)
+  const shotEach = async (name, selector) => {
+    if (!process.env.E2E_SHOTS) return;
+    const boxes = await evaluate('return [...document.querySelectorAll(' + JSON.stringify(selector) + ')].map(e => { const r = e.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; })');
+    for (let i = 0; i < boxes.length; i++) {
+      const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: Object.assign({ scale: 1 }, boxes[i]) });
+      fs.writeFileSync(path.join(process.env.E2E_SHOTS, name + '-' + i + '.png'), Buffer.from(r.result.data, 'base64'));
+    }
+  };
   const go = async (hash) => {
     await evaluate(`location.hash = ${JSON.stringify(hash)};`);
     await sleep(80);
@@ -377,6 +386,17 @@ async function main() {
     check(/matcher/.test(await evaluate("return document.getElementById('ref-count').textContent")), 'søgning viser antal træffere');
     await evaluate("const s = document.getElementById('ref-search'); s.value = ''; s.dispatchEvent(new Event('input'));");
     check((await evaluate("return [...document.querySelectorAll('.ref-section')].filter(s => s.offsetParent !== null).length")) === 17, 'tom søgning viser alle sektioner igen');
+
+    console.log('Figurer i noterne');
+    const FIG_EXPECT = { 'L03-04': 1, 'L05-06': 2, ASM: 2, L07: 2, L08: 1, L13: 1, L14: 1, L15: 1, L16: 1, 'L17-18': 1, L19: 2 };
+    const figProblems = [];
+    for (const [id, n] of Object.entries(FIG_EXPECT)) {
+      await go(`#/lektion/${id}/noter`);
+      const got = await evaluate("return [...document.querySelectorAll('.note-fig')].map(f => ({ svg: !!f.querySelector('svg, .stack-fig'), w: f.getBoundingClientRect().width, nan: /NaN|undefined/.test(f.innerHTML) }))");
+      if (got.length !== n || got.some((f) => !f.svg || f.w < 200 || f.nan)) figProblems.push(`${id}: ${JSON.stringify(got)}`);
+      await shotEach(`fig-${id}`, '.note-fig');
+    }
+    check(figProblems.length === 0, 'figurer vises i noterne (11 lektioner, 15 figurer)', figProblems);
 
     console.log('Stack-visualiser');
     await go('#/stak');

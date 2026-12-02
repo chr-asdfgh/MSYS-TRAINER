@@ -342,3 +342,30 @@ math.fm mfrac { padding: 0 0.15em; }
 .stack-fig .sf-tag { font-family: var(--sans); font-size: 0.85em; color: var(--muted); }
 .stack-fig .sf-ramend { font-family: var(--sans); font-size: 0.75em; color: var(--muted); }
 .stack-fig .sf-foot { font-family: var(--sans); font-size: 0.8em; color: var(--muted); margin-top: 4px; }
+
+/* ---------- Figures in the notes (inline SVG) ---------- */
+.note-fig { margin: 14px 0 18px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+.note-fig figcaption { margin-bottom: 8px; }
+.note-fig .stack-fig { max-width: 520px; }
+.note-fig .btn { margin-top: 6px; }
+svg.fg { width: 100%; height: auto; display: block; font-family: var(--sans); font-size: 13px; }
+svg.fg text { fill: var(--text); }
+svg.fg .fg-small { font-size: 12px; }
+svg.fg .fg-big { font-size: 20px; font-weight: 700; }
+svg.fg .fg-b { font-weight: 700; }
+svg.fg .fg-mono { font-family: var(--mono); }
+svg.fg .fg-muted { fill: var(--muted); }
+svg.fg text.fg-acc-t { fill: var(--accent); }
+svg.fg .fg-line { stroke: var(--text); stroke-width: 1.6; fill: none; }
+svg.fg line.fg-muted, svg.fg polyline.fg-muted { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+svg.fg .fg-acc { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+svg.fg .fg-warn { stroke: var(--warn); stroke-width: 1.6; }
+svg.fg .fg-thick { stroke-width: 2.6; stroke-linejoin: round; }
+svg.fg .fg-dash { stroke-dasharray: 6 5; }
+svg.fg .fg-dot-line { stroke-dasharray: 2 4; }
+svg.fg .fg-box { fill: var(--panel-2); stroke: var(--border); stroke-width: 1.2; }
+svg.fg .fg-boxacc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+svg.fg .fg-badbox { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.4; }
+svg.fg .fg-warnfill { fill: var(--warn); }
+svg.fg .fg-dot { fill: var(--accent); }
+svg.fg .fg-arrowhead { fill: var(--text); }
