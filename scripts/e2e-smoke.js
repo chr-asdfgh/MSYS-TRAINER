@@ -398,6 +398,17 @@ async function main() {
     }
     check(figProblems.length === 0, 'figurer vises i noterne (11 lektioner, 15 figurer)', figProblems);
 
+    for (const slug of ['ctc', 'pwm']) {
+      await go(`#/lommeregner/${slug}`);
+      await sleep(100);
+      check(await evaluate("return !!document.querySelector('.results .note-fig svg') && !/NaN|undefined/.test(document.querySelector('.results .note-fig').innerHTML)"), `lommeregner ${slug}: graf vises`);
+      await shotEach(`calc-${slug}`, '.results .note-fig');
+    }
+    await evaluate("const r = document.querySelector('input[name=kind][value=phase]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); r.dispatchEvent(new Event('input', { bubbles: true }));");
+    await sleep(100);
+    check(await evaluate("return !!document.querySelector('.results .note-fig svg')"), 'lommeregner pwm (phase correct): graf vises');
+    await shotEach('calc-pwm-phase', '.results .note-fig');
+
     console.log('Stack-visualiser');
     await go('#/stak');
     check(await evaluate("return !!document.querySelector('.stack-fig') && document.querySelectorAll('[data-ex]').length >= 8"), 'stack-visualiser vises med eksempler');

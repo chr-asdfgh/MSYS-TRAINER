@@ -109,6 +109,13 @@
       <table class="bits"><tr><th>bit</th>${head.join('')}</tr><tr><th>værdi</th>${cells.join('')}</tr></table>`;
   }
 
+  // Live graph (CTC / PWM) drawn by APP.figures.timerGraph.
+  function ctcGraph(t, ocr, N, fcpu) {
+    if (!APP.figures || ocr == null || ocr < 0 || ocr > t.max) return '';
+    const tm = ((ocr + 1) * N) / fcpu;
+    return APP.figures.timerGraph({ kind: 'ctc', max: t.max, ocr, period: `match hver ${F.si(tm, 's')}`, pinPeriod: `ben-periode = 2 · ${F.si(tm, 's')} = ${F.si(2 * tm, 's')}` });
+  }
+
   // ---------- calculator definitions ----------
   const CALCS = [];
 
@@ -202,13 +209,13 @@
             `Kode (CTC mode ${ctcMode}${v.target === 'pin' ? ', toggle OC' + t.n + 'A' : ''})`
           );
         }
-        return resultBlock(r, summary, table + code);
+        return resultBlock(r, summary, ctcGraph(t, val.ocr, N, fcpu) + table + code);
       }
       const ocr = P.reg(v.ocr, 'OCR');
       if (P.errors.length) return errorBox(P.errors);
       const r = M.ctc.ctcFromOcr({ fcpu, N, ocr, bits: t.bits });
       if (!r.ok) return errorBox([r.error]);
-      return resultBlock(r, stat('f_match (interrupt)', F.si(r.values.fMatch, 'Hz'), true) + stat('Tid mellem matches', F.si(r.values.tMatch, 's')) + stat('f på ben (toggle)', F.si(r.values.fPin, 'Hz')));
+      return resultBlock(r, stat('f_match (interrupt)', F.si(r.values.fMatch, 'Hz'), true) + stat('Tid mellem matches', F.si(r.values.tMatch, 's')) + stat('f på ben (toggle)', F.si(r.values.fPin, 'Hz')), ctcGraph(t, ocr, N, fcpu));
     },
   });
 
@@ -254,10 +261,10 @@
           : stat('PWM-frekvens', F.si(val.f, 'Hz'), true);
       summary += stat('Periode', F.si(val.period, 's'));
       if (val.duty != null) summary += stat('Duty', F.pct(val.duty)) + stat('Gennemsnit (5 V)', F.si(val.vAvg, 'V'));
-      let extra = '';
+      let extra = val.duty != null && APP.figures ? APP.figures.timerGraph({ kind: v.kind, top, ocr, inverting, period: F.si(val.period, 's') }) : '';
       if (duty != null) {
         const d = M.pwm.ocrForDuty({ top, duty: duty / 100, inverting });
-        extra = d.ok
+        extra += d.ok
           ? `<div class="panel"><strong>OCR for ${esc(F.num(duty))} % duty</strong><ol class="steps">${d.steps.map((s) => `<li>${APP.math.step(s)}</li>`).join('')}</ol><div class="summary">${stat('OCR', String(d.values.ocr), true)}</div></div>`
           : errorBox([d.error]);
       }

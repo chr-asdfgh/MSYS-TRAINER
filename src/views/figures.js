@@ -277,6 +277,72 @@
     return figure('Successiv approksimation: 1 V med trin 10 mV', svg(600, 262, b, 'Successiv approksimation'), 'Prøv én bit ad gangen fra b7: er prøvespændingen ≤ V_in, beholdes bitten (grøn), ellers fjernes den (rød).');
   }
 
+  // ---------- live graph for the calculators ----------
+  // o: { kind: 'ctc' | 'fast' | 'phase', max, top, ocr, inverting, period (text), pinPeriod (text, ctc) }
+  function timerGraph(o) {
+    const x0 = 80, x1 = 530, yTop = 40, yBot = 170;
+    let b = arrowDefs + axes(x0, yTop, x1, yBot, 'TCNT');
+    const clampFrac = (f) => Math.max(0, Math.min(1, f));
+    const hi = 200, lo = 226;
+    const outLabel = (y) => t(x0 - 8, y, 'OCnx', 'fg-small', 'end');
+    let note = '';
+    if (o.kind === 'ctc') {
+      let f = o.ocr / o.max;
+      const scaled = f < 0.2;
+      if (scaled) f = 0.2;
+      const yO = yBot - f * (yBot - yTop);
+      b += line(x0, yTop, x1, yTop, 'fg-muted fg-dash') + t(x0 - 8, yTop + 4, `MAX ${o.max}`, 'fg-small', 'end');
+      b += line(x0, yO, x1, yO, 'fg-muted fg-dash') + t(x0 - 8, yO + 4, `OCR ${o.ocr}`, 'fg-small', 'end');
+      const w = 90;
+      const pts = [[x0, yBot]];
+      const wave = [[x0, lo]];
+      let level = lo;
+      for (let i = 1; i * w <= x1 - x0; i++) {
+        const x = x0 + i * w;
+        pts.push([x, yO], [x, yBot]);
+        wave.push([x, level]);
+        level = level === lo ? hi : lo;
+        wave.push([x, level]);
+        b += line(x, yO, x, hi - 4, 'fg-muted fg-dot-line');
+      }
+      wave.push([x1, level]);
+      b += poly(pts, 'fg-acc fg-thick') + poly(wave, 'fg-line fg-thick') + outLabel(216);
+      b += `<line x1="${x0}" y1="${yBot + 12}" x2="${x0 + w}" y2="${yBot + 12}" class="fg-line" marker-start="url(#fg-arr)" marker-end="url(#fg-arr)"/>` + t(x0 + w / 2, yBot + 26, o.period, 'fg-small', 'middle');
+      b += `<line x1="${x0 + w}" y1="${lo + 14}" x2="${x0 + 3 * w}" y2="${lo + 14}" class="fg-line" marker-start="url(#fg-arr)" marker-end="url(#fg-arr)"/>` + t(x0 + 2 * w, lo + 30, o.pinPeriod, 'fg-small', 'middle');
+      if (scaled) note = 'OCR er tegnet højere end målfast, så det kan ses.';
+      return figure('Sådan ser det ud', svg(560, 262, b, 'CTC-graf'), note);
+    }
+    const f = clampFrac(o.ocr / o.top);
+    const yO = yBot - f * (yBot - yTop);
+    b += line(x0, yTop, x1, yTop, 'fg-muted fg-dash') + t(x0 - 8, yTop + 4, `TOP ${o.top}`, 'fg-small', 'end');
+    b += line(x0, yO, x1, yO, 'fg-muted fg-dash') + t(x0 - 8, yO + 4, `OCR ${o.ocr}`, 'fg-small', 'end');
+    const outHi = (isHigh) => ((o.inverting ? !isHigh : isHigh) ? hi : lo);
+    const pts = [[x0, yBot]];
+    const wave = [];
+    let p;
+    if (o.kind === 'fast') {
+      p = 150;
+      for (let xs = x0; xs + p <= x1 + 1; xs += p) {
+        const xm = xs + f * p;
+        pts.push([xs + p, yTop], [xs + p, yBot]);
+        wave.push([xs, outHi(true)], [xm, outHi(true)], [xm, outHi(false)], [xs + p, outHi(false)], [xs + p, outHi(true)]);
+        b += line(xm, yO, xm, hi - 4, 'fg-muted fg-dot-line');
+      }
+      pts.pop();
+    } else {
+      p = 225;
+      for (let xs = x0; xs + p <= x1 + 1; xs += p) {
+        const up = xs + (f * p) / 2, down = xs + p - (f * p) / 2;
+        pts.push([xs + p / 2, yTop], [xs + p, yBot]);
+        wave.push([xs, outHi(true)], [up, outHi(true)], [up, outHi(false)], [down, outHi(false)], [down, outHi(true)], [xs + p, outHi(true)]);
+        b += line(up, yO, up, hi - 4, 'fg-muted fg-dot-line') + line(down, yO, down, hi - 4, 'fg-muted fg-dot-line');
+      }
+    }
+    b += poly(pts, 'fg-acc fg-thick') + poly(wave, 'fg-line fg-thick') + outLabel(216);
+    b += `<line x1="${x0}" y1="${lo + 14}" x2="${x0 + p}" y2="${lo + 14}" class="fg-line" marker-start="url(#fg-arr)" marker-end="url(#fg-arr)"/>` + t(x0 + p / 2, lo + 30, `periode ${o.period}`, 'fg-small', 'middle');
+    return figure('Sådan ser det ud', svg(560, 262, b, 'PWM-graf'), o.inverting ? 'Inverterende: benet er lavt, mens TCNT er under OCR.' : 'Ikke-inverterende: benet er højt, mens TCNT er under OCR.');
+  }
+
   // ---------- placement ----------
   const FIGS = [
     { lessons: ['L03-04'], heading: /Adresserum/, make: memMap },
@@ -312,5 +378,5 @@
     return count;
   }
 
-  APP.figures = { attach, FIGS };
+  APP.figures = { attach, FIGS, timerGraph };
 })(this);
