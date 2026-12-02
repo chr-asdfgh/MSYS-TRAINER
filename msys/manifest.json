@@ -118,5 +118,18 @@
    "notes/L05-06-assembly-sreg-delays.md"
   ],
   "count": 42
+ },
+ {
+  "lesson": "REF",
+  "title": "Reference: timere (Hargaard) og ekstra noter",
+  "questions": "questions/REF.json",
+  "notes": [
+   "notes/REF-timere-hargaard.md",
+   "notes/REF-ekstra-noter-og-fejl.md"
+  ],
+  "data": [
+   "reference/timer-register-tables.json"
+  ],
+  "count": 24
  }
 ]

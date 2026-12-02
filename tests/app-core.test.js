@@ -103,15 +103,16 @@ test('store: persists, exports and imports; rejects foreign files', () => {
   assert.throws(() => other.importJson('not json'), /JSON/);
 });
 
-test('content index: 15 lessons, 225 questions, ASM title, notes headings', () => {
+test('content index: 16 lessons, 249 questions, ASM/REF titles, notes headings', () => {
   const data = (() => {
     const window = {};
     new Function('window', fs.readFileSync(path.join(__dirname, '..', 'content', 'content.bundle.js'), 'utf8'))(window);
     return window.MSYS_CONTENT;
   })();
   const idx = buildIndex(data);
-  assert.strictEqual(idx.lessons.length, 15);
-  assert.strictEqual(Object.keys(idx.questionById).length, 225);
+  assert.strictEqual(idx.lessons.length, 16);
+  assert.strictEqual(Object.keys(idx.questionById).length, 249);
+  assert.strictEqual(idx.lessonById.REF.title, 'Reference: timere (Hargaard) og ekstra noter');
   assert.strictEqual(idx.lessonById.ASM.title, 'Assembly ↔ C og timere fra kode');
   assert.strictEqual(idx.lessonById.L13.shortTitle, 'Timere i Normal Mode (ATmega2560)');
   assert.strictEqual(idx.lessonById['L05-06'].shortTitle, 'Assembly, statusregister og delays');

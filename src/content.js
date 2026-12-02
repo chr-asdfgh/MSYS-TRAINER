@@ -12,12 +12,13 @@
       const notes = entry.notes.map((path) => ({ path, md: data.notes[path] || '' }));
       const heading = (notes[0] && (notes[0].md.match(/^#\s+(.+)$/m) || [])[1]) || entry.lesson;
       const isAsm = entry.lesson === 'ASM';
+      const manifestTitle = entry.title || null;
       // "Lektion 13 – Timere i Normal Mode (ATmega2560)" → "Timere i Normal Mode (ATmega2560)"
       const shortTitle = isAsm ? ASM_TITLE : heading.replace(/^Lektion\s+[\d–-]+\s*[–-]\s*/, '');
       return {
         id: entry.lesson,
-        title: isAsm ? ASM_TITLE : heading,
-        shortTitle,
+        title: isAsm ? ASM_TITLE : manifestTitle || heading,
+        shortTitle: manifestTitle ? manifestTitle.replace(/^Reference:\s*/, '') : shortTitle,
         isAsm,
         notes,
         questions,

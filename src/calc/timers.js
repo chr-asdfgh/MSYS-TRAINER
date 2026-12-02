@@ -1,50 +1,44 @@
-// ATmega2560 timer tables: widths, prescalers, WGM modes, COM meanings, register bit names, OC pins.
-// Sources: notes L13 §2–3, L14 §3–4, L15 §3–4 (mode tables match the datasheet).
+// ATmega2560 timer tables. Source of truth (SPEC §9): content/reference/timer-register-tables.json
+// (prescalers/CS codes, OC and T pins, WGM modes with TOP, COM texts). This module only adds the
+// derived logic: mode kind, register bit names, WGM decoding and the COM toggle rules.
 (function (g) {
   'use strict';
+  const isNode = typeof module !== 'undefined' && module.exports;
+  const J = isNode
+    ? require('../../content/reference/timer-register-tables.json')
+    : g.MSYS_CONTENT && g.MSYS_CONTENT.data && g.MSYS_CONTENT.data['reference/timer-register-tables.json'];
+  if (!J) throw new Error('timer-register-tables.json mangler i content/ (kør npm run sync).');
 
-  const STD_CS = [null, 1, 8, 64, 256, 1024, 'ext-fall', 'ext-rise'];
-  const T2_CS = [null, 1, 8, 32, 64, 128, 256, 1024];
+  // CS table as an array indexed by CSn2:0. 'ext falling T0' → 'ext-fall'.
+  function csArray(prescalers) {
+    const cs = [];
+    for (const [code, v] of Object.entries(prescalers)) {
+      cs[parseInt(code, 2)] = typeof v === 'string' ? (/falling/.test(v) ? 'ext-fall' : 'ext-rise') : v;
+    }
+    return cs;
+  }
 
-  const OC_PINS = {
-    0: { A: 'PB7', B: 'PG5' },
-    1: { A: 'PB5', B: 'PB6', C: 'PB7' },
-    2: { A: 'PB4', B: 'PH6' },
-    3: { A: 'PE3', B: 'PE4', C: 'PE5' },
-    4: { A: 'PH3', B: 'PH4', C: 'PH5' },
-    5: { A: 'PL3', B: 'PL4', C: 'PL5' },
-  };
-
-  // kind: normal | ctc | fast | phase | reserved. top: a number or 'OCRA' / 'ICR'.
-  const MODES8 = [
-    { mode: 0, kind: 'normal', name: 'Normal', top: 0xff },
-    { mode: 1, kind: 'phase', name: 'PWM, Phase Correct', top: 0xff },
-    { mode: 2, kind: 'ctc', name: 'CTC', top: 'OCRA' },
-    { mode: 3, kind: 'fast', name: 'Fast PWM', top: 0xff },
-    { mode: 4, kind: 'reserved', name: 'Reserveret', top: null },
-    { mode: 5, kind: 'phase', name: 'PWM, Phase Correct', top: 'OCRA' },
-    { mode: 6, kind: 'reserved', name: 'Reserveret', top: null },
-    { mode: 7, kind: 'fast', name: 'Fast PWM', top: 'OCRA' },
-  ];
-
-  const MODES16 = [
-    { mode: 0, kind: 'normal', name: 'Normal', top: 0xffff },
-    { mode: 1, kind: 'phase', name: 'PWM, Phase Correct, 8 bit', top: 0x00ff },
-    { mode: 2, kind: 'phase', name: 'PWM, Phase Correct, 9 bit', top: 0x01ff },
-    { mode: 3, kind: 'phase', name: 'PWM, Phase Correct, 10 bit', top: 0x03ff },
-    { mode: 4, kind: 'ctc', name: 'CTC', top: 'OCRA' },
-    { mode: 5, kind: 'fast', name: 'Fast PWM, 8 bit', top: 0x00ff },
-    { mode: 6, kind: 'fast', name: 'Fast PWM, 9 bit', top: 0x01ff },
-    { mode: 7, kind: 'fast', name: 'Fast PWM, 10 bit', top: 0x03ff },
-    { mode: 8, kind: 'phase', name: 'PWM, Phase and Frequency Correct', top: 'ICR' },
-    { mode: 9, kind: 'phase', name: 'PWM, Phase and Frequency Correct', top: 'OCRA' },
-    { mode: 10, kind: 'phase', name: 'PWM, Phase Correct', top: 'ICR' },
-    { mode: 11, kind: 'phase', name: 'PWM, Phase Correct', top: 'OCRA' },
-    { mode: 12, kind: 'ctc', name: 'CTC', top: 'ICR' },
-    { mode: 13, kind: 'reserved', name: 'Reserveret', top: null },
-    { mode: 14, kind: 'fast', name: 'Fast PWM', top: 'ICR' },
-    { mode: 15, kind: 'fast', name: 'Fast PWM', top: 'OCRA' },
-  ];
+  function kindOf(name) {
+    if (name === 'Reserved') return 'reserved';
+    if (name === 'Normal') return 'normal';
+    if (name === 'CTC') return 'ctc';
+    if (/Fast PWM/.test(name)) return 'fast';
+    return 'phase';
+  }
+  const topOf = (s) => (s === 'OCRnA' ? 'OCRA' : s === 'ICRn' ? 'ICR' : s ? parseInt(s, 16) : null);
+  function modeList(table) {
+    return Object.entries(table)
+      .map(([mode, m]) => ({
+        mode: Number(mode),
+        kind: kindOf(m.name),
+        jsonName: m.name,
+        name: m.name === 'Reserved' ? 'Reserveret' : m.name,
+        top: topOf(m.top),
+      }))
+      .sort((a, b) => a.mode - b.mode);
+  }
+  const MODES8 = modeList(J.wgm_8bit);
+  const MODES16 = modeList(J.wgm_16bit);
 
   const KIND_LABEL = {
     normal: 'Normal mode',
@@ -54,20 +48,30 @@
     reserved: 'Reserveret',
   };
 
+  const INFO = {};
+  for (const [key, t] of Object.entries(J.timers)) {
+    const n = Number(key);
+    const cs = csArray(t.prescalers);
+    INFO[n] = {
+      n,
+      bits: t.bits,
+      max: t.bits === 8 ? 255 : 65535,
+      prescalers: cs.filter((v) => typeof v === 'number'),
+      cs,
+      channels: Object.keys(t.oc),
+      modes: t.bits === 8 ? MODES8 : MODES16,
+      pins: t.oc,
+      tPin: t.t_pin,
+      note: t.note || null,
+    };
+  }
+  const OC_PINS = {};
+  for (const n of Object.keys(INFO)) OC_PINS[n] = INFO[n].pins;
+
   function timerInfo(n) {
     n = Number(n);
-    if (![0, 1, 2, 3, 4, 5].includes(n)) throw new Error(`Timer ${n} findes ikke (0–5).`);
-    const bits = n === 0 || n === 2 ? 8 : 16;
-    return {
-      n,
-      bits,
-      max: bits === 8 ? 255 : 65535,
-      prescalers: n === 2 ? [1, 8, 32, 64, 128, 256, 1024] : [1, 8, 64, 256, 1024],
-      cs: n === 2 ? T2_CS : STD_CS,
-      channels: bits === 8 ? ['A', 'B'] : ['A', 'B', 'C'],
-      modes: bits === 8 ? MODES8 : MODES16,
-      pins: OC_PINS[n],
-    };
+    if (!INFO[n]) throw new Error(`Timer ${n} findes ikke (0–5).`);
+    return INFO[n];
   }
 
   // Bit names, index = bit number (0..7). null = unused bit.
@@ -89,36 +93,35 @@
   }
 
   const COM_SHIFT = { A: 6, B: 4, C: 2 };
+  const COM_KEY = ['00', '01', '10', '11'];
 
-  // Text for a COM setting in the given mode (L14 §3 and L15 §4; toggle rules from the datasheet).
-  function comMeaning(kind, com, channel, mode, bits, n) {
-    const oc = `OC${n != null ? n : 'n'}${channel}`;
-    if (com === 0) return { text: `Frakoblet: ${oc}-benet er en normal port`, pwm: false };
-    if (kind === 'normal' || kind === 'ctc') {
-      return [null,
-        { text: 'Toggle på compare match', toggle: true },
-        { text: 'Clear på compare match', pwm: false },
-        { text: 'Set på compare match', pwm: false }][com];
-    }
-    if (com === 1) {
-      let toggles;
-      if (bits === 8) toggles = channel === 'A' && (mode === 5 || mode === 7);
-      else toggles = channel === 'A' && (kind === 'fast' ? mode === 14 || mode === 15 : mode >= 8 && mode <= 11);
-      return toggles
-        ? { text: `Toggle ${oc} på compare match (kun fordi WGM-topbit = 1)`, toggle: true }
-        : { text: 'Frakoblet (01 giver kun toggle på kanal A når WGMn2/WGMn3 = 1)', pwm: false };
-    }
-    if (kind === 'fast') {
-      return com === 2
-        ? { text: 'Non-inverting: clear på match, set ved BOTTOM', pwm: true, inverting: false }
-        : { text: 'Inverting: set på match, clear ved BOTTOM', pwm: true, inverting: true };
-    }
-    return com === 2
-      ? { text: 'Non-inverting: clear på match ved optælling, set ved nedtælling', pwm: true, inverting: false }
-      : { text: 'Inverting: set på match ved optælling, clear ved nedtælling', pwm: true, inverting: true };
+  // COM = 01 in PWM toggles OCnA only in these modes (JSON com tables / datasheet).
+  function pwmToggles(kind, mode, bits, channel) {
+    if (channel !== 'A') return false;
+    if (bits === 8) return mode === 5 || mode === 7; // WGM2 = 1
+    return kind === 'fast' ? mode === 14 || mode === 15 : mode === 9 || mode === 11;
   }
 
-  const api = { STD_CS, T2_CS, OC_PINS, MODES8, MODES16, KIND_LABEL, COM_SHIFT, timerInfo, bitNamesA, bitNamesB, wgmFromRegs, comMeaning };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  // Meaning of a COM setting. Texts come from the JSON com tables, with "OCn" replaced by the real pin name.
+  function comMeaning(kind, com, channel, mode, bits, n) {
+    const tn = n != null ? n : 'n';
+    const oc = `OC${tn}${channel}`;
+    const fill = (s) => s.replace(/OCn([ABC])/g, `OC${tn}$1`).replace(/OCn\b/g, oc);
+    const table = kind === 'fast' ? J.com.fast_pwm : kind === 'phase' ? J.com.phase_correct : J.com.non_pwm;
+    const text = fill(table[COM_KEY[com]]);
+    if (com === 0) return { text, pwm: false };
+    if (kind === 'normal' || kind === 'ctc') return { text, toggle: com === 1, pwm: false };
+    if (com === 1) {
+      return pwmToggles(kind, mode, bits, channel)
+        ? { text: `Toggle ${oc} ved compare match (COM = 01 i mode ${mode})`, toggle: true, pwm: false }
+        : { text: `Frakoblet. ${text}`, pwm: false };
+    }
+    const inverting = com === 3;
+    if (kind === 'fast') return { text, pwm: true, inverting };
+    return { text: `${text} (${inverting ? 'inverterende' : 'ikke-inverterende'})`, pwm: true, inverting };
+  }
+
+  const api = { TABLES: J, OC_PINS, MODES8, MODES16, KIND_LABEL, COM_SHIFT, timerInfo, bitNamesA, bitNamesB, wgmFromRegs, comMeaning, pwmToggles };
+  if (isNode) module.exports = api;
   else (g.MSYS = g.MSYS || {}).timers = api;
 })(this);

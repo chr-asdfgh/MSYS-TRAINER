@@ -11,7 +11,7 @@ Mål: et offline desktop-/browserprogram à la W3Schools, der træner AVR C (ATm
 ## 2. Indhold (leveres færdigt)
 - `manifest.json`: liste af lektioner `{lesson, questions, notes, count}`.
 - `notes/*.md`: Markdown, dansk. Vis med en lille Markdown-renderer (overskrifter, tabeller, kodeblokke, fed). `[ny]` = egen tilføjelse, vis som lille badge.
-- `questions/*.json`: 225 spørgsmål. Schema:
+- `questions/*.json`: 249 spørgsmål. Schema:
   - `mcq`: `{id, lesson, type:"mcq", source:"slide"|"new", slide:int|null, topic, difficulty:1-3, question, code:string|null, options:[{id,text,why}], answer, explanation}`
   - `fill`: `{id, lesson, type:"fill", ..., code med {{1}}-pladser, gaps:[{id, accept:[...], options:[...]}], explanation}`
 - Hver option har `why` – vis det for ALLE valg efter svar (også forkerte), ikke kun forklaringen.
@@ -57,7 +57,7 @@ Formlerne og eksempler står i `notes/L13–L15`. Skriv enhedstest for hver form
 
 ## 7. Leverance / acceptkriterier
 - `npm start` eller dobbeltklik `index.html` åbner appen offline.
-- Alle 225 spørgsmål indlæses uden fejl; automatiseret test validerer schema (unikke id'er, `answer` findes i options, alle `fill`-pladser har mindst ét `accept`-svar, der også står i `options` (accept må indeholde ekstra skrivemåder)).
+- Alle 249 spørgsmål indlæses uden fejl; automatiseret test validerer schema (unikke id'er, `answer` findes i options, alle `fill`-pladser har mindst ét `accept`-svar, der også står i `options` (accept må indeholde ekstra skrivemåder)).
 - Timer-lommeregnerne består enhedstesterne.
 - Dag-4-regel: virker appen ikke, studér direkte fra `notes/` og spørgsmålsfilerne.
 
@@ -66,3 +66,10 @@ Formlerne og eksempler står i `notes/L13–L15`. Skriv enhedstest for hver form
 - Vis `lesson: "ASM"` som en egen kategori ("Assembly ↔ C og timere fra kode"), også i eksamenstilstand (mindst 15 % af spørgsmålene).
 - Kodeblokke i `code` skal vises i monospace med bevaret indrykning og labels.
 - Tilføj en lommeregner: **"Læs timerkode"**: brugeren indtaster TCCRnA/B-værdier (bin/hex), OCRn/TCNTn og f_cpu → appen afkoder mode (WGM), prescaler (CS), COM og udregner tid/frekvens/duty med mellemregning.
+
+## 9. Tillæg: reference-materiale (lektion "REF")
+- `reference/timer-register-tables.json` er **kilde til sandhed for kalkulatorerne og register-hjælperen**: CS-/prescaler-koder pr. timer (Timer 2 afviger: 32 og 128), WGM-modes og TOP for 8-bit og 16-bit timere, COM-tabeller (non-PWM, Fast, Phase Correct), OC-pins, T-pins, flag-registre, ISR-vektornavne, ISC-koder og formler. Brug den i stedet for at hårdkode tabeller. Skriv enhedstest, der tjekker mod den.
+- `notes/REF-timere-hargaard.md` og `notes/REF-ekstra-noter-og-fejl.md` vises under lektionen "Reference". Den sidste indeholder en **fejlliste** over uofficielle studienoter (fx forkerte OC-pins og prescalere); vis den som advarselsboks.
+- `questions/REF.json` (24 spørgsmål) dækker Hargaards timer-note, ASCII-tricks, hex-filer, ADC-successiv approximation m.m.
+- Kalkulatoren for PWM skal have en vælger: **ikke-inverterende (COM = 10): duty = OCR/TOP** og **inverterende (COM = 11): duty = 1 − OCR/TOP**. Phase Correct-frekvens: vis begge formler (slides: N·2·(TOP+1); Hargaard/databog: N·2·TOP) med en tydelig note.
+- Vis ved spørgsmål om knapper en hjælpetekst: "SW0–SW7 (PORTA)" er ikke det samme som tælleknappen T0 = PD7 (også kaldt SW0) eller INT2/INT3-knapperne på PD2/PD3.

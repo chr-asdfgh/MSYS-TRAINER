@@ -1,0 +1,345 @@
+{
+ "_comment": "Kilde: Hargaard 'Mega2560 Timers' (2016) + noter L11-L19. Bruges af timer-lommeregnerne og register-hjælperen.",
+ "f_cpu_default_hz": 16000000,
+ "timers": {
+  "0": {
+   "bits": 8,
+   "tccrA": "TCCR0A",
+   "tccrB": "TCCR0B",
+   "tcnt": "TCNT0",
+   "tifr": "TIFR0",
+   "timsk": "TIMSK0",
+   "t_pin": "PD7",
+   "prescalers": {
+    "000": null,
+    "001": 1,
+    "010": 8,
+    "011": 64,
+    "100": 256,
+    "101": 1024,
+    "110": "ext falling T0",
+    "111": "ext rising T0"
+   },
+   "oc": {
+    "A": "PB7",
+    "B": "PG5"
+   }
+  },
+  "1": {
+   "bits": 16,
+   "tccrA": "TCCR1A",
+   "tccrB": "TCCR1B",
+   "tcnt": "TCNT1",
+   "tifr": "TIFR1",
+   "timsk": "TIMSK1",
+   "t_pin": "PD6",
+   "prescalers": {
+    "000": null,
+    "001": 1,
+    "010": 8,
+    "011": 64,
+    "100": 256,
+    "101": 1024,
+    "110": "ext falling T1",
+    "111": "ext rising T1"
+   },
+   "oc": {
+    "A": "PB5",
+    "B": "PB6",
+    "C": "PB7"
+   }
+  },
+  "2": {
+   "bits": 8,
+   "tccrA": "TCCR2A",
+   "tccrB": "TCCR2B",
+   "tcnt": "TCNT2",
+   "tifr": "TIFR2",
+   "timsk": "TIMSK2",
+   "t_pin": null,
+   "prescalers": {
+    "000": null,
+    "001": 1,
+    "010": 8,
+    "011": 32,
+    "100": 64,
+    "101": 128,
+    "110": 256,
+    "111": 1024
+   },
+   "oc": {
+    "A": "PB4",
+    "B": "PH6"
+   },
+   "note": "Timer 2 kan køre asynkront fra 32,768 kHz-krystal på TOSC1/TOSC2 (ASSR.AS2)."
+  },
+  "3": {
+   "bits": 16,
+   "tccrA": "TCCR3A",
+   "tccrB": "TCCR3B",
+   "tcnt": "TCNT3",
+   "tifr": "TIFR3",
+   "timsk": "TIMSK3",
+   "t_pin": "PE6",
+   "prescalers": {
+    "000": null,
+    "001": 1,
+    "010": 8,
+    "011": 64,
+    "100": 256,
+    "101": 1024,
+    "110": "ext falling T3",
+    "111": "ext rising T3"
+   },
+   "oc": {
+    "A": "PE3",
+    "B": "PE4",
+    "C": "PE5"
+   }
+  },
+  "4": {
+   "bits": 16,
+   "tccrA": "TCCR4A",
+   "tccrB": "TCCR4B",
+   "tcnt": "TCNT4",
+   "tifr": "TIFR4",
+   "timsk": "TIMSK4",
+   "t_pin": "PH7",
+   "prescalers": {
+    "000": null,
+    "001": 1,
+    "010": 8,
+    "011": 64,
+    "100": 256,
+    "101": 1024,
+    "110": "ext falling T4",
+    "111": "ext rising T4"
+   },
+   "oc": {
+    "A": "PH3",
+    "B": "PH4",
+    "C": "PH5"
+   }
+  },
+  "5": {
+   "bits": 16,
+   "tccrA": "TCCR5A",
+   "tccrB": "TCCR5B",
+   "tcnt": "TCNT5",
+   "tifr": "TIFR5",
+   "timsk": "TIMSK5",
+   "t_pin": "PL2",
+   "prescalers": {
+    "000": null,
+    "001": 1,
+    "010": 8,
+    "011": 64,
+    "100": 256,
+    "101": 1024,
+    "110": "ext falling T5",
+    "111": "ext rising T5"
+   },
+   "oc": {
+    "A": "PL3",
+    "B": "PL4",
+    "C": "PL5"
+   }
+  }
+ },
+ "wgm_8bit": {
+  "0": {
+   "name": "Normal",
+   "top": "0xFF"
+  },
+  "1": {
+   "name": "PWM Phase Correct",
+   "top": "0xFF"
+  },
+  "2": {
+   "name": "CTC",
+   "top": "OCRnA"
+  },
+  "3": {
+   "name": "Fast PWM",
+   "top": "0xFF"
+  },
+  "4": {
+   "name": "Reserved"
+  },
+  "5": {
+   "name": "PWM Phase Correct",
+   "top": "OCRnA"
+  },
+  "6": {
+   "name": "Reserved"
+  },
+  "7": {
+   "name": "Fast PWM",
+   "top": "OCRnA"
+  }
+ },
+ "wgm_16bit": {
+  "0": {
+   "name": "Normal",
+   "top": "0xFFFF"
+  },
+  "1": {
+   "name": "PWM Phase Correct 8-bit",
+   "top": "0x00FF"
+  },
+  "2": {
+   "name": "PWM Phase Correct 9-bit",
+   "top": "0x01FF"
+  },
+  "3": {
+   "name": "PWM Phase Correct 10-bit",
+   "top": "0x03FF"
+  },
+  "4": {
+   "name": "CTC",
+   "top": "OCRnA"
+  },
+  "5": {
+   "name": "Fast PWM 8-bit",
+   "top": "0x00FF"
+  },
+  "6": {
+   "name": "Fast PWM 9-bit",
+   "top": "0x01FF"
+  },
+  "7": {
+   "name": "Fast PWM 10-bit",
+   "top": "0x03FF"
+  },
+  "8": {
+   "name": "PWM Phase and Frequency Correct",
+   "top": "ICRn"
+  },
+  "9": {
+   "name": "PWM Phase and Frequency Correct",
+   "top": "OCRnA"
+  },
+  "10": {
+   "name": "PWM Phase Correct",
+   "top": "ICRn"
+  },
+  "11": {
+   "name": "PWM Phase Correct",
+   "top": "OCRnA"
+  },
+  "12": {
+   "name": "CTC",
+   "top": "ICRn"
+  },
+  "13": {
+   "name": "Reserved"
+  },
+  "14": {
+   "name": "Fast PWM",
+   "top": "ICRn"
+  },
+  "15": {
+   "name": "Fast PWM",
+   "top": "OCRnA"
+  }
+ },
+ "com": {
+  "non_pwm": {
+   "00": "OCn frakoblet (normal port)",
+   "01": "Toggle OCn ved compare match",
+   "10": "Clear OCn ved compare match",
+   "11": "Set OCn ved compare match"
+  },
+  "fast_pwm": {
+   "00": "OCn frakoblet",
+   "01": "Toggle OCnA hvis WGM2 = 1 (8-bit) / mode 14 eller 15 (16-bit); ellers frakoblet. OCnB: reserveret (8-bit)",
+   "10": "Ikke-inverterende: clear ved match, set ved BOTTOM",
+   "11": "Inverterende: set ved match, clear ved BOTTOM"
+  },
+  "phase_correct": {
+   "00": "OCn frakoblet",
+   "01": "Toggle OCnA hvis WGM2 = 1 (8-bit) / mode 9 eller 11 (16-bit); ellers frakoblet",
+   "10": "Clear ved match op-tælling, set ved match ned-tælling",
+   "11": "Set ved match op-tælling, clear ved match ned-tælling"
+  }
+ },
+ "formulas": {
+  "timer_clock": "f_cpu / N",
+  "tick": "N / f_cpu",
+  "normal_delay": "(MAX+1 - x) * N / f_cpu",
+  "normal_start": "x = (MAX+1) - T * f_cpu / N",
+  "max_8bit": 256,
+  "max_16bit": 65536,
+  "ctc_match_freq": "f_cpu / (N * (1 + OCR))",
+  "ctc_pin_freq_toggle": "f_cpu / (2 * N * (1 + OCR))",
+  "ctc_ocr": "f_cpu / (2 * N * f) - 1",
+  "fast_pwm_freq": "f_cpu / (N * (1 + TOP))",
+  "phase_correct_freq_slides": "f_cpu / (N * 2 * (1 + TOP))",
+  "phase_correct_freq_hargaard_datasheet": "f_cpu / (N * 2 * TOP)",
+  "duty_non_inverting": "OCR / TOP",
+  "duty_inverting": "1 - OCR / TOP",
+  "square_wave_from_delay": "f = 1 / (2 * delay)",
+  "ubrr": "f_cpu / (16 * baud) - 1",
+  "baud": "f_cpu / (16 * (UBRR + 1))",
+  "adc_step": "Vref / 2^n",
+  "adc_clock": "f_cpu / prescaler (50-200 kHz)",
+  "adc_conversion_time": "13 / f_adc"
+ },
+ "flags": {
+  "overflow": "TOVn (bit 0 i TIFRn)",
+  "compare_a": "OCFnA (bit 1)",
+  "compare_b": "OCFnB (bit 2)",
+  "compare_c": "OCFnC (bit 3, kun 16-bit timere)",
+  "input_capture": "ICFn (bit 5, kun 16-bit timere)",
+  "clear": "Skriv 1 til flaget: TIFRn = (1<<TOVn);"
+ },
+ "isr_vectors": {
+  "external": [
+   "INT0_vect",
+   "INT1_vect",
+   "INT2_vect",
+   "INT3_vect",
+   "INT4_vect",
+   "INT5_vect",
+   "INT6_vect",
+   "INT7_vect"
+  ],
+  "pin_change": [
+   "PCINT0_vect",
+   "PCINT1_vect",
+   "PCINT2_vect"
+  ],
+  "timer_8bit": [
+   "TIMERn_COMPA_vect",
+   "TIMERn_COMPB_vect",
+   "TIMERn_OVF_vect  (n = 0, 2)"
+  ],
+  "timer_16bit": [
+   "TIMERn_CAPT_vect",
+   "TIMERn_COMPA_vect",
+   "TIMERn_COMPB_vect",
+   "TIMERn_COMPC_vect",
+   "TIMERn_OVF_vect  (n = 1, 3, 4, 5)"
+  ],
+  "usart": [
+   "USARTn_RX_vect",
+   "USARTn_UDRE_vect",
+   "USARTn_TX_vect  (n = 0..3)"
+  ],
+  "adc": [
+   "ADC_vect"
+  ]
+ },
+ "eicr_isc": {
+  "00": "lavt niveau",
+  "01": "enhver ændring",
+  "10": "faldende kant",
+  "11": "stigende kant"
+ },
+ "ascii": {
+  "digit_to_value": "AND 0x0F",
+  "value_to_digit": "OR 0x30",
+  "upper_to_lower": "OR 0x20",
+  "lower_to_upper": "AND 0xDF"
+ }
+}

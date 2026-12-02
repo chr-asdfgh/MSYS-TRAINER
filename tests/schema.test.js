@@ -20,12 +20,13 @@ test('manifest: files exist and counts match', () => {
   for (const e of manifest) {
     assert.ok(isNonEmptyString(e.lesson), 'lesson name');
     for (const n of e.notes) assert.ok(fs.existsSync(path.join(CONTENT, n)), `notes file ${n}`);
+    for (const d of e.data || []) assert.doesNotThrow(() => load(d), `data file ${d} is valid JSON`);
     assert.strictEqual(load(e.questions).length, e.count, `count for ${e.lesson}`);
   }
 });
 
-test('all 225 questions load', () => {
-  assert.strictEqual(all.length, 225);
+test('all 249 questions load (SPEC §7)', () => {
+  assert.strictEqual(all.length, 249);
 });
 
 test('question ids are unique', () => {

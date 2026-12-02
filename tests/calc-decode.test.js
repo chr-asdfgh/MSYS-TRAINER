@@ -123,3 +123,14 @@ test('COM texts name the pin with the timer number (OC1B, not OCB)', () => {
   const r = decodeTimer({ timer: 1, tccrA: '0b11000011', tccrB: '0b00000001', fcpu: 16e6 });
   assert.match(r.values.channels.B.meaning, /OC1B/);
 });
+
+test('16-bit Phase Correct: COM1A = 01 toggles only in mode 9/11, not 8/10 (JSON com table, datasheet)', () => {
+  // mode 10: WGM13:0 = 1010 → TCCR1A WGM11 = 1, TCCR1B WGM13 = 1
+  const m10 = decodeTimer({ timer: 1, tccrA: '0b01000010', tccrB: '0b00010001', icr: '1000', fcpu: 16e6 });
+  assert.strictEqual(m10.values.wgm, 10);
+  assert.match(m10.values.channels.A.meaning, /^Frakoblet/);
+  // mode 11: WGM13:0 = 1011
+  const m11 = decodeTimer({ timer: 1, tccrA: '0b01000011', tccrB: '0b00010001', ocrA: '1000', fcpu: 16e6 });
+  assert.strictEqual(m11.values.wgm, 11);
+  assert.match(m11.values.channels.A.meaning, /^Toggle OC1A/);
+});
