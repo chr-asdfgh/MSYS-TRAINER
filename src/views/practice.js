@@ -55,6 +55,15 @@
     return code ? `<pre class="code"><code>${md.codeHtml(code)}</code></pre>` : '';
   }
 
+  // SPEC §9: questions about shield buttons get a help text about the different "SW" names.
+  // Shown after answering, so it cannot give the answer away (e.g. "T0 = PD7").
+  const BUTTON_RE = /\bSW\d|knap|\bT0\b|\bINT[23]\b/i;
+  function buttonHelp(q) {
+    const text = [q.question, q.code || '', q.explanation].concat((q.options || []).map((o) => o.text + ' ' + o.why)).join(' ');
+    if (!BUTTON_RE.test(text)) return '';
+    return '<div class="callout info button-help">ℹ <strong>Knapper på shieldet:</strong> "SW0–SW7 (PORTA)" er ikke det samme som tælleknappen T0 = PD7 (også kaldt SW0) eller INT2/INT3-knapperne på PD2/PD3.</div>';
+  }
+
   function notesButton(q) {
     return `<a class="btn" href="#/lektion/${encodeURIComponent(q.lesson)}/noter" data-act="notes">📖 Åbn noter til dette emne</a>`;
   }
@@ -99,6 +108,7 @@
       feedback = `
         <div class="result-banner ${ok ? 'ok' : 'bad'}">${ok ? '✓ Rigtigt!' : '✗ Forkert'}</div>
         <div class="callout info"><strong class="title">Forklaring</strong>${md.renderInline(q.explanation)}</div>
+        ${buttonHelp(q)}
         <div class="actions">${nextButton(s)}${ok ? '' : notesButton(q)}</div>`;
     }
     return `

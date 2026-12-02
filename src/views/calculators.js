@@ -26,9 +26,6 @@
       .map((o) => `<label><input type="radio" name="${name}" value="${esc(o.v)}" ${String(o.v) === String(value) ? 'checked' : ''}> ${esc(o.t)}</label>`)
       .join('')}</div></div>`;
   }
-  function checkbox(name, label, checked) {
-    return `<div class="field"><div class="radio-row"><label><input type="checkbox" name="${name}" ${checked ? 'checked' : ''}> ${label}</label></div></div>`;
-  }
   function readForm(form) {
     const v = {};
     for (const elx of form.elements) {
@@ -220,7 +217,7 @@
     slug: 'pwm',
     title: 'PWM (frekvens og duty)',
     desc: 'Fast og Phase Correct PWM med slidens formler, duty for non-inverting/inverting og OCR for ønsket duty.',
-    defaults: { timer: '0', fcpu: '16 MHz', N: '64', kind: 'fast', top: '255', topCustom: '', ocr: '64', inverting: false, duty: '25' },
+    defaults: { timer: '0', fcpu: '16 MHz', N: '64', kind: 'fast', top: '255', topCustom: '', ocr: '64', pol: 'non', duty: '25' },
     form(v) {
       const t = T.timerInfo(v.timer);
       const tops = t.bits === 8 ? [{ v: '255', t: '255 (0xFF), mode 1/3' }, { v: 'custom', t: 'OCRnA (mode 5/7)' }] : [{ v: '255', t: '255 (8 bit)' }, { v: '511', t: '511 (9 bit)' }, { v: '1023', t: '1023 (10 bit)' }, { v: 'custom', t: 'ICRn / OCRnA (anden TOP)' }];
@@ -233,7 +230,7 @@
         select('top', 'TOP', tops, topVal) +
         (topVal === 'custom' ? text('topCustom', 'TOP-værdi', v.topCustom, 'værdien i OCRnA eller ICRn') : '') +
         text('ocr', 'OCRnx (compare-værdi)', v.ocr, 'tom = kun frekvens') +
-        checkbox('inverting', 'Inverting (COM = 11)', v.inverting) +
+        radios('pol', 'Benets polaritet (COMnx1:0)', [{ v: 'non', t: 'Ikke-inverterende (COM = 10): duty = OCR/TOP' }, { v: 'inv', t: 'Inverterende (COM = 11): duty = 1 − OCR/TOP' }], v.pol) +
         text('duty', 'Ønsket duty i % (giver OCR)', v.duty, 'tom = spring over')
       );
     },
@@ -247,14 +244,19 @@
       const ocr = String(v.ocr || '').trim() ? P.reg(v.ocr, 'OCR') : null;
       const duty = String(v.duty || '').trim() ? P.num(v.duty, 'Duty') : null;
       if (P.errors.length) return errorBox(P.errors);
-      const r = M.pwm.pwm({ fcpu, N, top, ocr, kind: v.kind, inverting: v.inverting, bits: t.bits });
+      const inverting = v.pol === 'inv';
+      const r = M.pwm.pwm({ fcpu, N, top, ocr, kind: v.kind, inverting, bits: t.bits });
       if (!r.ok) return errorBox([r.error]);
       const val = r.values;
-      let summary = stat('PWM-frekvens', F.si(val.f, 'Hz'), true) + stat('Periode', F.si(val.period, 's'));
+      let summary =
+        v.kind === 'phase'
+          ? stat('Frekvens (slides, N·2·(TOP+1))', F.si(val.f, 'Hz'), true) + stat('Frekvens (Hargaard/databog, N·2·TOP)', F.si(val.fDatasheet, 'Hz'), true)
+          : stat('PWM-frekvens', F.si(val.f, 'Hz'), true);
+      summary += stat('Periode', F.si(val.period, 's'));
       if (val.duty != null) summary += stat('Duty', F.pct(val.duty)) + stat('Gennemsnit (5 V)', F.si(val.vAvg, 'V'));
       let extra = '';
       if (duty != null) {
-        const d = M.pwm.ocrForDuty({ top, duty: duty / 100, inverting: v.inverting });
+        const d = M.pwm.ocrForDuty({ top, duty: duty / 100, inverting });
         extra = d.ok
           ? `<div class="panel"><strong>OCR for ${esc(F.num(duty))} % duty</strong><ol class="steps">${d.steps.map((s) => `<li>${md.codeHtml(s)}</li>`).join('')}</ol><div class="summary">${stat('OCR', String(d.values.ocr), true)}</div></div>`
           : errorBox([d.error]);
@@ -539,7 +541,9 @@
       if (val.kind === 'normal' && val.tOverflow != null) summary += stat('Tid til overflow', F.si(val.tOverflow, 's'), true);
       if (val.kind === 'ctc' && val.fMatch != null) summary += stat('f_match', F.si(val.fMatch, 'Hz'), true) + stat('f på ben (toggle)', F.si(val.fPin, 'Hz'));
       if ((val.kind === 'fast' || val.kind === 'phase') && val.f != null) {
-        summary += stat('PWM-frekvens', F.si(val.f, 'Hz'), true);
+        summary += val.kind === 'phase'
+          ? stat('Frekvens (slides)', F.si(val.f, 'Hz'), true) + stat('Frekvens (Hargaard/databog)', F.si(val.fDatasheet, 'Hz'), true)
+          : stat('PWM-frekvens', F.si(val.f, 'Hz'), true);
         for (const ch of Object.keys(val.channels)) if (val.channels[ch].duty != null) summary += stat(`Duty OC${t.n}${ch}`, F.pct(val.channels[ch].duty));
       }
       const bits = `<div class="panel">${bitTable(`TCCR${t.n}A`, F.parseRegister(v.tccrA || '0').value, T.bitNamesA(t.n))}${bitTable(`TCCR${t.n}B`, F.parseRegister(v.tccrB || '0').value, T.bitNamesB(t.n))}</div>`;

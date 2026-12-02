@@ -23,11 +23,29 @@
       text: 'Slides bruger `f_cpu / (N·2·(TOP+1))`, databogen `f_cpu / (N·2·TOP)`. Brug lærerens (slidens) formel til eksamen.',
     },
     {
+      lessons: ['REF'],
+      title: 'Uofficielle studienoter indeholder fejl',
+      text: 'Fejllisten i "Reference: ekstra noter" (afsnit 6) viser bl.a. forkerte OC-pins for Timer 3/4/5 og prescaler 32/128 vist for alle timere. Tjek altid mod slides og databog.',
+    },
+    {
       lessons: ['L16'],
       title: 'Slide 25 vs. slide 422',
       text: 'De to slides er uenige om, hvilke shield-knapper der er INT2/3/4.',
     },
   ];
+
+  // A notes section whose heading contains "Kendte fejl" (REF-ekstra-noter) is shown as a warning box (SPEC §9).
+  function renderNote(mdText) {
+    const lines = mdText.split('\n');
+    const start = lines.findIndex((l) => /^##\s.*Kendte fejl/i.test(l));
+    if (start < 0) return `<article class="md">${md.renderMarkdown(mdText)}</article>`;
+    let end = lines.findIndex((l, i) => i > start && /^##\s/.test(l));
+    if (end < 0) end = lines.length;
+    const before = lines.slice(0, start).join('\n');
+    const section = lines.slice(start, end).join('\n');
+    const after = lines.slice(end).join('\n');
+    return `<article class="md">${md.renderMarkdown(before)}<div class="callout warn error-list">${md.renderMarkdown(section)}</div>${after.trim() ? md.renderMarkdown(after) : ''}</article>`;
+  }
 
   function caveatBoxes(lessonId) {
     return CAVEATS.filter((c) => c.lessons.includes(lessonId))
@@ -79,6 +97,7 @@
         <a class="btn" href="#/lommeregnere">🧮 Timer-lommeregnere</a>
         ${mistakes ? `<a class="btn" href="#/fejl">Øv dine fejl (${mistakes})</a>` : ''}
         <a class="btn" href="#/forbehold">⚠ Kendte forbehold</a>
+        <a class="btn" href="#/opslag">📖 Opslag: tabeller og formler</a>
       </div>
       <h2>Lektioner</h2>
       <div class="grid">${cards}</div>
@@ -118,7 +137,7 @@
         back +
         asmInfo +
         caveatBoxes(l.id) +
-        l.notes.map((n) => `<article class="md">${md.renderMarkdown(n.md)}</article>`).join('<hr>') +
+        l.notes.map((n) => renderNote(n.md)).join('<hr>') +
         `<div class="actions"><a class="btn primary" href="${base}/ovelser">Videre til øvelser →</a></div>`;
       const b = main.querySelector('[data-act="back"]');
       if (b) b.addEventListener('click', () => (APP.returnTo = null));
@@ -243,5 +262,5 @@
     main.innerHTML = '<h1>Siden findes ikke</h1><p><a href="#/">Til forsiden</a></p>';
   }
 
-  APP.pages = { home, lesson, mistakes, session, caveats, notFound, CAVEATS };
+  APP.pages = { home, lesson, mistakes, session, caveats, notFound, CAVEATS, renderNote };
 })(this);

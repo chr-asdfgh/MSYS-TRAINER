@@ -183,6 +183,7 @@
       }
       append(base);
       v.f = base.values.f;
+      v.fDatasheet = base.values.fDatasheet;
       v.period = base.values.period;
       for (const ch of t.channels) {
         const c = v.channels[ch];

@@ -4,6 +4,8 @@
 
   const ASM_TITLE = 'Assembly ↔ C og timere fra kode';
 
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
   function buildIndex(data) {
     const byId = {};
     const lessons = data.manifest.map((entry) => {
@@ -18,7 +20,7 @@
       return {
         id: entry.lesson,
         title: isAsm ? ASM_TITLE : manifestTitle || heading,
-        shortTitle: manifestTitle ? manifestTitle.replace(/^Reference:\s*/, '') : shortTitle,
+        shortTitle: manifestTitle ? cap(manifestTitle.replace(/^Reference:\s*/, '')) : shortTitle,
         isAsm,
         notes,
         questions,

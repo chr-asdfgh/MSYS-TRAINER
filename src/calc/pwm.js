@@ -7,7 +7,7 @@
   const F = typeof module !== 'undefined' && module.exports ? require('./format.js') : g.MSYS.format;
 
   const NOTE_PHASE =
-    'Databogen skriver Phase Correct som f_cpu / (N·2·TOP) (uden +1). Slides bruger N·2·(TOP+1). Brug slidens formel til eksamen og vælg svaret nærmest.';
+    'Phase Correct har to formler: slides bruger f_cpu / (N·2·(TOP+1)), Hargaards timer-note og databogen bruger f_cpu / (N·2·TOP). Forskellen er under 0,5 % ved 8 bit. Brug den formel opgaven angiver; ellers slidens, og vælg svaret nærmest.';
   const NOTE_FAST_DUTY = 'Databogen skriver Fast PWM-duty som (OCR+1)/(TOP+1). Slides bruger OCR/TOP. Forskellen er lille ved stor TOP.';
 
   function hz(f) {
@@ -37,7 +37,7 @@
       v.f = fcpu / (N * 2 * (top + 1));
       v.fDatasheet = fcpu / (N * 2 * top);
       r.steps.push(`Phase Correct: f = f_cpu / (N · 2 · (TOP+1)) = ${hz(fcpu)} / (${N} · 2 · ${top + 1}) = ${F.si(v.f, 'Hz')}`);
-      r.steps.push(`(Databogens N·2·TOP ville give ${F.si(v.fDatasheet, 'Hz')})`);
+      r.steps.push(`Hargaard/databog: f = f_cpu / (N · 2 · TOP) = ${hz(fcpu)} / (${N} · 2 · ${top}) = ${F.si(v.fDatasheet, 'Hz')}`);
       r.notes.push(NOTE_PHASE);
     }
     v.period = 1 / v.f;

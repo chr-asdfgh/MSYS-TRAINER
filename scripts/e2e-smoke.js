@@ -100,7 +100,7 @@ async function main() {
     await sleep(1200);
 
     console.log('Forside');
-    check((await evaluate("return document.querySelectorAll('.card').length")) === 15, '15 lektionskort');
+    check((await evaluate("return document.querySelectorAll('.card').length")) === 16, '16 lektionskort (inkl. REF)');
     check(await evaluate("return document.body.innerText.includes('Assembly ↔ C og timere fra kode')"), 'ASM er egen kategori');
 
     console.log('MCQ: forkert svar');
@@ -216,7 +216,7 @@ async function main() {
     const remaining = await evaluate("return APP.store.mistakeIds()");
     check(remaining.length === 0, 'rigtige svar fjerner spørgsmålene fra fejllisten', remaining);
 
-    console.log('Alle 225 spørgsmål renderes');
+    console.log('Alle 249 spørgsmål renderes');
     const all = await evaluate(`
       const ids = Object.keys(APP.content.questionById);
       APP.practice.createSession('all', { title: 'Alle', ids, href: '#/ov/all' });
@@ -242,7 +242,7 @@ async function main() {
         }
       }
       return { n: ids.length, problems };`);
-    check(all.n === 225 && all.problems.length === 0, `225 spørgsmål OK (kode 1:1, why for alle options)`, all.problems.slice(0, 10));
+    check(all.n === 249 && all.problems.length === 0, `249 spørgsmål OK (kode 1:1, why for alle options)`, all.problems.slice(0, 10));
 
     console.log('Lommeregnere');
     const setField = (name, value) => `{ const e = document.querySelector('form').elements[${JSON.stringify(name)}]; e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('change', { bubbles: true })); }`;
@@ -333,9 +333,32 @@ async function main() {
       return { kinds: kinds.length, problems };`);
     check(allKinds.problems.length === 0, `alle ${allKinds.kinds} opgavetyper: det rigtige svar godkendes (15 opgaver hver)`, allKinds.problems.slice(0, 5));
 
+    console.log('Reference (REF)');
+    await go('#/');
+    check((await evaluate("return document.querySelectorAll('.card').length")) === 16, '16 lektionskort (inkl. REF)');
+    await go('#/lektion/REF/noter');
+    check(await evaluate("return document.querySelector('h1').textContent.includes('Reference: timere (Hargaard)')"), 'REF-lektion med titel fra manifest');
+    check(await evaluate("const b = document.querySelector('.callout.warn.error-list'); return !!b && b.innerText.includes('Kendte fejl') && b.innerText.includes('PE3, PE4, PE5')"), 'fejllisten vises som advarselsboks');
+    check(await evaluate("return document.querySelectorAll('article.md').length === 2"), 'begge REF-noter vises');
+    await evaluate("APP.practice.createSession('ref6', { title: 'T', ids: ['REF-06'], href: '#/ov/ref6' });");
+    await go('#/ov/ref6');
+    check(await evaluate("return document.querySelector('.button-help') === null"), 'knap-hjælpetekst skjult før svar');
+    await evaluate("document.querySelector('[data-opt=A]').click();");
+    await sleep(30);
+    check(await evaluate("return !!document.querySelector('.button-help') && document.querySelector('.button-help').innerText.includes('SW0–SW7 (PORTA)')"), 'knap-hjælpetekst vises efter svar');
+    await go('#/lektion/REF/ovelser');
+    check(await evaluate("return document.body.innerText.includes('Spørgsmål 1 af 24')"), 'REF har 24 øvelser');
+    await go('#/lommeregner/pwm');
+    check(await evaluate("return [...document.querySelectorAll('input[name=pol]')].map(i => i.parentElement.textContent).join('|').includes('Inverterende (COM = 11): duty = 1 − OCR/TOP')"), 'PWM: vælger ikke-inverterende/inverterende');
+    await evaluate(`{ const r = document.querySelector('input[name=pol][value=inv]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }`);
+    check((await evaluate(resultText)).includes('74,9'), 'PWM: inverterende giver 1 − 64/255 = 74,9 %');
+    await evaluate(`{ const r = document.querySelector('input[name=kind][value=phase]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }`);
+    const pc = await evaluate(resultText);
+    check(pc.includes('488,28') && pc.includes('490,2') && pc.includes('Hargaard'), 'Phase Correct: begge formler vises (488,28 og 490,2 Hz)');
+
     console.log('Opslag');
     await go('#/opslag');
-    check((await evaluate("return document.querySelectorAll('.ref-section').length")) === 8, 'opslag har 8 sektioner');
+    check((await evaluate("return document.querySelectorAll('.ref-section').length")) === 16, 'opslag har 16 sektioner (8 fra reference-tabellen)');
     await evaluate("const s = document.getElementById('ref-search'); s.value = 'brne'; s.dispatchEvent(new Event('input'));");
     const visible = await evaluate("return [...document.querySelectorAll('tr[data-search]')].filter(tr => !tr.classList.contains('hidden')).map(tr => tr.textContent)");
     check(visible.length >= 1 && visible.every((t) => /BRNE/i.test(t)), 'søgning filtrerer rækker', visible);
