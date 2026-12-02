@@ -371,6 +371,21 @@ async function main() {
     await evaluate("const s = document.getElementById('ref-search'); s.value = ''; s.dispatchEvent(new Event('input'));");
     check((await evaluate("return [...document.querySelectorAll('.ref-section')].filter(s => s.offsetParent !== null).length")) === 17, 'tom søgning viser alle sektioner igen');
 
+    console.log('Stack-visualiser');
+    await go('#/stak');
+    check(await evaluate("return !!document.querySelector('.stack-fig') && document.querySelectorAll('[data-ex]').length >= 8"), 'stack-visualiser vises med eksempler');
+    await evaluate("document.querySelector('[data-go=\"last\"]').click();");
+    check(await evaluate("return document.getElementById('sv-regs').innerText.includes('0x21FF') && /R21\\s*0x30/.test(document.getElementById('sv-regs').innerText)"), 'PUSH/POP-eksemplet ender med SP = 0x21FF og R21 = 0x30');
+    await evaluate("document.querySelector('[data-ex=\"call\"]').click();");
+    for (let i = 0; i < 5; i++) await evaluate("document.querySelector('[data-go=\"next\"]').click();");
+    check(await evaluate("return document.querySelector('.stack-fig .is-sp').innerText.includes('0x21FD') && document.querySelectorAll('.stack-fig .sf-row.used').length === 2"), 'efter CALL: SP = 0x21FD og 2 bytes returadresse');
+    await shot('stack-call');
+    await evaluate("document.querySelector('input[name=\"sv-ret\"][value=\"3\"]').click();");
+    check(await evaluate("return document.querySelectorAll('.stack-fig .sf-row.used').length === 3"), '3-byte-tilstand: 3 bytes returadresse');
+    await evaluate("document.querySelector('input[name=\"sv-ret\"][value=\"2\"]').click(); document.querySelector('[data-ex=\"bug-push\"]').click(); document.querySelector('[data-go=\"last\"]').click();");
+    check(await evaluate("return document.querySelector('.sv-step.bad') !== null"), 'fejl-eksemplet (PUSH uden POP) ender med en fejl');
+    await go('#/opslag');
+
     console.log('Formler og prescaler-tabel');
     check(await evaluate("return document.querySelectorAll('#formler math.fm mfrac').length >= 10"), 'Opslag: formler vises som brøker (MathML)');
     check(await evaluate(String.raw`const t = document.querySelector('#cs tbody'); const x = t.textContent.replace(/\u00a0/g, ' '); return t.rows.length === 8 && x.includes('N = 128') && /4\s?µs/.test(x)`), 'Opslag: CS-tabel med én række pr. kode');

@@ -51,7 +51,7 @@
       .groups()
       .map((gr) => gr.kinds.map((k) => `<a href="#/traening/${k.kind}" data-train="${k.kind}">${esc(k.title)}</a>`).join(''))
       .join('');
-    document.getElementById('sidebar').innerHTML = `<h3>Lektioner</h3>${lessonLinks}<h3>Træning</h3>${trainLinks}<h3>Lommeregnere</h3>${calcLinks}`;
+    document.getElementById('sidebar').innerHTML = `<h3>Lektioner</h3>${lessonLinks}<h3>Træning</h3><a href="#/stak" data-train="stak">Stack-visualiser</a>${trainLinks}<h3>Lommeregnere</h3>${calcLinks}`;
 
     document.getElementById('theme-btn').addEventListener('click', toggleTheme);
     document.getElementById('export-btn').addEventListener('click', () => {
@@ -122,6 +122,9 @@
       setActive('train', null, null, parts[1]);
       if (parts[1]) APP.training.drill(main, { kind: parts[1], seed: parts[2] });
       else APP.training.index(main);
+    } else if (parts[0] === 'stak') {
+      setActive('train', null, null, 'stak');
+      APP.stackView.page(main);
     } else if (parts[0] === 'lommeregnere') {
       setActive('calc');
       calculators.index(main);

@@ -40,7 +40,8 @@
   function index(main) {
     main.innerHTML =
       `<h1>Træning</h1>
-      <p class="lead">Nye, tilfældige opgaver hver gang. Skriv dit svar, og få hele mellemregningen bagefter. Forkerte opgaver kommer på fejllisten og kan tages om.</p>` +
+      <p class="lead">Nye, tilfældige opgaver hver gang. Skriv dit svar, og få hele mellemregningen bagefter. Forkerte opgaver kommer på fejllisten og kan tages om.</p>
+      <div class="grid"><a class="card" href="#/stak"><h3>Stack-visualiser</h3><span class="small muted">Gå PUSH, POP, CALL, RET og interrupts igennem trin for trin, og se SP og stacken i RAM ændre sig.</span></a></div>` +
       groups()
         .map(
           (gr) => `<h2>${esc(gr.title)}</h2><p class="muted">${esc(gr.desc)}</p>
