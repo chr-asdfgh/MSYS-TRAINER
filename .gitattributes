@@ -1,0 +1,4 @@
+* text=auto eol=lf
+msys/** -text
+content/** -text
+*.png binary
