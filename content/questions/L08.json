@@ -1,0 +1,387 @@
+[
+ {
+  "id": "L08-01",
+  "lesson": "L08",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "DDR",
+  "difficulty": 1,
+  "question": "Alle ben på PD skal være udgange. Hvordan?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "CLR R16 / OUT DDRD,R16",
+    "why": "DDR = 0 betyder indgange."
+   },
+   {
+    "id": "B",
+    "text": "CLR R16 / OUT PORTD,R16",
+    "why": "PORT = 0 giver 0 V på udgange, men definerer ikke retning."
+   },
+   {
+    "id": "C",
+    "text": "SER R16 / OUT DDRD,R16",
+    "why": "Rigtigt: alle DDR-bits = 1."
+   },
+   {
+    "id": "D",
+    "text": "SER R16 / OUT PIND,R16",
+    "why": "PIN er til at læse (på AVR toggler skrivning til PIN faktisk PORT-bits, men det er ikke retning)."
+   }
+  ],
+  "answer": "C",
+  "explanation": "DDRx = 1 → udgang."
+ },
+ {
+  "id": "L08-02",
+  "lesson": "L08",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "duty cycle",
+  "difficulty": 2,
+  "question": "Hvilken duty cycle får signalet på PB6?",
+  "code": "SBI DDRB,6\nIGEN:\n SBI PORTB,6\n CALL DELAY\n CBI PORTB,6\n CALL DELAY\n CALL DELAY\n JMP IGEN",
+  "options": [
+   {
+    "id": "A",
+    "text": "33 %",
+    "why": "Rigtigt: høj i 1 DELAY af 3."
+   },
+   {
+    "id": "B",
+    "text": "25 %",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "50 %",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "66 %",
+    "why": "Det er lav-andelen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "PORTB6 = 1 i én DELAY, = 0 i to DELAY → 1/3 ≈ 33 %."
+ },
+ {
+  "id": "L08-03",
+  "lesson": "L08",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "DDR",
+  "difficulty": 1,
+  "question": "Hvad betyder DDRB bit 3 = 1?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "PB3 er en udgang",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "PB3 er en indgang",
+    "why": "Default (0)."
+   },
+   {
+    "id": "C",
+    "text": "PB3 har pull-up",
+    "why": "Det styres af PORT."
+   },
+   {
+    "id": "D",
+    "text": "PB3 er afbrudt",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "1 = udgang, 0 = indgang."
+ },
+ {
+  "id": "L08-04",
+  "lesson": "L08",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "pull-up",
+  "difficulty": 2,
+  "question": "DDRA bit 2 = 0 og PORTA bit 2 = 1. Hvad er PA2?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Udgang 1",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "Indgang med pull-up",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "Indgang uden pull-up",
+    "why": "Det er PORT = 0."
+   },
+   {
+    "id": "D",
+    "text": "Udgang 0",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Tabellen: DDR = 0, PORT = 1 → pull-up."
+ },
+ {
+  "id": "L08-05",
+  "lesson": "L08",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "PIN",
+  "difficulty": 1,
+  "question": "Hvilket register læser du for at se spændingen på et ben?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "DDRx",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "PORTx",
+    "why": "Det er hvad du *skriver* (udgang)."
+   },
+   {
+    "id": "C",
+    "text": "PINx",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "D",
+    "text": "SREG",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "C",
+  "explanation": "PINx afspejler altid benets faktiske tilstand."
+ },
+ {
+  "id": "L08-06",
+  "lesson": "L08",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "IN/OUT",
+  "difficulty": 2,
+  "question": "Du vil skrive til PORTH. Hvad skal du bruge?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "OUT PORTH,R16",
+    "why": "PORTH ligger uden for IN/OUT-området."
+   },
+   {
+    "id": "B",
+    "text": "STS PORTH,R16",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "SBI PORTH,0",
+    "why": "Samme begrænsning."
+   },
+   {
+    "id": "D",
+    "text": "Det er ikke muligt",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Porte H, J, K, L → LDS/STS."
+ },
+ {
+  "id": "L08-07",
+  "lesson": "L08",
+  "type": "mcq",
+  "source": "slide",
+  "slide": 146,
+  "topic": "SBIS",
+  "difficulty": 2,
+  "question": "Hvad gør `SBIS PIND,0` ?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Springer næste instruktion over, hvis PD0 = 1",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Springer over, hvis PD0 = 0",
+    "why": "Det er SBIC."
+   },
+   {
+    "id": "C",
+    "text": "Sætter PD0",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Nulstiller PD0",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "SBIS = skip if bit in I/O register is set."
+ },
+ {
+  "id": "L08-08",
+  "lesson": "L08",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "active low",
+  "difficulty": 2,
+  "question": "En kontakt er forbundet til PB0 med pull-up til VCC. Hvad er PINB bit 0, når knappen er trykket?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "1",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "0",
+    "why": "Rigtigt: knappen trækker benet til stel (active low)."
+   },
+   {
+    "id": "C",
+    "text": "Udefineret",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Afhænger af DDRB bit 7",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Pull-up giver 1 når åben, kontakten giver 0 når lukket."
+ },
+ {
+  "id": "L08-09",
+  "lesson": "L08",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "C: input",
+  "difficulty": 2,
+  "question": "Hvilken C-linje tester, om SW2 (PA2, active low) er trykket?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "if (PINA & (1<<2))",
+    "why": "Sand når bit = 1 → *ikke* trykket."
+   },
+   {
+    "id": "B",
+    "text": "if ((PINA & (1<<2)) == 0)",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "if (PORTA & (1<<2))",
+    "why": "PORT er output-latch."
+   },
+   {
+    "id": "D",
+    "text": "if (DDRA == 2)",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Isolér bit 2 og sammenlign med 0."
+ },
+ {
+  "id": "L08-10",
+  "lesson": "L08",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "SBI-rækkevidde",
+  "difficulty": 3,
+  "question": "Hvilken port kan IKKE bruges med SBI/CBI?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "PORTA",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "PORTB",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "PORTD",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "PORTH",
+    "why": "Rigtigt: PORTH har ingen I/O-adresse < 0x20."
+   }
+  ],
+  "answer": "D",
+  "explanation": "SBI/CBI virker kun for I/O-adresser under 0x20 (slide 143)."
+ },
+ {
+  "id": "L08-11",
+  "lesson": "L08",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "DDR-maske",
+  "difficulty": 2,
+  "question": "Hvilken DDRB-værdi gør PB0–PB3 til udgange og PB4–PB7 til indgange?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00001111",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "0b11110000",
+    "why": "Omvendt."
+   },
+   {
+    "id": "C",
+    "text": "0xFF",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "0x00",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "1 = udgang, så de fire laveste bits skal være 1."
+ }
+]

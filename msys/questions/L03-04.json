@@ -1,0 +1,352 @@
+[
+ {
+  "id": "L03-01",
+  "lesson": "L03-04",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "arkitektur",
+  "difficulty": 1,
+  "question": "Hvilken arkitektur har AVR?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Harvard (adskilt program- og databus)",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Von Neumann (fælles hukommelse og bus)",
+    "why": "Det er PC-agtig opbygning."
+   },
+   {
+    "id": "C",
+    "text": "Kun registre, ingen hukommelse",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Stak-maskine uden registre",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Harvard betyder, at CPU'en kan hente instruktion og data samtidig."
+ },
+ {
+  "id": "L03-02",
+  "lesson": "L03-04",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "registre",
+  "difficulty": 1,
+  "question": "Hvor mange arbejdsregistre (general purpose) har AVR-CPU'en?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "8",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "16",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "32 (R0–R31)",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "D",
+    "text": "64",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "C",
+  "explanation": "R0–R31, alle 8 bit."
+ },
+ {
+  "id": "L03-03",
+  "lesson": "L03-04",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "shield",
+  "difficulty": 1,
+  "question": "På 'Mega2560 I/O shield': hvilken port er de 8 trykknapper SW0–SW7 koblet til?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "PORTB",
+    "why": "Det er de 8 lysdioder (og buzzer på bit 5)."
+   },
+   {
+    "id": "B",
+    "text": "PORTA",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "PORTC",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "PORTD",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "SW0–SW7 = PORTA; LED0–LED7 = PORTB; buzzer = PORTB bit 5; pot = ADC0 (PF0)."
+ },
+ {
+  "id": "L03-04",
+  "lesson": "L03-04",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "board vs chip",
+  "difficulty": 1,
+  "question": "Hvad er 'vores computer' i kurset?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Arduino Mega2560-boardet",
+    "why": "Boardet er kun en bærer."
+   },
+   {
+    "id": "B",
+    "text": "ATmega2560-microcontrolleren på boardet",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "PC'en med Microchip Studio",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "USB-broen",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Slide 19: boardet må ikke opfattes som 'vores computer'."
+ },
+ {
+  "id": "L03-05",
+  "lesson": "L03-04",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "hukommelse",
+  "difficulty": 2,
+  "question": "Hvor ligger dit program, og hvor ligger variablerne, i en AVR?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Program i Flash, variabler i SRAM",
+    "why": "Rigtigt (Harvard)."
+   },
+   {
+    "id": "B",
+    "text": "Begge i SRAM",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Program i SRAM, variabler i Flash",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Begge i EEPROM",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Flash holder maskinkoden, SRAM holder data og stack."
+ },
+ {
+  "id": "L03-06",
+  "lesson": "L03-04",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "SRAM-adresse",
+  "difficulty": 3,
+  "question": "Hvor ender SRAM (RAMEND) på Mega2560?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0x085F",
+    "why": "Det er Mega32."
+   },
+   {
+    "id": "B",
+    "text": "0x21FF",
+    "why": "Rigtigt (slide 116)."
+   },
+   {
+    "id": "C",
+    "text": "0x00FF",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "0xFFFF",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Mega2560 har 8 KB SRAM fra 0x0200 til 0x21FF."
+ },
+ {
+  "id": "L03-07",
+  "lesson": "L03-04",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "pipelining",
+  "difficulty": 2,
+  "question": "Hvad opnår pipelining i AVR'en?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Instruktion n+1 hentes, mens n udføres → ca. 1 instruktion pr. clock",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Der kan køre to programmer samtidigt",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Instruktioner bliver kortere",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Programmet lægges i RAM",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Fetch og execute overlapper (slide 52-53)."
+ },
+ {
+  "id": "L03-08",
+  "lesson": "L03-04",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "build",
+  "difficulty": 1,
+  "question": "Hvad producerer 'Build (F7)' i Microchip Studio?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "En .hex-fil med maskinkoderne",
+    "why": "Rigtigt (slide 32)."
+   },
+   {
+    "id": "B",
+    "text": "Et eksekverbart Windows-program",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Kun en listing af assembly",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "En kopi af .c-filen",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": ".hex-filen programmeres derefter ind i Flash."
+ },
+ {
+  "id": "L03-09",
+  "lesson": "L03-04",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "IDE",
+  "difficulty": 1,
+  "question": "Hvilket udviklingsværktøj bruges i kurset?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Arduino IDE",
+    "why": "'No go' i kurset."
+   },
+   {
+    "id": "B",
+    "text": "Microchip Studio 7",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "Visual Studio Code uden toolchain",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Atmel ICE kun",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Microchip Studio med AVR GCC (C) og assembler."
+ },
+ {
+  "id": "L03-10",
+  "lesson": "L03-04",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "Harvard-fordel",
+  "difficulty": 2,
+  "question": "Hvorfor er Harvard-arkitektur hurtigere end von Neumann?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Fordi data og instruktioner hentes på hver sin bus samtidigt",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Fordi clocken er højere",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Fordi der ikke er registre",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Fordi der ingen interrupts er",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Separate busser fjerner flaskehalsen."
+ }
+]

@@ -1,0 +1,572 @@
+[
+ {
+  "id": "L10-01",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": 215,
+  "topic": "mellemresultat",
+  "difficulty": 3,
+  "question": "Hvad bliver z?",
+  "code": "unsigned long z;\nunsigned long x = 15000;\nunsigned int  y = 63000;\nz = x + (10 * y);",
+  "options": [
+   {
+    "id": "A",
+    "text": "645000",
+    "why": "Det ville være korrekt regnet i 32 bit, men 10 * y udregnes i 16 bit."
+   },
+   {
+    "id": "B",
+    "text": "945630000",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "55176",
+    "why": "Rigtigt: 10 · 63000 = 630000 mod 65536 = 40176; + 15000."
+   }
+  ],
+  "answer": "C",
+  "explanation": "Mellemresultatet (10*y) gemmes i y's type (unsigned int, 16 bit) og løber over. Fix: `10 * (unsigned long)y`."
+ },
+ {
+  "id": "L10-02",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "stor → lille",
+  "difficulty": 2,
+  "question": "`unsigned int x = 12345; unsigned char y; y = x;` Hvad er y?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "12345",
+    "why": "Passer ikke i 8 bit."
+   },
+   {
+    "id": "B",
+    "text": "57",
+    "why": "Rigtigt: 12345 = 0x3039, og kun 0x39 = 57 beholdes."
+   },
+   {
+    "id": "C",
+    "text": "48",
+    "why": "Det er 0x30 (høj byte)."
+   },
+   {
+    "id": "D",
+    "text": "255",
+    "why": "Der er ingen mætning i C."
+   }
+  ],
+  "answer": "B",
+  "explanation": "De mest betydende bits mistes."
+ },
+ {
+  "id": "L10-03",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "type cast",
+  "difficulty": 2,
+  "question": "Hvilken linje løser overløbsproblemet i `z = x + (10 * y)` (y er unsigned int, z og x unsigned long)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "z = (unsigned long)(x + 10 * y);",
+    "why": "Casten sker for sent: mellemresultatet er allerede overløbet."
+   },
+   {
+    "id": "B",
+    "text": "z = x + (10 * (unsigned long)y);",
+    "why": "Rigtigt: y udvides *før* gangen."
+   },
+   {
+    "id": "C",
+    "text": "z = x + 10 * y;",
+    "why": "Samme problem."
+   },
+   {
+    "id": "D",
+    "text": "z = x + (10 >> y);",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Cast det der indgår i mellemregningen."
+ },
+ {
+  "id": "L10-04",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "delay.h",
+  "difficulty": 2,
+  "question": "Du bruger `_delay_ms()` fra <util/delay.h>. Hvilket optimeringsniveau skal du *ikke* bruge?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "None (O0)",
+    "why": "Rigtigt: biblioteket kræver optimering."
+   },
+   {
+    "id": "B",
+    "text": "-O1",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "-Os",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "-O2",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Uden optimering bliver tiderne forkerte. For *primitive for-løkker* gælder det modsatte: optimering skal være None."
+ },
+ {
+  "id": "L10-05",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "primitiv delay",
+  "difficulty": 2,
+  "question": "Du laver en delay med en tom for-løkke. Hvad kan gå galt, hvis optimeringen er høj?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Compileren kan fjerne den 'ubrugelige' løkke",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Programmet bliver langsommere",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Registre bliver nulstillet",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Intet, optimering påvirker ikke løkker",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Derfor: primitive delays kræver O0; tiden afhænger desuden af compileren."
+ },
+ {
+  "id": "L10-06",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "sæt bit",
+  "difficulty": 1,
+  "question": "Hvordan sætter man bit 4 i PORTB uden at ændre de andre?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "PORTB = 1<<4;",
+    "why": "Nulstiller alle andre bits."
+   },
+   {
+    "id": "B",
+    "text": "PORTB |= (1<<4);",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "PORTB &= (1<<4);",
+    "why": "Nulstiller alt undtagen bit 4."
+   },
+   {
+    "id": "D",
+    "text": "PORTB ^= 0x10;",
+    "why": "Det toggler."
+   }
+  ],
+  "answer": "B",
+  "explanation": "OR sætter."
+ },
+ {
+  "id": "L10-07",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "nulstil bit",
+  "difficulty": 1,
+  "question": "Hvordan nulstiller man bit 4 i PORTB uden at ændre de andre?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "PORTB &= ~(1<<4);",
+    "why": "Rigtigt: maske 0b11101111."
+   },
+   {
+    "id": "B",
+    "text": "PORTB &= (1<<4);",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "PORTB |= ~(1<<4);",
+    "why": "Sætter alle andre bits."
+   },
+   {
+    "id": "D",
+    "text": "PORTB = ~(1<<4);",
+    "why": "Ændrer alle bits."
+   }
+  ],
+  "answer": "A",
+  "explanation": "AND med inverteret maske."
+ },
+ {
+  "id": "L10-08",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "test bit",
+  "difficulty": 1,
+  "question": "Hvad betyder `if (PINB & (1<<5))` ?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Sand hvis PB5 = 1",
+    "why": "Rigtigt: alt forskelligt fra 0 er TRUE."
+   },
+   {
+    "id": "B",
+    "text": "Sand hvis PB5 = 0",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Sand hvis PINB = 5",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Altid sand",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Udtrykket er 0 eller 32."
+ },
+ {
+  "id": "L10-09",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "forstå program",
+  "difficulty": 2,
+  "question": "Hvad gør programmet? (SW1 sidder på PA1 med pull-up)",
+  "code": "DDRA = 0; DDRB = 0xFF;\nwhile (1) {\n  if ((PINA & 0b00000010) == 0)\n    PORTB = 17;\n  else\n    PORTB = 117;\n}",
+  "options": [
+   {
+    "id": "A",
+    "text": "PORTB = 17 når SW1 er trykket, ellers 117",
+    "why": "Rigtigt: bit 1 = 0 betyder trykket (active low)."
+   },
+   {
+    "id": "B",
+    "text": "PORTB = 17 når SW1 ikke er trykket",
+    "why": "Omvendt."
+   },
+   {
+    "id": "C",
+    "text": "PORTB = 117 altid",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "PORTA = 17",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "(PINA & 0b10) == 0 ⇒ trykket. 17 = 0b00010001, 117 = 0b01110101."
+ },
+ {
+  "id": "L10-10",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "skift",
+  "difficulty": 1,
+  "question": "Hvad er 0b11100000 >> 3?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00011100",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "0b00000111",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "0b11100000",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "0b00000001",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Skub 3 pladser mod højre, nuller ind fra venstre."
+ },
+ {
+  "id": "L10-11",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "løkke-type",
+  "difficulty": 2,
+  "question": "En løkke `for (z = 0; z < 100000; z++)`. Hvilken type skal z have?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "unsigned char",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "unsigned int (16 bit)",
+    "why": "Højst 65535 → løkken bliver uendelig."
+   },
+   {
+    "id": "C",
+    "text": "unsigned long (32 bit)",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "D",
+    "text": "int8_t",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "C",
+  "explanation": "100000 > 65535. Brug den mindste type, der kan rumme værdien: uint32_t."
+ },
+ {
+  "id": "L10-12",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "typer",
+  "difficulty": 1,
+  "question": "Hvilket område har int8_t?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0 … 255",
+    "why": "Det er uint8_t."
+   },
+   {
+    "id": "B",
+    "text": "−128 … 127",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "−127 … 127",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "−32768 … 32767",
+    "why": "Det er int16_t."
+   }
+  ],
+  "answer": "B",
+  "explanation": "2-komplement 8 bit."
+ },
+ {
+  "id": "L10-13",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "operatorer",
+  "difficulty": 2,
+  "question": "Hvad er forskellen på `&` og `&&`?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "& er bitvis AND, && er logisk AND (sand/falsk)",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "De er ens",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "& er logisk, && er bitvis",
+    "why": "Omvendt."
+   },
+   {
+    "id": "D",
+    "text": "&& virker kun på porte",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Brug & til bit-maskering."
+ },
+ {
+  "id": "L10-14",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "identifikatorer",
+  "difficulty": 1,
+  "question": "Hvilket variabelnavn er lovligt i C?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "2led",
+    "why": "Må ikke starte med ciffer."
+   },
+   {
+    "id": "B",
+    "text": "led_2",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "led 2",
+    "why": "Mellemrum ikke tilladt."
+   },
+   {
+    "id": "D",
+    "text": "int",
+    "why": "C-nøgleord."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Regler: start ikke med ciffer, kun bogstaver/cifre/understreg, ingen mellemrum, ingen nøgleord."
+ },
+ {
+  "id": "L10-15",
+  "lesson": "L10",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "debug",
+  "difficulty": 1,
+  "question": "Før du debugger i C i Microchip Studio, hvilken optimering vælger du?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "'Optimize debugging experience' eller 'None'",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "-O3",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "-Os",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Optimering er ligegyldig",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Ellers hopper debuggeren uforudsigeligt, og variabler kan forsvinde."
+ },
+ {
+  "id": "L10-F1",
+  "lesson": "L10",
+  "type": "fill",
+  "source": "new",
+  "slide": null,
+  "topic": "bit-kode",
+  "difficulty": 2,
+  "question": "Udfyld hullerne: sæt PB3, nulstil PB5 og test PB7.",
+  "code": "PORTB {{1}} (1<<3);\nPORTB {{2}} ~(1<<5);\nif (PINB & ({{3}}<<7)) { }",
+  "gaps": [
+   {
+    "id": "1",
+    "accept": [
+     "|="
+    ],
+    "options": [
+     "|=",
+     "&=",
+     "^=",
+     "="
+    ]
+   },
+   {
+    "id": "2",
+    "accept": [
+     "&="
+    ],
+    "options": [
+     "&=",
+     "|=",
+     "^=",
+     "="
+    ]
+   },
+   {
+    "id": "3",
+    "accept": [
+     "1"
+    ],
+    "options": [
+     "1",
+     "0",
+     "7",
+     "0xFF"
+    ]
+   }
+  ],
+  "explanation": "OR sætter, AND med inverteret maske nulstiller, 1<<7 er masken til test af bit 7."
+ }
+]

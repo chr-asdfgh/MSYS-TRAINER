@@ -1,0 +1,527 @@
+[
+ {
+  "id": "L19-01",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "opløsning",
+  "difficulty": 1,
+  "question": "V_ref = 5 V, resultatet repræsenteres med 12 bit. Hvad er opløsningen?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "1,22 mV",
+    "why": "Rigtigt: 5 V / 4096."
+   },
+   {
+    "id": "B",
+    "text": "12 mV",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "4,88 mV",
+    "why": "Det er 10 bit."
+   },
+   {
+    "id": "D",
+    "text": "5,12 mV",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "LSB = V_ref / 2^n."
+ },
+ {
+  "id": "L19-02",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "konverteringstid",
+  "difficulty": 2,
+  "question": "f_cpu = 16 MHz, ADC-prescaler 128, 13 ADC-clockperioder pr. konvertering. Hvor lang tid varer en konvertering?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "8 µs",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "104 µs",
+    "why": "Rigtigt: 16 MHz / 128 = 125 kHz; 13 / 125 kHz."
+   },
+   {
+    "id": "C",
+    "text": "81 ns",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "16 µs",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "T = 13 / f_ADC."
+ },
+ {
+  "id": "L19-03",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "proportionalitet",
+  "difficulty": 1,
+  "question": "ADC-output er 400 ved 2 V. Hvad er outputtet ved 1 V (samme V_ref)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "800",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "400",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "200",
+    "why": "Rigtigt: output ∝ V_in."
+   },
+   {
+    "id": "D",
+    "text": "100",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "C",
+  "explanation": "Halv spænding → halvt output."
+ },
+ {
+  "id": "L19-04",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "referencen",
+  "difficulty": 2,
+  "question": "ADC-output er 400 ved V_ref = 4 V. Hvad bliver outputtet, når V_ref ændres til 2 V (samme V_in)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "200",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "300",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "400",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "800",
+    "why": "Rigtigt: output ∝ V_in / V_ref."
+   }
+  ],
+  "answer": "D",
+  "explanation": "Halv V_ref → dobbelt så mange trin."
+ },
+ {
+  "id": "L19-05",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "prescaler",
+  "difficulty": 2,
+  "question": "f_cpu = 16 MHz. Hvilken ADC-prescaler giver en ADC-clock i intervallet 50–200 kHz?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "64 (250 kHz)",
+    "why": "For højt."
+   },
+   {
+    "id": "B",
+    "text": "128 (125 kHz)",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "32 (500 kHz)",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "16 (1 MHz)",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Kun /128 er i området."
+ },
+ {
+  "id": "L19-06",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "ADEN",
+  "difficulty": 1,
+  "question": "Hvordan enables ADC'en?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ADCSRA bit 7 (ADEN) = 1",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "ADMUX bit 7 = 1",
+    "why": "Det er REFS1."
+   },
+   {
+    "id": "C",
+    "text": "ADCSRB bit 7 = 1",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "SREG bit 7 = 1",
+    "why": "Det er I-flaget."
+   }
+  ],
+  "answer": "A",
+  "explanation": "ADEN er bit 7 i ADCSRA."
+ },
+ {
+  "id": "L19-07",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": 561,
+  "topic": "start",
+  "difficulty": 2,
+  "question": "Hvordan starter og afventer man en manuel konvertering?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ADCSRA |= 0b01000000; while (ADCSRA & 0b01000000) {}",
+    "why": "Rigtigt: ADSC = bit 6, vent til den bliver 0."
+   },
+   {
+    "id": "B",
+    "text": "ADCSRA |= 0b10000000; while (ADCSRA & 0b10000000) {}",
+    "why": "Bit 7 er ADEN."
+   },
+   {
+    "id": "C",
+    "text": "ADMUX |= 0b01000000;",
+    "why": "REFS0."
+   },
+   {
+    "id": "D",
+    "text": "TIFR1 = 1;",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "ADSC = 1 starter, 0 = færdig."
+ },
+ {
+  "id": "L19-08",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "V_ref",
+  "difficulty": 2,
+  "question": "Hvilken REFS1:0 vælger AVCC (forsyningsspænding) som reference?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "00",
+    "why": "AREF (ekstern pin)."
+   },
+   {
+    "id": "B",
+    "text": "01",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "10",
+    "why": "Intern 1,1 V."
+   },
+   {
+    "id": "D",
+    "text": "11",
+    "why": "Intern 2,56 V."
+   }
+  ],
+  "answer": "B",
+  "explanation": "REFS1:0 i ADMUX bit 7:6."
+ },
+ {
+  "id": "L19-09",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "fuld skala",
+  "difficulty": 1,
+  "question": "10 bit ADC, V_ref = 5 V, V_in = 5 V. Hvad er resultatet ca.?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "1023",
+    "why": "Rigtigt: største værdi."
+   },
+   {
+    "id": "B",
+    "text": "1024",
+    "why": "Findes ikke i 10 bit."
+   },
+   {
+    "id": "C",
+    "text": "512",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "255",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "2^10 − 1 = 1023."
+ },
+ {
+  "id": "L19-10",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "ADC-pins",
+  "difficulty": 1,
+  "question": "Hvilke ben er ADC8–ADC15?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "PF0–PF7",
+    "why": "Det er ADC0–7."
+   },
+   {
+    "id": "B",
+    "text": "PK0–PK7",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "PA0–PA7",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "PH0–PH7",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "ADC0–7 = PF, ADC8–15 = PK."
+ },
+ {
+  "id": "L19-11",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "left adjust",
+  "difficulty": 3,
+  "question": "Hvad betyder ADLAR = 1?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ADCH indeholder resultatets 8 mest betydende bit",
+    "why": "Rigtigt: venstrejusteret."
+   },
+   {
+    "id": "B",
+    "text": "Resultatet nulstilles",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "ADC'en kører dobbelt så hurtigt",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Differentiel måling",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Praktisk, når man kun har brug for 8 bit."
+ },
+ {
+  "id": "L19-12",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "konverteringer/s",
+  "difficulty": 2,
+  "question": "ADC-clock 125 kHz, 13 cyklusser pr. konvertering. Hvor mange konverteringer pr. sekund?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Ca. 9615",
+    "why": "Rigtigt: 125 000 / 13."
+   },
+   {
+    "id": "B",
+    "text": "Ca. 13",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Ca. 125 000",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Ca. 1000",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Slide 549: 200 kHz → 15 380/s."
+ },
+ {
+  "id": "L19-13",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "aflæsning → spænding",
+  "difficulty": 2,
+  "question": "10 bit, V_ref = 5 V. ADCW = 512. Hvilken spænding måles ca.?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "2,5 V",
+    "why": "Rigtigt: 512 / 1023 · 5 V ≈ 2,50 V."
+   },
+   {
+    "id": "B",
+    "text": "5 V",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "1,25 V",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "0,5 V",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "V_in = N / (2^n − 1) · V_ref."
+ },
+ {
+  "id": "L19-14",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "ADC-interrupt",
+  "difficulty": 2,
+  "question": "Hvad skal du gøre for at få ADC-interrupt?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ADIE = 1, sei(), ISR(ADC_vect)",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "ADIF = 1, ISR(ADC_vect)",
+    "why": "ADIF er flaget, ikke enable."
+   },
+   {
+    "id": "C",
+    "text": "ADSC = 0",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "TIMSK1 |= 1",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "ADIF sættes efter hver konvertering og nulstilles i ISR."
+ },
+ {
+  "id": "L19-15",
+  "lesson": "L19",
+  "type": "mcq",
+  "source": "slide",
+  "slide": 545,
+  "topic": "ADCW",
+  "difficulty": 1,
+  "question": "Hvordan læser du ADC-resultatet som tal i C?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "x = ADCW;",
+    "why": "Rigtigt: ADCH:ADCL som 16 bit."
+   },
+   {
+    "id": "B",
+    "text": "x = ADCSRA;",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "x = ADMUX;",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "ADCW = x;",
+    "why": "ADCW er kun læsbar."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Kun læsning."
+ }
+]

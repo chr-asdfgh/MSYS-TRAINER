@@ -1,0 +1,82 @@
+# Lektion 16 – Interrupts
+
+> Kilde: slides s. 395–446. **[ny]** = min uddybning.
+
+## 1. Hvorfor?
+Alternativet er **polling**: programmet spørger hele tiden "er der sket noget?". Det spilder CPU-tid og kan misse hændelser, mens CPU'en laver andet. Et **interrupt** er en midlertidig afbrydelse udløst af hardware. CPU'en kører din **ISR** (interrupt service rutine) og vender derefter tilbage.
+
+Brug interrupts, når hændelser sker **uforudsigeligt** og/eller kræver **hurtig reaktion**.
+
+## 2. Sekvensen (slide 403)
+1. Igangværende instruktion færdiggøres
+2. PC gemmes på stacken (4 cyklusser)
+3. Hop til interrupt-vektoren (3 cyklusser)
+4. **Global interrupt-flag (I) nulstilles** → andre interrupts blokeres
+5. `RETI`: PC hentes fra stacken, I sættes igen (4 cyklusser)
+Stacken bruges altså automatisk (skal være initialiseret).
+
+## 3. Enable: begge niveauer skal være 1
+- **Globalt:** `sei()` (I = 1), `cli()` slukker.
+- **Lokalt:** hver interrupt-type har sin egen enable-bit.
+**Begge** skal være sat, før interruptet kan ske. Det er den hyppigste fejl.
+
+## 4. ISR i C
+```c
+#include <avr/io.h>
+#include <avr/interrupt.h>
+
+ISR(TIMER1_OVF_vect)       // navn = vektor-navn
+{
+    PORTB ^= 0xFF;
+}
+int main(void)
+{
+    DDRB = 0xFF;
+    TIMSK1 |= 0b00000001;  // lokalt: TOIE1
+    sei();                 // globalt
+    while (1) {}
+}
+```
+**ISR må ikke stå inde i `main()`** eller en anden funktion.
+
+**ISR-navne (Mega2560):** `INT0_vect`…`INT7_vect`, `PCINT0_vect`…, `TIMERn_OVF_vect`, `TIMERn_COMPA_vect`, `_COMPB_`, `_COMPC_`, `TIMERn_CAPT_vect`, `USARTn_RX_vect`, `USARTn_TX_vect`, `USARTn_UDRE_vect`, `ADC_vect`, `WDT_vect`, `SPI_STC_vect`, `TWI_vect`, `EE_READY_vect`.
+
+## 5. Eksterne interrupts INT0–INT7
+Pins: INT0 = PD0, INT1 = PD1, INT2 = PD2, INT3 = PD3, INT4–7 = PE4–PE7.
+- **EIMSK**: bit n enabler INTn (`EIMSK |= 0b00001100;` enabler INT2 og INT3)
+- **EICRA** (INT3..INT0) og **EICRB** (INT7..INT4): to bit pr. interrupt, ISCn1:ISCn0
+| ISCn1 ISCn0 | Udløser ved |
+|---|---|
+| 00 | **lavt niveau** |
+| 01 | **enhver ændring** |
+| 10 | **faldende kant** |
+| 11 | **stigende kant** |
+EICRA: INT0 = bit 1:0, INT1 = bit 3:2, INT2 = 5:4, INT3 = 7:6. EICRB: INT4 = 1:0, INT5 = 3:2, INT6 = 5:4, INT7 = 7:6.
+Flaget (EIFR) nulstilles automatisk ved ISR.
+**Slide-quiz (s. 427):** INT0 faldende (`EICRA = 0b00000010`), INT4 stigende (`EICRB = 0b00000011`), `EIMSK = 0b00010001`.
+**Slide-quiz (s. 428):** `EICRA = 0b00000001` → ISC01:00 = 01 → **enhver ændring**.
+(Pin change interrupts PCINT findes også, men er ikke pensum.)
+
+## 6. Timer-interrupts
+`TIMSKn` (lokale enable): bit 0 = **TOIEn** (overflow), bit 1 = **OCIEnA**, bit 2 = OCIEnB, bit 3 = OCIEnC (Timer 1,3,4,5).
+Slide-quiz (s. 437): Timer 1 overflow-interrupt: `TIMSK1 |= 0b00000001; sei();`.
+Der er **ingen** fælles `TIMSK` på Mega2560, men én pr. timer.
+Timer-flag nulstilles automatisk, når ISR'en kører (ingen manuel nulstilling).
+
+## 7. Prioritet
+Ved samtidige anmodninger vinder **laveste vektor-nummer** (højeste prioritet): RESET → INT0 … INT7 → PCINT → WDT → Timer2 → Timer1 → Timer0 → SPI → USART0 … → ADC → … → USART3 TX (lavest). Sorteringen er den samme som i vektortabellen.
+
+## 8. Nesting
+Ved ISR-start er I = 0, så interrupts er blokeret. Vil man tillade interrupt i interrupt, kaldes `sei()` i begyndelsen af ISR'en. `RETI` sætter I igen automatisk.
+
+## 9. Resource-konflikt (assembly)
+Hvis hovedprogram og ISR bruger **samme register** (fx R20), ødelægger ISR'en hovedprogrammets værdi. Løsning 1: brug forskellige registre. **Løsning 2 (standard): context saving**: `PUSH` brugte registre først i ISR og `POP` dem før `RETI`. (SREG skal også gemmes, hvis ISR'en ændrer flag [ny].) C-compileren gør det automatisk for dig.
+
+## 10. Fælder
+- Glemmer `sei()` eller den lokale enable.
+- ISR inde i `main()`.
+- Forkert vektor-navn (stavefejl giver ikke altid compilerfejl, men en "bad interrupt").
+- **Variabler delt med ISR skal være `volatile`** [ny].
+- Lange ISR'er (bør være korte).
+- EICRA/EICRB forvekslet, eller ISC-bits læst forkert.
+- Antage, at interrupt-knapperne på shield altid hedder det samme: slide 25 siger INT3 = SW3 og INT4 = SW4, slide 422 siger INT2 = SW2 og INT3 = SW3. Tjek dit shield.

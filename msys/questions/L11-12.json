@@ -1,0 +1,387 @@
+[
+ {
+  "id": "L11-01",
+  "lesson": "L11-12",
+  "type": "mcq",
+  "source": "slide",
+  "slide": 263,
+  "topic": "CLKPR",
+  "difficulty": 2,
+  "question": "Krystal 1 MHz. `CLKPR = 0b10000000; CLKPR = 0b00001000;` Hvad bliver CPU-frekvensen?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "1 MHz",
+    "why": "Prescaler 1 ville kræve CLKPS = 0000."
+   },
+   {
+    "id": "B",
+    "text": "3,9 kHz",
+    "why": "Rigtigt: CLKPS3:0 = 1000 = ÷256 → 1 MHz / 256 = 3,906 kHz."
+   },
+   {
+    "id": "C",
+    "text": "62,5 kHz",
+    "why": "Det er ÷16."
+   },
+   {
+    "id": "D",
+    "text": "256 kHz",
+    "why": "Det er ÷4."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Den første skrivning er CLKPCE = 1. Den anden vælger faktoren."
+ },
+ {
+  "id": "L11-02",
+  "lesson": "L11-12",
+  "type": "mcq",
+  "source": "slide",
+  "slide": 257,
+  "topic": "CLKPR-rækkefølge",
+  "difficulty": 2,
+  "question": "Hvad skal være den første skrivning til CLKPR, når clock-prescaleren ændres?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b10000000 (CLKPCE = 1)",
+    "why": "Rigtigt, derefter straks prescaler-bits."
+   },
+   {
+    "id": "B",
+    "text": "De ønskede prescaler-bits direkte",
+    "why": "Ignoreres uden CLKPCE først."
+   },
+   {
+    "id": "C",
+    "text": "0b00001111",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "PORTB = 0",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Beskyttelsessekvens mod uheld."
+ },
+ {
+  "id": "L11-03",
+  "lesson": "L11-12",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "CLKPR-beregning",
+  "difficulty": 2,
+  "question": "Krystal 16 MHz. CLKPR = 0b10000000 efterfulgt af 0b00000100. Hvad er CPU-frekvensen?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "1 MHz",
+    "why": "Rigtigt: 0100 = ÷16."
+   },
+   {
+    "id": "B",
+    "text": "4 MHz",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "500 kHz",
+    "why": "Det er ÷32."
+   },
+   {
+    "id": "D",
+    "text": "16 MHz",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "0100 → 16."
+ },
+ {
+  "id": "L11-04",
+  "lesson": "L11-12",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "clock-kilde",
+  "difficulty": 1,
+  "question": "Hvordan vælges clock-kilde (intern RC, krystal osv.)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Med fuses via et programmeringsværktøj (fx AVRdude)",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Med en C-variabel",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Med CLKPR",
+    "why": "CLKPR sænker frekvensen, vælger ikke kilde."
+   },
+   {
+    "id": "D",
+    "text": "Med TCCR0B",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Boardet er sat op til ekstern krystal."
+ },
+ {
+  "id": "L11-05",
+  "lesson": "L11-12",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "brown-out",
+  "difficulty": 1,
+  "question": "Hvornår er brown-out reset aktivt?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Altid",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "Kun hvis programmøren har enablet det",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "Aldrig på Mega2560",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Kun ved debug",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Slide 254."
+ },
+ {
+  "id": "L11-06",
+  "lesson": "L11-12",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "bootloader",
+  "difficulty": 1,
+  "question": "Hvad er en bootloader?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Et lille program på chippen, der modtager og skriver det nye program til Flash",
+    "why": "Rigtigt; Arduino-boards har en fra fabrikken."
+   },
+   {
+    "id": "B",
+    "text": "En ekstern programmer til JTAG",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "En fuse",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "En del af ALU'en",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Alternativ: ISP via SPI."
+ },
+ {
+  "id": "L11-07",
+  "lesson": "L11-12",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": ".hex",
+  "difficulty": 1,
+  "question": "Hvad indeholder en .hex-fil?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Maskinkoderne for programmet i tekstform",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "C-kildekoden",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Kun data til EEPROM",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Fuse-indstillinger",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Genereres ved Build og sendes til chippen."
+ },
+ {
+  "id": "L12-01",
+  "lesson": "L11-12",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "header-filer",
+  "difficulty": 2,
+  "question": "Hvorfor skal control.c inkludere led.h?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Så compileren kender prototyperne for de kaldte funktioner",
+    "why": "Rigtigt: filerne oversættes en ad gangen."
+   },
+   {
+    "id": "B",
+    "text": "For at gøre koden hurtigere",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Fordi linkeren kræver det",
+    "why": "Linkeren finder funktionerne; compileren har brug for prototyper."
+   },
+   {
+    "id": "D",
+    "text": "For at definere F_CPU",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Header = grænseflade, .c = implementering."
+ },
+ {
+  "id": "L12-02",
+  "lesson": "L11-12",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "driver",
+  "difficulty": 1,
+  "question": "Hvad kaldes led.c og led.h tilsammen?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "En driver for lysdioderne",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Et interrupt",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "En bootloader",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "En header-fil",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Driver = implementering + grænseflade."
+ },
+ {
+  "id": "L12-03",
+  "lesson": "L11-12",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "modulfordele",
+  "difficulty": 2,
+  "question": "Hvilket er IKKE en fordel ved at opdele i moduler?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Overskuelighed",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "Genbrug",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Indkapsling af data/funktioner",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Programmet kører automatisk hurtigere",
+    "why": "Rigtigt (dette er ikke en fordel)."
+   }
+  ],
+  "answer": "D",
+  "explanation": "Moduler giver struktur, ikke fart."
+ },
+ {
+  "id": "L12-04",
+  "lesson": "L11-12",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "header-indhold",
+  "difficulty": 2,
+  "question": "Hvad hører hjemme i led.h?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Prototyper for funktionerne, der skal kunne kaldes udefra",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Hele funktionernes kode",
+    "why": "Hører til i led.c."
+   },
+   {
+    "id": "C",
+    "text": "main()",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Kun kommentarer",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Header = interface."
+ }
+]

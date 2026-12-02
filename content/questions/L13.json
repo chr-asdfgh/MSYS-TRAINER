@@ -1,0 +1,611 @@
+[
+ {
+  "id": "L13-01",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "overflow-frekvens",
+  "difficulty": 1,
+  "question": "Antag CPU clock = 3,6864 MHz og Timer 0 er i Normal Mode med prescaler 64. Hvor ofte laver Timer 0 overflow?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "225 gange per sekund",
+    "why": "Rigtigt: 3 686 400 / 64 = 57 600 Hz timer-clock, og 57 600 / 256 = 225."
+   },
+   {
+    "id": "B",
+    "text": "256 gange per sekund",
+    "why": "256 er antal trin pr. overflow, ikke antal overflows pr. sekund."
+   },
+   {
+    "id": "C",
+    "text": "57600 gange per sekund",
+    "why": "Det er timerens clock-frekvens. Du mangler at dividere med 256 trin pr. overflow."
+   },
+   {
+    "id": "D",
+    "text": "64 gange per sekund",
+    "why": "64 er prescaleren. Den indgår i regningen, men er ikke resultatet."
+   }
+  ],
+  "answer": "A",
+  "explanation": "f_overflow = f_cpu / (N · 256) = 3 686 400 / (64 · 256) = 225 Hz."
+ },
+ {
+  "id": "L13-02",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "maksimal delay",
+  "difficulty": 1,
+  "question": "Timer 1 er i Normal Mode, CPU clock = 16 MHz. Hvad er den længste tid mellem to overflows?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Ca. 244 sekunder",
+    "why": "Forkert størrelsesorden. 16 bit giver 65536 trin, ikke millioner."
+   },
+   {
+    "id": "B",
+    "text": "15625 sekunder",
+    "why": "15625 er trin pr. *sekund* ved prescaler 1024, ikke en tid i sekunder."
+   },
+   {
+    "id": "C",
+    "text": "Ca. 240 ms",
+    "why": "Det ville være 16 bit ved prescaler 64 (65536·64/16 MHz = 262 ms), ikke den største prescaler."
+   },
+   {
+    "id": "D",
+    "text": "Ca. 4,2 sekunder",
+    "why": "Rigtigt: største prescaler 1024 og start ved 0: 65536 · 1024 / 16 MHz = 4,19 s."
+   }
+  ],
+  "answer": "D",
+  "explanation": "Længst tid = størst prescaler og x = 0: 65536 · 1024 / 16 000 000 = 4,194 s."
+ },
+ {
+  "id": "L13-03",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "delay-beregning",
+  "difficulty": 2,
+  "question": "Mega2560, CPU = 16 MHz. Hvad er forsinkelsen i T0Delay()?",
+  "code": "void T0Delay()\n{\n    TCNT0  = 117;\n    TCCR0A = 0b00000000;\n    TCCR0B = 0b00000011;\n    while ((TIFR0 & (1<<0)) == 0) {}\n    TCCR0B = 0b00000000;\n    TIFR0  = 0b00000001;\n}",
+  "options": [
+   {
+    "id": "A",
+    "text": "46,8 µs",
+    "why": "Forkert. Du har sandsynligvis ikke fundet prescaleren ud fra TCCR0B."
+   },
+   {
+    "id": "B",
+    "text": "8,7 µs",
+    "why": "Forkert. Det svarer til ca. 139 trin ved prescaler 1, men prescaleren er 64."
+   },
+   {
+    "id": "C",
+    "text": "7,48 ms",
+    "why": "For stor. Det ville kræve flere end 256 trin."
+   },
+   {
+    "id": "D",
+    "text": "556 µs",
+    "why": "Rigtigt: TCCR0B = 0b011 → /64. Trin = 256 − 117 = 139. 139 · 64 / 16 MHz = 556 µs."
+   },
+   {
+    "id": "E",
+    "text": "7,31 µs",
+    "why": "Forkert. Husk at gange med prescaleren."
+   }
+  ],
+  "answer": "D",
+  "explanation": "T = (256 − 117) · 64 / 16 000 000 = 556 µs."
+ },
+ {
+  "id": "L13-04",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "prescaler-liste",
+  "difficulty": 1,
+  "question": "Hvilken af disse prescaler-værdier findes på Timer 2, men IKKE på Timer 0?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "8",
+    "why": "Findes på begge."
+   },
+   {
+    "id": "B",
+    "text": "32",
+    "why": "Rigtigt: Timer 2 har 1, 8, 32, 64, 128, 256, 1024. Timer 0 har 1, 8, 64, 256, 1024."
+   },
+   {
+    "id": "C",
+    "text": "256",
+    "why": "Findes på begge."
+   },
+   {
+    "id": "D",
+    "text": "1024",
+    "why": "Findes på begge."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Timer 2 har ekstra prescalere 32 og 128. Det er en klassisk eksamensfælde."
+ },
+ {
+  "id": "L13-05",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "forindlæsning",
+  "difficulty": 2,
+  "question": "Du vil have en 1 ms delay med Timer 0 i Normal Mode, f_cpu = 16 MHz, prescaler 64. Hvilken startværdi skal TCNT0 have?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "250",
+    "why": "250 er antal *trin*, ikke startværdien. Startværdi = 256 − 250."
+   },
+   {
+    "id": "B",
+    "text": "6",
+    "why": "Rigtigt: 1 ms · 16 MHz / 64 = 250 trin. x = 256 − 250 = 6."
+   },
+   {
+    "id": "C",
+    "text": "5",
+    "why": "Der er ingen −1 i Normal Mode. Overflow-overgangen 255→0 tæller allerede med i de 256 − x trin."
+   },
+   {
+    "id": "D",
+    "text": "255",
+    "why": "Så ville der kun være 1 trin til overflow (4 µs)."
+   }
+  ],
+  "answer": "B",
+  "explanation": "x = 256 − (T · f_cpu / N) = 256 − 250 = 6. Tjek: (256 − 6) · 64 / 16 MHz = 1,000 ms."
+ },
+ {
+  "id": "L13-06",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "forindlæsning 16 bit",
+  "difficulty": 2,
+  "question": "Timer 1, Normal Mode, f_cpu = 16 MHz, prescaler 256. Hvilken værdi skal TCNT1 forindlæses med for 0,5 s delay?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "34286",
+    "why": "Rigtigt: 256-prescaler → 62 500 trin/s; 0,5 s = 31 250 trin; 65536 − 31250 = 34 286."
+   },
+   {
+    "id": "B",
+    "text": "31250",
+    "why": "Det er antal trin, ikke startværdien."
+   },
+   {
+    "id": "C",
+    "text": "34285",
+    "why": "Der er ingen −1 i Normal Mode."
+   },
+   {
+    "id": "D",
+    "text": "3036",
+    "why": "Det er startværdien for 1 sekund (65536 − 62500), ikke 0,5 s."
+   }
+  ],
+  "answer": "A",
+  "explanation": "x = 65536 − 0,5 · 16 000 000 / 256 = 65536 − 31250 = 34286."
+ },
+ {
+  "id": "L13-07",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "registerværdier",
+  "difficulty": 2,
+  "question": "Hvilken værdi af TCCR0B giver Normal Mode (WGM02 = 0) og prescaler 1024?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00000100",
+    "why": "CS = 100 er prescaler 256."
+   },
+   {
+    "id": "B",
+    "text": "0b00000101",
+    "why": "Rigtigt: CS02:00 = 101 = /1024, WGM02 = 0."
+   },
+   {
+    "id": "C",
+    "text": "0b00001101",
+    "why": "WGM02 = 1 ændrer modet (sammen med WGM01:00 = 00 er det en reserveret mode)."
+   },
+   {
+    "id": "D",
+    "text": "0b00000011",
+    "why": "CS = 011 er prescaler 64."
+   }
+  ],
+  "answer": "B",
+  "explanation": "CS02:00 = 101 → /1024. Bit 3 (WGM02) skal være 0 i Normal Mode."
+ },
+ {
+  "id": "L13-08",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "overflow-flag",
+  "difficulty": 2,
+  "question": "Hvilken linje nulstiller overflow-flaget TOV0 korrekt?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "TIFR0 = 0;",
+    "why": "At skrive 0 gør ingenting: flaget nulstilles ved at skrive 1."
+   },
+   {
+    "id": "B",
+    "text": "TIFR0 &= ~(1<<0);",
+    "why": "Samme problem: du skriver 0 til bit 0, og flaget bliver stående."
+   },
+   {
+    "id": "C",
+    "text": "TIFR0 = 0b00000001;",
+    "why": "Rigtigt: 1 til TOV0 nulstiller det. De øvrige bits skrives som 0 og påvirkes ikke."
+   },
+   {
+    "id": "D",
+    "text": "TIFR0 = 0xFE;",
+    "why": "Det skriver 1 til alle *andre* flag (bit 7..1) og 0 til TOV0. Forkert bit."
+   }
+  ],
+  "answer": "C",
+  "explanation": "AVR-flag nulstilles ved at skrive et 1-tal. Pas på `|=`: den læser hele registeret og nulstiller utilsigtet også andre flag, der er sat."
+ },
+ {
+  "id": "L13-09",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "delay-metode",
+  "difficulty": 2,
+  "question": "Hvad sker der, hvis du glemmer at nulstille overflow-flaget efter første delay, og kalder delay-funktionen igen?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Næste delay bliver dobbelt så langt",
+    "why": "Nej, flaget er allerede 1, så while-løkken afsluttes straks."
+   },
+   {
+    "id": "B",
+    "text": "Næste delay slutter med det samme",
+    "why": "Rigtigt: `while ((TIFR & 1) == 0)` ser flaget = 1 og springer straks videre."
+   },
+   {
+    "id": "C",
+    "text": "Timeren går i stå",
+    "why": "Flaget påvirker ikke selve tællingen."
+   },
+   {
+    "id": "D",
+    "text": "Der kommer en compile-fejl",
+    "why": "Det er en logisk fejl, ikke en syntaksfejl."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Flaget sættes af hardware og nulstilles kun af dig. Derfor er trin 5 (skriv 1 til flaget) obligatorisk."
+ },
+ {
+  "id": "L13-10",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "valg af prescaler",
+  "difficulty": 3,
+  "question": "Du skal lave en delay på 2 sekunder med Timer 1 i Normal Mode, f_cpu = 16 MHz. Hvilken er den mindste prescaler, der kan klare det?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "64",
+    "why": "Max delay = 65536 · 64 / 16 MHz = 0,262 s."
+   },
+   {
+    "id": "B",
+    "text": "256",
+    "why": "Max delay = 65536 · 256 / 16 MHz = 1,05 s, stadig under 2 s."
+   },
+   {
+    "id": "C",
+    "text": "1024",
+    "why": "Rigtigt: max delay = 4,19 s ≥ 2 s."
+   },
+   {
+    "id": "D",
+    "text": "8",
+    "why": "Max delay = 33 ms."
+   }
+  ],
+  "answer": "C",
+  "explanation": "Tjek hver prescaler: max_delay = 65536 · N / f_cpu. Første der er ≥ 2 s: N = 1024. Så: x = 65536 − 2 · 15625 = 34286."
+ },
+ {
+  "id": "L13-11",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "maksimal delay",
+  "difficulty": 1,
+  "question": "Hvad er den længste delay, Timer 0 kan lave i Normal Mode ved 16 MHz?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "16,4 ms",
+    "why": "Rigtigt: 256 · 1024 / 16 MHz = 16,384 ms."
+   },
+   {
+    "id": "B",
+    "text": "4,19 s",
+    "why": "Det er Timer 1 (16 bit)."
+   },
+   {
+    "id": "C",
+    "text": "256 µs",
+    "why": "Det er 4096 trin ved prescaler 1, ikke 256 trin ved største prescaler. Forkert."
+   },
+   {
+    "id": "D",
+    "text": "1,02 ms",
+    "why": "Det er 256 · 64 / 16 MHz, altså prescaler 64, ikke den største."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Timer 0 er 8 bit: 256 trin. Størst prescaler 1024: 256 · 1024 / 16 000 000 = 16,384 ms."
+ },
+ {
+  "id": "L13-12",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "efter reset",
+  "difficulty": 1,
+  "question": "Efter RESET skriver du ikke noget til TCCR0B. Hvad gør Timer 0?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Tæller i Normal Mode med prescaler 1",
+    "why": "Nej: default er 'No clock'."
+   },
+   {
+    "id": "B",
+    "text": "Tæller ikke, den har ingen clock",
+    "why": "Rigtigt: CS02:00 = 000 efter reset, timeren er stoppet. Normal Mode er dog default."
+   },
+   {
+    "id": "C",
+    "text": "Står i CTC mode",
+    "why": "Nej: default er Normal Mode."
+   },
+   {
+    "id": "D",
+    "text": "Laver overflow hver 16 ms",
+    "why": "Kræver at den får en clock."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Reset: Normal Mode + No clock. Du skal selv give den clock (trin 2 i delay-metoden)."
+ },
+ {
+  "id": "L13-13",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "kode-forståelse",
+  "difficulty": 1,
+  "question": "Hvad gør denne linje? `while ((TIFR1 & (1<<0)) == 0) {}`",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Venter til Timer 1 har lavet overflow",
+    "why": "Rigtigt: løkken kører så længe TOV1 = 0."
+   },
+   {
+    "id": "B",
+    "text": "Venter til Timer 1 er nul",
+    "why": "Den tester overflow-flaget, ikke tælleregisteret."
+   },
+   {
+    "id": "C",
+    "text": "Nulstiller Timer 1's flag",
+    "why": "Den *læser* flaget, nulstiller ikke."
+   },
+   {
+    "id": "D",
+    "text": "Starter Timer 1",
+    "why": "Clock startes via TCCR1B."
+   }
+  ],
+  "answer": "A",
+  "explanation": "`TIFR1 & (1<<0)` isolerer bit 0 (TOV1). `== 0` betyder 'flaget er ikke sat endnu', så vi venter."
+ },
+ {
+  "id": "L13-14",
+  "lesson": "L13",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "10 kHz overflow",
+  "difficulty": 2,
+  "question": "CPU = 16 MHz, Timer 0 Normal Mode, prescaler 8. Hvilken forindlæsning giver overflow 10 000 gange i sekundet?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "TCNT0 = 200",
+    "why": "Det er antal trin, ikke startværdien."
+   },
+   {
+    "id": "B",
+    "text": "TCNT0 = 56",
+    "why": "Rigtigt: 16 MHz / 8 = 2 MHz; 2 MHz / 10 kHz = 200 trin; 256 − 200 = 56."
+   },
+   {
+    "id": "C",
+    "text": "TCNT0 = 255",
+    "why": "Giver overflow efter 1 trin = 500 kHz."
+   },
+   {
+    "id": "D",
+    "text": "TCNT0 = 0",
+    "why": "Giver 2 MHz / 256 = 7812 Hz, ikke 10 kHz."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Samme eksempel som slide 33: `TCNT0 = 256 - 200;`"
+ },
+ {
+  "id": "L13-F1",
+  "lesson": "L13",
+  "type": "fill",
+  "source": "new",
+  "slide": null,
+  "topic": "delay-kode",
+  "difficulty": 2,
+  "question": "Udfyld hullerne: 1 sekund delay med Timer 1, Normal Mode, f_cpu = 16 MHz, prescaler 256.",
+  "code": "TCNT1  = {{1}};\nTCCR1A = 0b00000000;\nTCCR1B = {{2}};\nwhile ((TIFR1 & (1<<0)) == {{3}}) {}\nTCCR1B = 0b00000000;\nTIFR1  = {{4}};",
+  "gaps": [
+   {
+    "id": "1",
+    "accept": [
+     "3036",
+     "65536-62500",
+     "65536 - 62500",
+     "65536-(F_CPU/256)"
+    ],
+    "options": [
+     "3036",
+     "62500",
+     "65536",
+     "62499"
+    ]
+   },
+   {
+    "id": "2",
+    "accept": [
+     "0b00000100",
+     "0x04",
+     "4",
+     "(1<<CS12)",
+     "1<<CS12"
+    ],
+    "options": [
+     "0b00000100",
+     "0b00000101",
+     "0b00000011",
+     "0b00001100"
+    ]
+   },
+   {
+    "id": "3",
+    "accept": [
+     "0"
+    ],
+    "options": [
+     "0",
+     "1",
+     "0xFF",
+     "TOV1"
+    ]
+   },
+   {
+    "id": "4",
+    "accept": [
+     "0b00000001",
+     "1",
+     "(1<<0)",
+     "1<<0",
+     "0x01"
+    ],
+    "options": [
+     "0b00000001",
+     "0",
+     "0b11111110",
+     "0xFF"
+    ]
+   }
+  ],
+  "explanation": "1 s · 16 MHz / 256 = 62 500 trin → TCNT1 = 65536 − 62500 = 3036. Prescaler 256 = CS12:10 = 100. Vent mens flaget er 0. Nulstil ved at skrive 1."
+ },
+ {
+  "id": "L13-F2",
+  "lesson": "L13",
+  "type": "fill",
+  "source": "new",
+  "slide": null,
+  "topic": "delay-kode",
+  "difficulty": 2,
+  "question": "Udfyld hullerne: 1 ms delay med Timer 0, Normal Mode, f_cpu = 16 MHz, prescaler 64.",
+  "code": "TCNT0  = {{1}};\nTCCR0A = 0b00000000;\nTCCR0B = {{2}};\nwhile ((TIFR0 & (1<<0)) == 0) {}\nTCCR0B = 0b00000000;\nTIFR0  = 0b00000001;",
+  "gaps": [
+   {
+    "id": "1",
+    "accept": [
+     "6",
+     "256-250"
+    ],
+    "options": [
+     "6",
+     "250",
+     "5",
+     "255"
+    ]
+   },
+   {
+    "id": "2",
+    "accept": [
+     "0b00000011",
+     "0x03",
+     "3"
+    ],
+    "options": [
+     "0b00000011",
+     "0b00000010",
+     "0b00000100",
+     "0b00000101"
+    ]
+   }
+  ],
+  "explanation": "Trin = 1 ms · 16 MHz / 64 = 250. TCNT0 = 256 − 250 = 6. Prescaler 64 = CS02:00 = 011."
+ }
+]

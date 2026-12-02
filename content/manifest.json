@@ -1,0 +1,122 @@
+[
+ {
+  "lesson": "L02",
+  "questions": "questions/L02.json",
+  "notes": [
+   "notes/L02-talsystemer.md"
+  ],
+  "count": 10
+ },
+ {
+  "lesson": "L03-04",
+  "questions": "questions/L03-04.json",
+  "notes": [
+   "notes/L03-04-hardware-og-arkitektur.md"
+  ],
+  "count": 10
+ },
+ {
+  "lesson": "L05-06",
+  "questions": "questions/L05-06.json",
+  "notes": [
+   "notes/L05-06-assembly-sreg-delays.md"
+  ],
+  "count": 12
+ },
+ {
+  "lesson": "L07",
+  "questions": "questions/L07.json",
+  "notes": [
+   "notes/L07-stack.md"
+  ],
+  "count": 9
+ },
+ {
+  "lesson": "L08",
+  "questions": "questions/L08.json",
+  "notes": [
+   "notes/L08-digitale-porte.md"
+  ],
+  "count": 11
+ },
+ {
+  "lesson": "L09",
+  "questions": "questions/L09.json",
+  "notes": [
+   "notes/L09-aritmetik-og-logik.md"
+  ],
+  "count": 15
+ },
+ {
+  "lesson": "L10",
+  "questions": "questions/L10.json",
+  "notes": [
+   "notes/L10-c-programmering.md"
+  ],
+  "count": 16
+ },
+ {
+  "lesson": "L11-12",
+  "questions": "questions/L11-12.json",
+  "notes": [
+   "notes/L11-12-hw-konfiguration-og-indkapsling.md"
+  ],
+  "count": 11
+ },
+ {
+  "lesson": "L13",
+  "questions": "questions/L13.json",
+  "notes": [
+   "notes/L13-timer-normal-mode.md"
+  ],
+  "count": 16
+ },
+ {
+  "lesson": "L14",
+  "questions": "questions/L14.json",
+  "notes": [
+   "notes/L14-timer-ctc-mode.md"
+  ],
+  "count": 13
+ },
+ {
+  "lesson": "L15",
+  "questions": "questions/L15.json",
+  "notes": [
+   "notes/L15-timer-pwm-mode.md"
+  ],
+  "count": 13
+ },
+ {
+  "lesson": "L16",
+  "questions": "questions/L16.json",
+  "notes": [
+   "notes/L16-interrupts.md"
+  ],
+  "count": 15
+ },
+ {
+  "lesson": "L17-18",
+  "questions": "questions/L17-18.json",
+  "notes": [
+   "notes/L17-18-seriel-kommunikation.md"
+  ],
+  "count": 17
+ },
+ {
+  "lesson": "L19",
+  "questions": "questions/L19.json",
+  "notes": [
+   "notes/L19-adc.md"
+  ],
+  "count": 15
+ },
+ {
+  "lesson": "ASM",
+  "questions": "questions/ASM.json",
+  "notes": [
+   "notes/L05-06-assembly-sreg-delays.md"
+  ],
+  "count": 42
+ }
+]

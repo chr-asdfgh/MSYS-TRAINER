@@ -1,0 +1,537 @@
+[
+ {
+  "id": "L09-01",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "signed magnitude",
+  "difficulty": 2,
+  "question": "Hvordan gemmes −5 i 'signed magnitude'?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00000101",
+    "why": "Det er +5."
+   },
+   {
+    "id": "B",
+    "text": "0b10000101",
+    "why": "Rigtigt: fortegnsbit 1 + størrelsen 5."
+   },
+   {
+    "id": "C",
+    "text": "0b11111010",
+    "why": "Det er 1-komplement."
+   },
+   {
+    "id": "D",
+    "text": "0b11111011",
+    "why": "Det er 2-komplement."
+   }
+  ],
+  "answer": "B",
+  "explanation": "MSB = fortegn, resten = |tal|."
+ },
+ {
+  "id": "L09-02",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "1-komplement",
+  "difficulty": 2,
+  "question": "Hvordan gemmes −5 i '1's complement'?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00000101",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "0b10000101",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "0b11111010",
+    "why": "Rigtigt: invertér 00000101."
+   },
+   {
+    "id": "D",
+    "text": "0b11111011",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "C",
+  "explanation": "1-komplement = inverter alle bits."
+ },
+ {
+  "id": "L09-03",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "2-komplement",
+  "difficulty": 2,
+  "question": "Hvordan gemmes −5 i '2's complement'?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00000101",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "0b10000101",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "0b11111010",
+    "why": "1-komplement; læg 1 til."
+   },
+   {
+    "id": "D",
+    "text": "0b11111011",
+    "why": "Rigtigt: 11111010 + 1."
+   }
+  ],
+  "answer": "D",
+  "explanation": "2-komplement = inverter og læg 1 til."
+ },
+ {
+  "id": "L09-04",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "nulstil bit",
+  "difficulty": 1,
+  "question": "Hvordan nulstilles bit 7 i R16 uden at ændre resten?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "LDI R17,0b10000000 / AND R16,R17",
+    "why": "Det nulstiller ALLE bits undtagen bit 7."
+   },
+   {
+    "id": "B",
+    "text": "LDI R17,0b01111111 / EOR R16,R17",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "LDI R17,0b10000000 / OR R16,R17",
+    "why": "Det sætter bit 7."
+   },
+   {
+    "id": "D",
+    "text": "LDI R17,0b01111111 / AND R16,R17",
+    "why": "Rigtigt: AND med 0 nulstiller bitten, 1 bevarer resten."
+   }
+  ],
+  "answer": "D",
+  "explanation": "AND nulstiller."
+ },
+ {
+  "id": "L09-05",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "sæt bit",
+  "difficulty": 1,
+  "question": "Hvordan sættes bit 7 i R16 uden at ændre resten?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "LDI R17,0b10000000 / AND R16,R17",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "LDI R17,0b01111111 / EOR R16,R17",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "LDI R17,0b10000000 / OR R16,R17",
+    "why": "Rigtigt: OR med 1 sætter bitten."
+   },
+   {
+    "id": "D",
+    "text": "LDI R17,0b01111111 / AND R16,R17",
+    "why": "Nulstiller bit 7."
+   }
+  ],
+  "answer": "C",
+  "explanation": "OR sætter."
+ },
+ {
+  "id": "L09-06",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "toggle bit",
+  "difficulty": 1,
+  "question": "Hvordan inverteres (toggles) bit 7 i R16?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "LDI R17,0b10000000 / AND R16,R17",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "LDI R17,0b10000000 / EOR R16,R17",
+    "why": "Rigtigt: XOR med 1 inverterer."
+   },
+   {
+    "id": "C",
+    "text": "LDI R17,0b10000000 / OR R16,R17",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "LDI R17,0b01111111 / AND R16,R17",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "EOR inverterer."
+ },
+ {
+  "id": "L09-07",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "÷2",
+  "difficulty": 1,
+  "question": "Hvordan dividerer man hurtigt et positivt tal i R16 med 2?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ROR R16",
+    "why": "Roterer gennem carry; carry ind i MSB."
+   },
+   {
+    "id": "B",
+    "text": "ROL R16",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "LSR R16",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "D",
+    "text": "LSL R16",
+    "why": "Det er ×2."
+   },
+   {
+    "id": "E",
+    "text": "DIV R16,2",
+    "why": "Findes ikke."
+   }
+  ],
+  "answer": "C",
+  "explanation": "Skift højre = ÷ 2."
+ },
+ {
+  "id": "L09-08",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "×2",
+  "difficulty": 1,
+  "question": "Hvordan ganger man hurtigt et positivt tal i R16 med 2?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ROR R16",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "ROL R16",
+    "why": "Tager carry med; ikke ren ×2."
+   },
+   {
+    "id": "C",
+    "text": "LSR R16",
+    "why": "Det er ÷2."
+   },
+   {
+    "id": "D",
+    "text": "LSL R16",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "E",
+    "text": "ASR R16",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "D",
+  "explanation": "Skift venstre = × 2."
+ },
+ {
+  "id": "L09-09",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "fortolkning",
+  "difficulty": 2,
+  "question": "Hvad står der i `10001000` som unsigned hhv. 2-komplement (8 bit)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "136 og −120",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "136 og −8",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "8 og −8",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "−136 og 120",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Unsigned: 128 + 8 = 136. Signed: 136 − 256 = −120."
+ },
+ {
+  "id": "L09-10",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "ASR",
+  "difficulty": 2,
+  "question": "R20 = 0b11010000 (−48). Hvad er R20 efter ASR og efter LSR?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ASR: 0b11101000 (−24); LSR: 0b01101000 (104)",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "ASR: 0b01101000; LSR: 0b11101000",
+    "why": "Byttet."
+   },
+   {
+    "id": "C",
+    "text": "Begge 0b01101000",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Begge 0b11101000",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "ASR bevarer fortegnsbit, LSR sætter 0 ind."
+ },
+ {
+  "id": "L09-11",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "16 bit",
+  "difficulty": 2,
+  "question": "Hvilken kode lægger R21:R20 og R23:R22 sammen (resultat i R21:R20)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ADD R20,R22 / ADD R21,R23",
+    "why": "Carry fra lav byte går tabt."
+   },
+   {
+    "id": "B",
+    "text": "ADD R20,R22 / ADC R21,R23",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "ADC R20,R22 / ADD R21,R23",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "ADD R21,R22 / ADC R20,R23",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "ADC tager carry med."
+ },
+ {
+  "id": "L09-12",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "overflow",
+  "difficulty": 3,
+  "question": "100 + 100 i 8-bit 2-komplement. Hvad bliver resultatet og hvilket flag viser fejlen?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "−56, V = 1",
+    "why": "Rigtigt: 200 = 0b11001000 = −56; V (2-komplement overflow)."
+   },
+   {
+    "id": "B",
+    "text": "200, C = 1",
+    "why": "200 findes ikke i signed 8 bit."
+   },
+   {
+    "id": "C",
+    "text": "−56, V = 0",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "0, Z = 1",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "To positive tal gav negativt resultat → V = 1."
+ },
+ {
+  "id": "L09-13",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "ROR",
+  "difficulty": 3,
+  "question": "R20 = 0x26, C = 0. Hvad er R20 og C efter tre ROR R20?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b10000100 og C = 1",
+    "why": "Rigtigt (slide 194)."
+   },
+   {
+    "id": "B",
+    "text": "0b00000100 og C = 1",
+    "why": "ROR putter carry ind i MSB."
+   },
+   {
+    "id": "C",
+    "text": "0b10000100 og C = 0",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "0b01001100 og C = 0",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "0x26 → 0001 0011 (C=0) → 0000 1001 (C=1) → 1000 0100 (C=1)."
+ },
+ {
+  "id": "L09-14",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "SWAP",
+  "difficulty": 1,
+  "question": "R16 = 0xA5. Hvad er R16 efter SWAP R16?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0x5A",
+    "why": "Rigtigt: nibbles byttes."
+   },
+   {
+    "id": "B",
+    "text": "0xA5",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "0xFA",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "0x5A, C = 1",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "SWAP bytter høj/lav nibble."
+ },
+ {
+  "id": "L09-15",
+  "lesson": "L09",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "NEG vs COM",
+  "difficulty": 2,
+  "question": "R16 = 5. Hvad er R16 efter NEG R16, og efter COM R16 (fra 5)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "NEG: 0xFB, COM: 0xFA",
+    "why": "Rigtigt: NEG = 2-komplement, COM = 1-komplement."
+   },
+   {
+    "id": "B",
+    "text": "NEG: 0xFA, COM: 0xFB",
+    "why": "Byttet."
+   },
+   {
+    "id": "C",
+    "text": "Begge 0xFB",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "NEG: 0x05, COM: 0xFA",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "−5 = 0xFB; ~5 = 0xFA."
+ }
+]

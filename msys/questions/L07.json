@@ -1,0 +1,344 @@
+[
+ {
+  "id": "L07-01",
+  "lesson": "L07",
+  "type": "mcq",
+  "source": "slide",
+  "slide": 119,
+  "topic": "PUSH/POP",
+  "difficulty": 2,
+  "question": "Hvad indeholder R30 og R31 efter koden?",
+  "code": "LDI R30,30\nLDI R31,31\nPUSH R30\nPUSH R31\nPOP R30\nPOP R31",
+  "options": [
+   {
+    "id": "A",
+    "text": "R30 = 30, R31 = 31",
+    "why": "Det ville kræve POP i omvendt rækkefølge."
+   },
+   {
+    "id": "B",
+    "text": "R30 = 30, R31 = 30",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "R30 = 31, R31 = 31",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "R30 = 31, R31 = 30",
+    "why": "Rigtigt: LIFO bytter dem."
+   }
+  ],
+  "answer": "D",
+  "explanation": "PUSH R30 (30), PUSH R31 (31). POP R30 henter 31, POP R31 henter 30."
+ },
+ {
+  "id": "L07-02",
+  "lesson": "L07",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "SP-retning",
+  "difficulty": 1,
+  "question": "Hvad sker der med SP ved PUSH?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "SP dekrementeres",
+    "why": "Rigtigt: stacken vokser nedad."
+   },
+   {
+    "id": "B",
+    "text": "SP inkrementeres",
+    "why": "Det sker ved POP."
+   },
+   {
+    "id": "C",
+    "text": "SP uændret",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "SP nulstilles",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "PUSH: skriv, derefter SP − 1. POP: SP + 1, derefter læs."
+ },
+ {
+  "id": "L07-03",
+  "lesson": "L07",
+  "type": "mcq",
+  "source": "slide",
+  "slide": 116,
+  "topic": "RAMEND",
+  "difficulty": 1,
+  "question": "Hvilken værdi har RAMEND på Mega2560?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0x085F",
+    "why": "Det er Mega32."
+   },
+   {
+    "id": "B",
+    "text": "0x21FF",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "0x00FF",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "0x7FFF",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Stack pointer sættes til RAMEND = 0x21FF."
+ },
+ {
+  "id": "L07-04",
+  "lesson": "L07",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "kodespor",
+  "difficulty": 2,
+  "question": "Efter koden, hvad er R21 og R0?",
+  "code": "LDI R20,0x10\nLDI R21,0x20\nLDI R22,0x30\nPUSH R20\nPUSH R21\nPUSH R22\nPOP R21\nPOP R0\nPOP R20",
+  "options": [
+   {
+    "id": "A",
+    "text": "R21 = 0x20, R0 = 0x30",
+    "why": "Omvendt."
+   },
+   {
+    "id": "B",
+    "text": "R21 = 0x30, R0 = 0x20",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "R21 = 0x10, R0 = 0x30",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "R21 = 0x30, R0 = 0x10",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Stack efter 3 PUSH: top = 0x30, 0x20, 0x10. POP R21 = 0x30; POP R0 = 0x20; POP R20 = 0x10."
+ },
+ {
+  "id": "L07-05",
+  "lesson": "L07",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "CALL/RET",
+  "difficulty": 1,
+  "question": "Hvad gemmer CALL på stacken?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Returadressen (adressen på næste instruktion)",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Alle registre",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "SREG",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Intet",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "RET henter adressen og lægger den i PC."
+ },
+ {
+  "id": "L07-06",
+  "lesson": "L07",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "stack overflow",
+  "difficulty": 2,
+  "question": "Hvad kan give stack overflow?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "For mange indlejrede CALL (fx rekursion) eller PUSH uden POP",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "For mange LDI",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "For mange porte",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "For stor hex-fil",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Hver CALL bruger stackplads."
+ },
+ {
+  "id": "L07-07",
+  "lesson": "L07",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "initialisering",
+  "difficulty": 2,
+  "question": "Hvorfor sætter man SP til RAMEND ved programstart?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Stacken starter øverst i SRAM og vokser nedad, væk fra variablerne",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Så Flash ikke løber tør",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Fordi SPH/SPL ellers er skrivebeskyttede",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Så ALU'en virker",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "SP skal pege på et gyldigt sted, før CALL/PUSH/interrupt bruges."
+ },
+ {
+  "id": "L07-08",
+  "lesson": "L07",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "fejlsøgning",
+  "difficulty": 3,
+  "question": "Subrutinen har en PUSH R16, men ingen POP R16 inden RET. Hvad sker der?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "RET henter R16's værdi som returadresse og hopper et tilfældigt sted hen",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Intet, SP rydder selv op",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Compilerfejl",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "R16 nulstilles",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "RET forventer returadressen øverst på stacken."
+ },
+ {
+  "id": "L07-F1",
+  "lesson": "L07",
+  "type": "fill",
+  "source": "new",
+  "slide": null,
+  "topic": "SP-init",
+  "difficulty": 1,
+  "question": "Udfyld hullerne: initialiser stack pointer til RAMEND.",
+  "code": "LDI R16, {{1}}(RAMEND)\nOUT {{2}}, R16\nLDI R16, {{3}}(RAMEND)\nOUT {{4}}, R16",
+  "gaps": [
+   {
+    "id": "1",
+    "accept": [
+     "HIGH"
+    ],
+    "options": [
+     "HIGH",
+     "LOW",
+     "HI8",
+     "BYTE"
+    ]
+   },
+   {
+    "id": "2",
+    "accept": [
+     "SPH"
+    ],
+    "options": [
+     "SPH",
+     "SPL",
+     "SREG",
+     "SP"
+    ]
+   },
+   {
+    "id": "3",
+    "accept": [
+     "LOW"
+    ],
+    "options": [
+     "LOW",
+     "HIGH",
+     "LO8",
+     "BYTE"
+    ]
+   },
+   {
+    "id": "4",
+    "accept": [
+     "SPL"
+    ],
+    "options": [
+     "SPL",
+     "SPH",
+     "SREG",
+     "SP"
+    ]
+   }
+  ],
+  "explanation": "HIGH(RAMEND) → SPH, LOW(RAMEND) → SPL (slide 116)."
+ }
+]

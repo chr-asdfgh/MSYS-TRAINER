@@ -1,0 +1,490 @@
+[
+ {
+  "id": "L14-01",
+  "lesson": "L14",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "ben-frekvens",
+  "difficulty": 2,
+  "question": "Mega2560, f_cpu = 3,6864 MHz. Timer 0 er i CTC mode med 'Toggle OC0A on compare match', prescaler 1024, OCR0A = 199. Hvilken frekvens måles på OC0A?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "18 Hz",
+    "why": "Du har glemt faktor 2 for toggle: 3 686 400 / (1024 · 200) = 18 Hz er *match-frekvensen*."
+   },
+   {
+    "id": "B",
+    "text": "199 Hz",
+    "why": "OCR er ikke en frekvens."
+   },
+   {
+    "id": "C",
+    "text": "1024 Hz",
+    "why": "Det er prescaleren."
+   },
+   {
+    "id": "D",
+    "text": "9 Hz",
+    "why": "Rigtigt: f = 3 686 400 / (2 · 1024 · 200) = 9 Hz."
+   }
+  ],
+  "answer": "D",
+  "explanation": "f_ben = f_cpu / (2 · N · (1 + OCR)) = 3 686 400 / (2 · 1024 · 200) = 9 Hz."
+ },
+ {
+  "id": "L14-02",
+  "lesson": "L14",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "OCR-beregning",
+  "difficulty": 2,
+  "question": "Timer 1 er i CTC mode 4, CPU = 4 MHz, prescaler 8. Hvilken værdi skal i OCR1A for et 1000 Hz firkantsignal på OC1A?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "OCR1A = 1000;",
+    "why": "1000 er frekvensen, ikke registerværdien."
+   },
+   {
+    "id": "B",
+    "text": "OCR1A = 4000000;",
+    "why": "Det er f_cpu og i øvrigt for stort til 16 bit."
+   },
+   {
+    "id": "C",
+    "text": "OCR1A = 249;",
+    "why": "Rigtigt: 4 000 000 / (2 · 8 · 1000) − 1 = 250 − 1 = 249."
+   },
+   {
+    "id": "D",
+    "text": "OCR1A = 999;",
+    "why": "Svarer til prescaler 1 og uden faktor 2. Forkert regning."
+   }
+  ],
+  "answer": "C",
+  "explanation": "OCR = f_cpu / (2 · N · f) − 1 = 4 000 000 / 16 000 − 1 = 249."
+ },
+ {
+  "id": "L14-03",
+  "lesson": "L14",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "OCR-beregning med afrunding",
+  "difficulty": 3,
+  "question": "Timer 1, CTC, toggle OC1A, f_cpu = 16 MHz, prescaler 8. Hvilken OCR1A giver tonen A (440 Hz) *tættest* på?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "2271",
+    "why": "Giver 440,14 Hz. Tæt på, men 2272 er tættere."
+   },
+   {
+    "id": "B",
+    "text": "2272",
+    "why": "Rigtigt: 16 MHz / (2 · 8 · 440) − 1 = 2271,7 → 2272 giver 439,95 Hz."
+   },
+   {
+    "id": "C",
+    "text": "4545",
+    "why": "Det er uden faktor 2 (16 MHz / (8 · 440) − 1)."
+   },
+   {
+    "id": "D",
+    "text": "1136",
+    "why": "Det er med faktor 4 i stedet for 2."
+   }
+  ],
+  "answer": "B",
+  "explanation": "OCR = 16 000 000 / 7040 − 1 = 2271,73. Heltal tættest på frekvensen: 2272 → 439,95 Hz (fejl 0,05 Hz), 2271 → 440,14 Hz."
+ },
+ {
+  "id": "L14-04",
+  "lesson": "L14",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "laveste frekvens",
+  "difficulty": 3,
+  "question": "Hvad er den laveste frekvens, du kan få på OC0A med Timer 0 i CTC mode (toggle) ved f_cpu = 16 MHz?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "61 Hz",
+    "why": "Det ville være uden faktor 2: 16 MHz / (1024 · 256)."
+   },
+   {
+    "id": "B",
+    "text": "30,5 Hz",
+    "why": "Rigtigt: største prescaler (1024) og største OCR (255): 16 MHz / (2 · 1024 · 256)."
+   },
+   {
+    "id": "C",
+    "text": "15,6 Hz",
+    "why": "Forkert: for lav, det kræver 16 bit eller større prescaler."
+   },
+   {
+    "id": "D",
+    "text": "7,6 Hz",
+    "why": "Forkert."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Laveste frekvens ⇒ største N og OCR. Timer 0 er 8 bit, OCR ≤ 255."
+ },
+ {
+  "id": "L14-05",
+  "lesson": "L14",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "interrupt-frekvens",
+  "difficulty": 2,
+  "question": "Timer 0 er i CTC mode, f_cpu = 16 MHz, prescaler 64, OCR0A = 249, og TIMER0_COMPA_vect er enabled. Hvor ofte kaldes ISR'en?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "500 Hz",
+    "why": "Det ville være ben-frekvensen ved toggle, ikke interrupt-frekvensen."
+   },
+   {
+    "id": "B",
+    "text": "1000 Hz",
+    "why": "Rigtigt: f = 16 MHz / (64 · 250) = 1000 Hz, dvs. hvert millisekund."
+   },
+   {
+    "id": "C",
+    "text": "250 Hz",
+    "why": "Forkert."
+   },
+   {
+    "id": "D",
+    "text": "4000 Hz",
+    "why": "Forkert."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Interruptet kommer ved *hvert* match: f = f_cpu / (N · (1 + OCR)). Ingen faktor 2 (den hører kun til toggle-benet)."
+ },
+ {
+  "id": "L14-06",
+  "lesson": "L14",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "registerværdier",
+  "difficulty": 2,
+  "question": "Hvilken værdi af TCCR0A giver CTC mode og 'Toggle OC0A on compare match'?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b01000010",
+    "why": "Rigtigt: COM0A0 = 1 (bit 6) og WGM01 = 1 (bit 1)."
+   },
+   {
+    "id": "B",
+    "text": "0b01000001",
+    "why": "WGM00 = 1 giver Phase Correct PWM, ikke CTC."
+   },
+   {
+    "id": "C",
+    "text": "0b10000010",
+    "why": "COM0A1:0 = 10 betyder *clear* på match, ikke toggle."
+   },
+   {
+    "id": "D",
+    "text": "0b00000010",
+    "why": "CTC ja, men OC0A er frakoblet (COM = 00)."
+   }
+  ],
+  "answer": "A",
+  "explanation": "CTC = mode 2 = WGM02:00 = 010 → WGM01 (bit 1) i TCCR0A. Toggle = COM0A1:0 = 01 → bit 6."
+ },
+ {
+  "id": "L14-07",
+  "lesson": "L14",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "registerværdier",
+  "difficulty": 3,
+  "question": "Hvilken TCCR1B giver CTC mode 4 (TOP = OCR1A) og prescaler 64 på Timer 1?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00001011",
+    "why": "Rigtigt: WGM12 = 1 (bit 3) + CS = 011 (/64)."
+   },
+   {
+    "id": "B",
+    "text": "0b00000011",
+    "why": "Mangler WGM12: det er Normal Mode med /64."
+   },
+   {
+    "id": "C",
+    "text": "0b00001100",
+    "why": "CS = 100 er /256."
+   },
+   {
+    "id": "D",
+    "text": "0b00011011",
+    "why": "WGM13 = 1 sammen med WGM12 = 1 er mode 12 (TOP = ICR1), ikke mode 4."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Mode 4: WGM13:10 = 0100. WGM12 er bit 3 i TCCR1B. CS12:10 = 011 → /64."
+ },
+ {
+  "id": "L14-08",
+  "lesson": "L14",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "OC-ben",
+  "difficulty": 1,
+  "question": "Hvilket ben er OC1A på Mega2560 (og sidder samtidig på buzzeren på shieldet)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "PB7",
+    "why": "Det er OC0A (og OC1C)."
+   },
+   {
+    "id": "B",
+    "text": "PB5",
+    "why": "Rigtigt: OC1A = PB5. Shieldets buzzer sidder på PORTB bit 5."
+   },
+   {
+    "id": "C",
+    "text": "PB6",
+    "why": "Det er OC1B."
+   },
+   {
+    "id": "D",
+    "text": "PE3",
+    "why": "Det er OC3A."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Timer 1: OC1A = PB5, OC1B = PB6, OC1C = PB7. Timer 0: OC0A = PB7. Timer 2: OC2A = PB4."
+ },
+ {
+  "id": "L14-09",
+  "lesson": "L14",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "opsætning",
+  "difficulty": 2,
+  "question": "Du har sat Timer 1 til CTC med toggle på OC1A, men ser intet signal på benet. Hvad mangler mest sandsynligt?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "DDRB bit 5 skal sættes til udgang",
+    "why": "Rigtigt: OC-funktionen styrer pin-værdien, men benet skal være konfigureret som udgang."
+   },
+   {
+    "id": "B",
+    "text": "PORTB bit 5 skal sættes til 1",
+    "why": "PORT-bitten overstyres af OC-funktionen."
+   },
+   {
+    "id": "C",
+    "text": "SEI skal kaldes",
+    "why": "Interrupts er ikke nødvendige for ben-toggling."
+   },
+   {
+    "id": "D",
+    "text": "TIFR1 skal nulstilles",
+    "why": "Flag har ingen betydning for hardware-toggle."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Glemt DDR er den klassiske fejl. OC-benet fungerer kun som output, hvis DDR-bitten er 1."
+ },
+ {
+  "id": "L14-10",
+  "lesson": "L14",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "mode 4 vs 12",
+  "difficulty": 2,
+  "question": "I Timer 1's CTC mode 12 (WGM13:10 = 1100), hvilket register bestemmer TOP?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "OCR1A",
+    "why": "Det gælder mode 4."
+   },
+   {
+    "id": "B",
+    "text": "ICR1",
+    "why": "Rigtigt: i mode 12 er TOP = ICR1 (slide 341)."
+   },
+   {
+    "id": "C",
+    "text": "TCNT1",
+    "why": "Det er selve tælleren."
+   },
+   {
+    "id": "D",
+    "text": "TIMSK1",
+    "why": "Det er interrupt-maskeregisteret."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Mode 4: TOP = OCR1A. Mode 12: TOP = ICR1. Fordel ved mode 12: OCR1A kan bruges frit til noget andet (fx compare-interrupt)."
+ },
+ {
+  "id": "L14-11",
+  "lesson": "L14",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "-1 fælden",
+  "difficulty": 2,
+  "question": "Timer 0, CTC, toggle OC0A, f_cpu = 16 MHz, prescaler 64. Hvilken OCR0A giver 1 kHz?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "125",
+    "why": "Glemt −1. Ville give 16 MHz / (2 · 64 · 126) = 992 Hz."
+   },
+   {
+    "id": "B",
+    "text": "124",
+    "why": "Rigtigt: 16 MHz / (2 · 64 · 1000) − 1 = 124."
+   },
+   {
+    "id": "C",
+    "text": "250",
+    "why": "Glemt faktor 2."
+   },
+   {
+    "id": "D",
+    "text": "249",
+    "why": "Det er svaret, hvis benet ikke toggler men ISR'en skal kaldes 1 kHz."
+   }
+  ],
+  "answer": "B",
+  "explanation": "OCR = 125 − 1 = 124. Tjek: 16 MHz / (2 · 64 · 125) = 1000 Hz."
+ },
+ {
+  "id": "L14-12",
+  "lesson": "L14",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "valg af prescaler",
+  "difficulty": 3,
+  "question": "Hvilken er den *mindste* prescaler, der på Timer 0 (8 bit) kan give 440 Hz på OC0A (toggle) ved f_cpu = 16 MHz?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "8",
+    "why": "OCR ≈ 2271 > 255."
+   },
+   {
+    "id": "B",
+    "text": "64",
+    "why": "OCR ≈ 282 > 255. Så tæt på, men ikke nok."
+   },
+   {
+    "id": "C",
+    "text": "256",
+    "why": "Rigtigt: OCR = 16 MHz / (2 · 256 · 440) − 1 ≈ 70 ≤ 255."
+   },
+   {
+    "id": "D",
+    "text": "1024",
+    "why": "Virker (OCR ≈ 16), men ikke den mindste."
+   }
+  ],
+  "answer": "C",
+  "explanation": "Tjek hver N: OCR(8) = 2271, OCR(64) = 282, OCR(256) = 70. Den første ≤ 255 er N = 256."
+ },
+ {
+  "id": "L14-F1",
+  "lesson": "L14",
+  "type": "fill",
+  "source": "new",
+  "slide": null,
+  "topic": "CTC-kode",
+  "difficulty": 2,
+  "question": "Udfyld hullerne: 1 kHz firkantsignal på OC0A, f_cpu = 16 MHz, prescaler 64.",
+  "code": "DDRB  |= (1<<{{1}});\nTCCR0A = {{2}};\nTCCR0B = {{3}};\nOCR0A  = {{4}};",
+  "gaps": [
+   {
+    "id": "1",
+    "accept": [
+     "7",
+     "PB7",
+     "PORTB7"
+    ],
+    "options": [
+     "7",
+     "5",
+     "6",
+     "4"
+    ]
+   },
+   {
+    "id": "2",
+    "accept": [
+     "0b01000010",
+     "0x42",
+     "66"
+    ],
+    "options": [
+     "0b01000010",
+     "0b01000001",
+     "0b10000010",
+     "0b00000010"
+    ]
+   },
+   {
+    "id": "3",
+    "accept": [
+     "0b00000011",
+     "0x03",
+     "3"
+    ],
+    "options": [
+     "0b00000011",
+     "0b00000010",
+     "0b00001011",
+     "0b00000100"
+    ]
+   },
+   {
+    "id": "4",
+    "accept": [
+     "124"
+    ],
+    "options": [
+     "124",
+     "125",
+     "249",
+     "250"
+    ]
+   }
+  ],
+  "explanation": "OC0A = PB7. COM0A0 = 1 (toggle) + WGM01 = 1 → 0b01000010. WGM02 = 0, CS = 011 (/64) → 0b00000011. OCR0A = 16 MHz / (2 · 64 · 1000) − 1 = 124."
+ }
+]

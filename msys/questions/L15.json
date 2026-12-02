@@ -1,0 +1,479 @@
+[
+ {
+  "id": "L15-01",
+  "lesson": "L15",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "OCR for 50 % duty",
+  "difficulty": 3,
+  "question": "Denne kode initierer Timer 1: `DDRB = 0xFF; TCCR1A = 0b11000011; TCCR1B = 0b00000001;`. Hvilken værdi skal i OCR1A for 50 % duty cycle på OC1A?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "OCR1A = 128;",
+    "why": "128 ville være 50 % af en 8-bit TOP (255). Her er TOP = 1023."
+   },
+   {
+    "id": "B",
+    "text": "OCR1A = 256;",
+    "why": "25 % af TOP = 1023."
+   },
+   {
+    "id": "C",
+    "text": "OCR1A = 512;",
+    "why": "Rigtigt: WGM13:10 = 0011 = mode 3 (Phase Correct 10 bit), TOP = 1023. 50 % ≈ 512."
+   },
+   {
+    "id": "D",
+    "text": "OCR1A = 1024;",
+    "why": "Over TOP: giver 100 % (eller 0 %) duty."
+   }
+  ],
+  "answer": "C",
+  "explanation": "Aflæs mode: TCCR1A bit 1:0 = 11 (WGM11:10), TCCR1B bit 4:3 = 00 (WGM13:12) → mode 3, 10-bit Phase Correct, TOP = 0x3FF = 1023. 50 % ⇒ OCR ≈ 512."
+ },
+ {
+  "id": "L15-02",
+  "lesson": "L15",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "PWM-frekvens",
+  "difficulty": 3,
+  "question": "Timer 1 er i '10 bit Phase Correct PWM', f_cpu = 3,6864 MHz, prescaler 256. Hvilken frekvens har PWM-signalet?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Cirka 14 Hz",
+    "why": "Det er dobbelt så højt: du har glemt faktor 2 for Phase Correct."
+   },
+   {
+    "id": "B",
+    "text": "Cirka 3600 Hz",
+    "why": "Forkert. Du har sandsynligvis divideret med for lidt."
+   },
+   {
+    "id": "C",
+    "text": "Cirka 7 Hz",
+    "why": "Rigtigt: 3 686 400 / (256 · 2 · 1024) = 7,03 Hz."
+   },
+   {
+    "id": "D",
+    "text": "Cirka 1 Hz",
+    "why": "Forkert."
+   }
+  ],
+  "answer": "C",
+  "explanation": "Phase Correct: f = f_cpu / (N · 2 · (TOP+1)), TOP = 1023."
+ },
+ {
+  "id": "L15-03",
+  "lesson": "L15",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "duty cycle",
+  "difficulty": 2,
+  "question": "Timer 0, Fast PWM mode 3 (TOP = 255), non-inverting (COM0A1:0 = 10), OCR0A = 64. Hvilken duty cycle?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "25 %",
+    "why": "Rigtigt: 64 / 255 ≈ 25 %."
+   },
+   {
+    "id": "B",
+    "text": "50 %",
+    "why": "Ville kræve OCR0A ≈ 128."
+   },
+   {
+    "id": "C",
+    "text": "75 %",
+    "why": "Det er duty ved *inverting* mode (1 − 64/255)."
+   },
+   {
+    "id": "D",
+    "text": "12,5 %",
+    "why": "Forkert."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Non-inverting: duty = OCR / TOP = 64 / 255 ≈ 25 %. Gennemsnitsspænding ≈ 1,25 V ved 5 V."
+ },
+ {
+  "id": "L15-04",
+  "lesson": "L15",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "inverting",
+  "difficulty": 2,
+  "question": "Samme opsætning, men COM0A1:0 = 11 (inverting) og OCR0A = 64. Hvilken duty cycle?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "25 %",
+    "why": "Det er non-inverting."
+   },
+   {
+    "id": "B",
+    "text": "75 %",
+    "why": "Rigtigt: inverting: duty = 1 − 64/255 ≈ 75 %."
+   },
+   {
+    "id": "C",
+    "text": "50 %",
+    "why": "Forkert."
+   },
+   {
+    "id": "D",
+    "text": "0 %",
+    "why": "Forkert."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Inverting: signalet er højt *efter* match og lavt ved BOTTOM. Duty = 1 − OCR/TOP."
+ },
+ {
+  "id": "L15-05",
+  "lesson": "L15",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "PWM-frekvens",
+  "difficulty": 2,
+  "question": "Timer 0 i Fast PWM (TOP = 255), f_cpu = 16 MHz, prescaler 64. Hvilken PWM-frekvens?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "976,6 Hz",
+    "why": "Rigtigt: 16 MHz / (64 · 256)."
+   },
+   {
+    "id": "B",
+    "text": "488 Hz",
+    "why": "Det er Phase Correct (halv frekvens)."
+   },
+   {
+    "id": "C",
+    "text": "62,5 kHz",
+    "why": "Det er uden prescaler (16 MHz / 256)."
+   },
+   {
+    "id": "D",
+    "text": "250 kHz",
+    "why": "Forkert."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Fast PWM: f = f_cpu / (N · (TOP+1)) = 16 000 000 / (64 · 256) = 976,6 Hz."
+ },
+ {
+  "id": "L15-06",
+  "lesson": "L15",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "fast vs phase correct",
+  "difficulty": 2,
+  "question": "Samme Timer 0, prescaler 64, 16 MHz, men nu Phase Correct (TOP = 255). Cirka hvilken PWM-frekvens?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "244 Hz",
+    "why": "Det er fjerdedelen. Forkert."
+   },
+   {
+    "id": "B",
+    "text": "490 Hz",
+    "why": "Rigtigt: ca. halvdelen af fast PWM (slidens formel: 488 Hz; databogens: 490 Hz)."
+   },
+   {
+    "id": "C",
+    "text": "976 Hz",
+    "why": "Det er Fast PWM."
+   },
+   {
+    "id": "D",
+    "text": "1953 Hz",
+    "why": "Forkert."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Phase Correct tæller op *og* ned, derfor halv frekvens: f_cpu / (N · 2 · (TOP+1)) ≈ 488 Hz (databogens N·2·TOP giver 490 Hz). Begge afrundes til 'cirka 490 Hz'."
+ },
+ {
+  "id": "L15-07",
+  "lesson": "L15",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "register-aflæsning",
+  "difficulty": 3,
+  "question": "Timer 0: `TCCR0A = 0b10000011; TCCR0B = 0b00000011;` Hvad er opsat?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Fast PWM, TOP = 0xFF, non-inverting på OC0A, prescaler 64",
+    "why": "Rigtigt: WGM02:00 = 011 = mode 3; COM0A1:0 = 10; CS = 011."
+   },
+   {
+    "id": "B",
+    "text": "Phase Correct PWM, TOP = 0xFF, non-inverting, prescaler 8",
+    "why": "Phase Correct er WGM = 001, og CS = 011 er /64."
+   },
+   {
+    "id": "C",
+    "text": "CTC mode, toggle, prescaler 64",
+    "why": "CTC er WGM = 010 og COM = 01."
+   },
+   {
+    "id": "D",
+    "text": "Fast PWM, inverting, prescaler 64",
+    "why": "COM0A1:0 = 11 er inverting; her er det 10."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Bit 7:6 = COM0A1:0 = 10 (clear on match = non-inverting). Bit 1:0 = WGM01:00 = 11. TCCR0B: WGM02 = 0, CS = 011."
+ },
+ {
+  "id": "L15-08",
+  "lesson": "L15",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "TOP = OCRnA",
+  "difficulty": 3,
+  "question": "Timer 0 er i Fast PWM mode 7 (TOP = OCR0A). På hvilket ben kan du få PWM?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "OC0A (PB7)",
+    "why": "OCR0A bruges til at definere TOP, så OC0A kan kun toggle."
+   },
+   {
+    "id": "B",
+    "text": "OC0B (PG5)",
+    "why": "Rigtigt: OCR0B er frit og kan bruges som duty cycle."
+   },
+   {
+    "id": "C",
+    "text": "OC1A (PB5)",
+    "why": "Det er Timer 1."
+   },
+   {
+    "id": "D",
+    "text": "Ingen af dem",
+    "why": "OC0B virker fint."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Når OCRnA er TOP, 'bruger' du A-kanalen. B-kanalen styrer duty cycle."
+ },
+ {
+  "id": "L15-09",
+  "lesson": "L15",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "TOP i 16-bit modes",
+  "difficulty": 2,
+  "question": "Hvilken TOP har Timer 1 i mode 7?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0x00FF",
+    "why": "Det er mode 5 (Fast PWM 8 bit)."
+   },
+   {
+    "id": "B",
+    "text": "0x01FF",
+    "why": "Det er mode 6 (9 bit)."
+   },
+   {
+    "id": "C",
+    "text": "0x03FF",
+    "why": "Rigtigt: mode 7 = Fast PWM 10 bit, TOP = 1023."
+   },
+   {
+    "id": "D",
+    "text": "ICR1",
+    "why": "Det er mode 14."
+   }
+  ],
+  "answer": "C",
+  "explanation": "Mønster: modes 5/6/7 = Fast PWM 8/9/10 bit, TOP = 2^bit − 1."
+ },
+ {
+  "id": "L15-10",
+  "lesson": "L15",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "PWM-frekvens 16 bit",
+  "difficulty": 2,
+  "question": "Timer 1, Fast PWM 10 bit (mode 7), f_cpu = 16 MHz, prescaler 8. Hvilken frekvens?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "1953 Hz",
+    "why": "Rigtigt: 16 MHz / (8 · 1024)."
+   },
+   {
+    "id": "B",
+    "text": "3906 Hz",
+    "why": "Forkert: det er 8-bit-TOP."
+   },
+   {
+    "id": "C",
+    "text": "977 Hz",
+    "why": "Det er halvdelen, altså Phase Correct."
+   },
+   {
+    "id": "D",
+    "text": "15625 Hz",
+    "why": "Forkert."
+   }
+  ],
+  "answer": "A",
+  "explanation": "f = f_cpu / (N · (TOP+1)) = 16 000 000 / (8 · 1024) = 1953 Hz."
+ },
+ {
+  "id": "L15-11",
+  "lesson": "L15",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "gennemsnitsspænding",
+  "difficulty": 1,
+  "question": "Et Fast PWM-signal (0/5 V) har 25 % duty cycle. Hvad er gennemsnitsspændingen?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "1,25 V",
+    "why": "Rigtigt: 0,25 · 5 V."
+   },
+   {
+    "id": "B",
+    "text": "2,5 V",
+    "why": "Det er 50 % duty."
+   },
+   {
+    "id": "C",
+    "text": "3,75 V",
+    "why": "Det er 75 % duty."
+   },
+   {
+    "id": "D",
+    "text": "0,25 V",
+    "why": "Forkert."
+   }
+  ],
+  "answer": "A",
+  "explanation": "V_gns = duty · V_høj."
+ },
+ {
+  "id": "L15-12",
+  "lesson": "L15",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "register-opsætning",
+  "difficulty": 3,
+  "question": "Hvilke værdier giver Fast PWM 8 bit (mode 5), non-inverting på OC1A og prescaler 8?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "TCCR1A = 0b10000001; TCCR1B = 0b00001010;",
+    "why": "Rigtigt: COM1A1 = 1, WGM10 = 1; WGM12 = 1 og CS = 010."
+   },
+   {
+    "id": "B",
+    "text": "TCCR1A = 0b10000001; TCCR1B = 0b00000010;",
+    "why": "Mangler WGM12: WGM13:10 = 0001 er mode 1 (Phase Correct 8 bit)."
+   },
+   {
+    "id": "C",
+    "text": "TCCR1A = 0b11000001; TCCR1B = 0b00001010;",
+    "why": "COM1A1:0 = 11 er inverting."
+   },
+   {
+    "id": "D",
+    "text": "TCCR1A = 0b10000011; TCCR1B = 0b00001010;",
+    "why": "WGM11:10 = 11 med WGM12 = 1 er mode 7 (10 bit), ikke 8 bit."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Mode 5: WGM13:10 = 0101 → WGM12 (TCCR1B bit 3) og WGM10 (TCCR1A bit 0). CS12:10 = 010."
+ },
+ {
+  "id": "L15-F1",
+  "lesson": "L15",
+  "type": "fill",
+  "source": "new",
+  "slide": null,
+  "topic": "PWM-kode",
+  "difficulty": 2,
+  "question": "Udfyld hullerne: ca. 25 % duty cycle på OC0A med Fast PWM 8 bit, non-inverting, prescaler 64.",
+  "code": "DDRB  |= (1<<7);\nTCCR0A = {{1}};\nTCCR0B = {{2}};\nOCR0A  = {{3}};",
+  "gaps": [
+   {
+    "id": "1",
+    "accept": [
+     "0b10000011",
+     "0x83",
+     "131"
+    ],
+    "options": [
+     "0b10000011",
+     "0b11000011",
+     "0b10000001",
+     "0b01000010"
+    ]
+   },
+   {
+    "id": "2",
+    "accept": [
+     "0b00000011",
+     "0x03",
+     "3"
+    ],
+    "options": [
+     "0b00000011",
+     "0b00001011",
+     "0b00000010",
+     "0b00000101"
+    ]
+   },
+   {
+    "id": "3",
+    "accept": [
+     "64",
+     "63",
+     "65",
+     "0x40"
+    ],
+    "options": [
+     "64",
+     "128",
+     "192",
+     "255"
+    ]
+   }
+  ],
+  "explanation": "COM0A1:0 = 10 (non-inverting) + WGM01:00 = 11 → 0b10000011. WGM02 = 0, CS = 011 → 0b00000011. 25 % af TOP = 255 → OCR0A ≈ 64."
+ }
+]

@@ -1,0 +1,522 @@
+[
+ {
+  "id": "L16-01",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "EICR/EIMSK",
+  "difficulty": 3,
+  "question": "Enable INT0 (falling edge) og INT4 (rising edge); alle andre disabled. Hvilken kode er korrekt?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "EICRA = 0b00000010; EICRB = 0b00000011; EIMSK = 0b00010001;",
+    "why": "Rigtigt: ISC01:00 = 10, ISC41:40 = 11, EIMSK bit 0 og 4."
+   },
+   {
+    "id": "B",
+    "text": "EICRA = 0b00000011; EICRB = 0b00000010; EIMSK = 0b00010001;",
+    "why": "Edges byttet om."
+   },
+   {
+    "id": "C",
+    "text": "EICRA = 0b00000010; EICRB = 0b00000000; EIMSK = 0b10000001;",
+    "why": "INT4 er low-level og EIMSK enabler INT7."
+   }
+  ],
+  "answer": "A",
+  "explanation": "INT0 → EICRA bit 1:0; INT4 → EICRB bit 1:0. 10 = faldende, 11 = stigende."
+ },
+ {
+  "id": "L16-02",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "ISC",
+  "difficulty": 2,
+  "question": "`EICRA = 0b00000001; EIMSK |= 0b00000001; sei();` Hvilken hændelse på INT0 starter et interrupt?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Når signalet er lavt",
+    "why": "Det er ISC = 00."
+   },
+   {
+    "id": "B",
+    "text": "Når signalet ændrer tilstand (any logical change)",
+    "why": "Rigtigt: ISC01:00 = 01."
+   },
+   {
+    "id": "C",
+    "text": "Falling edge",
+    "why": "ISC = 10."
+   },
+   {
+    "id": "D",
+    "text": "Rising edge",
+    "why": "ISC = 11."
+   }
+  ],
+  "answer": "B",
+  "explanation": "00 low, 01 any, 10 falling, 11 rising."
+ },
+ {
+  "id": "L16-03",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "slide",
+  "slide": 437,
+  "topic": "timer-interrupt",
+  "difficulty": 2,
+  "question": "Hvordan enables Timer 1 overflow interrupt på Mega2560?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "TIMSK |= 0b00000001; sei();",
+    "why": "Mega2560 har TIMSK0..5, ikke TIMSK."
+   },
+   {
+    "id": "B",
+    "text": "TIMSK1 |= 0b00000001; sei();",
+    "why": "Rigtigt: bit 0 = TOIE1."
+   },
+   {
+    "id": "C",
+    "text": "TIMSK1 |= 0b01000000; sei();",
+    "why": "Bit 6 er ikke TOIE1."
+   },
+   {
+    "id": "D",
+    "text": "TIMSK &= 0b00000001; sei();",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "TOIE1 = bit 0 af TIMSK1."
+ },
+ {
+  "id": "L16-04",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "enable",
+  "difficulty": 1,
+  "question": "Hvad kræves, før en enhed kan starte et interrupt?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Kun globalt interrupt enable",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "Kun lokalt enable",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Både lokalt enable og globalt (I) enable",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "D",
+    "text": "Hverken",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "C",
+  "explanation": "To niveauer."
+ },
+ {
+  "id": "L16-05",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "I-flag",
+  "difficulty": 2,
+  "question": "Hvad sker der med I-flaget, når en ISR starter?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Det nulstilles automatisk",
+    "why": "Rigtigt; RETI sætter det igen."
+   },
+   {
+    "id": "B",
+    "text": "Det sættes automatisk",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Uændret",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Det toggler",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Dermed ingen nesting medmindre ISR'en kalder sei()."
+ },
+ {
+  "id": "L16-06",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "ISR-placering",
+  "difficulty": 1,
+  "question": "Hvor må en ISR stå i C-filen?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Inde i main()",
+    "why": "Forbudt."
+   },
+   {
+    "id": "B",
+    "text": "På øverste niveau, uden for alle funktioner",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "Inde i en anden ISR",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Kun i header-filer",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "ISR(name_vect) { } er en selvstændig funktion."
+ },
+ {
+  "id": "L16-07",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "prioritet",
+  "difficulty": 2,
+  "question": "INT0 og Timer1 overflow udløses samtidig. Hvilken kører først?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "INT0",
+    "why": "Rigtigt: lavest vektor-nummer = højeste prioritet."
+   },
+   {
+    "id": "B",
+    "text": "TIMER1_OVF",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Det afgøres tilfældigt",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Begge samtidig",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Tabellen i databogen/slides 439-440."
+ },
+ {
+  "id": "L16-08",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "EICRB",
+  "difficulty": 3,
+  "question": "Hvilken EICRB-værdi giver stigende kant på INT5 (INT4 uændret = 00)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00001100",
+    "why": "Rigtigt: INT5 = bit 3:2 = 11."
+   },
+   {
+    "id": "B",
+    "text": "0b00001000",
+    "why": "10 = faldende."
+   },
+   {
+    "id": "C",
+    "text": "0b00110000",
+    "why": "Det er INT6."
+   },
+   {
+    "id": "D",
+    "text": "0b00000011",
+    "why": "Det er INT4."
+   }
+  ],
+  "answer": "A",
+  "explanation": "EICRB: INT7 7:6, INT6 5:4, INT5 3:2, INT4 1:0."
+ },
+ {
+  "id": "L16-09",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "TIMSK0",
+  "difficulty": 2,
+  "question": "Hvilken værdi skal OR'es i TIMSK0 for at enable Timer 0 Compare A interrupt?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00000001",
+    "why": "TOIE0."
+   },
+   {
+    "id": "B",
+    "text": "0b00000010",
+    "why": "Rigtigt: OCIE0A = bit 1."
+   },
+   {
+    "id": "C",
+    "text": "0b00000100",
+    "why": "OCIE0B."
+   },
+   {
+    "id": "D",
+    "text": "0b00001000",
+    "why": "Findes ikke på Timer 0."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Bit 0 TOIE, 1 OCIEA, 2 OCIEB, (3 OCIEC kun Timer 1/3/4/5)."
+ },
+ {
+  "id": "L16-10",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "ISR-navn",
+  "difficulty": 1,
+  "question": "Hvad hedder ISR-navnet for Timer 3 Compare Match A?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "TIMER3_COMPA_vect",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "TIMER3_OVF_vect",
+    "why": "Overflow."
+   },
+   {
+    "id": "C",
+    "text": "TIMER1_COMPA_vect",
+    "why": "Timer 1."
+   },
+   {
+    "id": "D",
+    "text": "TIM3_CMP_A",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "TIMERn_COMPx_vect."
+ },
+ {
+  "id": "L16-11",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "nesting",
+  "difficulty": 2,
+  "question": "Hvordan tillader man et interrupt i en ISR?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Kalde sei() i begyndelsen af ISR'en",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Kalde cli()",
+    "why": "Det slår interrupts fra."
+   },
+   {
+    "id": "C",
+    "text": "Det er umuligt",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Skifte stack",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "I-flaget nulstilles ved ISR-start; sei() sætter det igen."
+ },
+ {
+  "id": "L16-12",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "resource-konflikt",
+  "difficulty": 3,
+  "question": "Hovedprogram og ISR bruger begge R20. Hvad kan gå galt?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ISR'en ændrer R20, og hovedprogrammet fortsætter med en forkert værdi",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Stacken fyldes",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Timeren stopper",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Intet",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Løsning: andre registre eller PUSH/POP (context saving)."
+ },
+ {
+  "id": "L16-13",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "hvornår interrupt",
+  "difficulty": 1,
+  "question": "Hvornår bør man overveje interrupts?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Når hændelser sker uforudsigeligt og/eller kræver hurtig reaktion",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Altid i stedet for polling",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Kun ved UART",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Når CPU'en er langsom",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Slide 401."
+ },
+ {
+  "id": "L16-14",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "volatile",
+  "difficulty": 3,
+  "question": "En variabel ændres i en ISR og læses i main(). Hvad skal den være?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "volatile",
+    "why": "Rigtigt: ellers kan compileren cache værdien i et register."
+   },
+   {
+    "id": "B",
+    "text": "const",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "register",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "static const",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Optimering kan ellers skjule ændringen."
+ },
+ {
+  "id": "L16-15",
+  "lesson": "L16",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "EIMSK",
+  "difficulty": 2,
+  "question": "Hvilken EIMSK-værdi enabler kun INT3?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00001000",
+    "why": "Rigtigt: bit 3."
+   },
+   {
+    "id": "B",
+    "text": "0b00000011",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "0b00000100",
+    "why": "INT2."
+   },
+   {
+    "id": "D",
+    "text": "0b11111000",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Bit n ↔ INTn."
+ }
+]

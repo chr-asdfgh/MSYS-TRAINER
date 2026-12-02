@@ -1,0 +1,62 @@
+# Lektion 19 – A/D-konvertering
+
+> Kilde: slides s. 535–578. **[ny]** = min uddybning.
+
+## 1. Hvorfor ADC?
+Verden er analog (temperatur, lys, potentiometer). Microcontrolleren er digital. ADC'en omsætter en spænding til et tal.
+
+## 2. Grundformler
+```
+Opløsning (1 LSB) = V_ref / 2^n
+N / (2^n − 1) = V_in / V_ref
+```
+- 12 bit, V_ref = 5 V: 5 / 4096 = **1,22 mV** (10 bit: 4,88 mV).
+- **Dobbelt V_in → dobbelt output**; **halv V_ref → dobbelt output** (samme spænding fylder mere af skalaen). Quiz: 2 V → 400, så 1 V → **200**; V_ref 4 V → 2 V med output 400 → **800**.
+
+## 3. Mega2560's ADC
+- **10 bit** (0–1023), **successive approximation**.
+- Resultat i `ADCH:ADCL`, læses i C som `x = ADCW;` (kun læsning).
+- **16 indgange:** ADC0–7 = PF0–7, ADC8–15 = PK0–7. Single ended = spænding refereret til stel. Der findes også differentielle kanaler med forstærkning (10×, 200×).
+
+### Registre
+- **ADCSRA:** bit 7 **ADEN** (enable, skal være 1) · bit 6 **ADSC** (start/busy) · bit 5 ADATE (auto-trigger) · bit 4 ADIF (flag) · bit 3 **ADIE** (interrupt enable) · bit 2:0 **ADPS2:0** (prescaler)
+- **ADMUX:** bit 7:6 **REFS1:0** (V_ref) · bit 5 **ADLAR** (left adjust) · bit 4:0 MUX4:0 (kanal; MUX5 ligger i ADCSRB)
+- **ADCSRB:** ADTS2:0 (trigger-kilde ved auto-trigger), MUX5
+
+### V_ref (REFS1:0)
+| 00 | AREF (ekstern pin) |
+| 01 | **AVCC** (forsyning, med kondensator på AREF) |
+| 10 | intern 1,1 V |
+| 11 | intern 2,56 V |
+
+### ADC-prescaler (ADPS2:0)
+Faktor 2, 2, 4, 8, 16, 32, 64, **128** for 000…111. **ADC-clocken skal være 50–200 kHz** for fuld 10-bit nøjagtighed. Ved 16 MHz: /64 = 250 kHz (for højt), **/128 = 125 kHz** ✓.
+
+### Konverteringstid
+Normal konvertering: **13 ADC-clockperioder** (første: 25; auto-triggered: 13,5). Quiz: 16 MHz / 128 = 125 kHz → 13 / 125 kHz = **104 µs**. Ved 200 kHz: 65 µs = 15 380 konverteringer/s.
+
+### Left adjust
+ADLAR = 0: ADCH indeholder bit 9:8, ADCL bit 7:0. ADLAR = 1: ADCH = de 8 mest betydende bit (bit 9:2). Praktisk for 8-bit-aflæsning.
+
+## 4. Start
+**Manuelt:**
+```c
+ADMUX  = 0b01000000;          // REFS = 01 (AVCC), kanal ADC0
+ADCSRA = 0b10000111;          // ADEN=1, prescaler ... 
+ADCSRA |= 0b01000000;         // ADSC = 1: start
+while (ADCSRA & 0b01000000) {}  // vent til ADSC = 0 (færdig)
+x = ADCW;
+```
+(Her er prescaler-bits `111` = 128.)
+**Automatisk:** ADATE = 1 + trigger-kilde (fx Timer 1 overflow, ADTS = 110). **Interrupt:** ADIE = 1 + `sei()` + `ISR(ADC_vect)`. ADIF sættes efter hver konvertering og nulstilles automatisk i ISR.
+
+## 5. Eksempel: potentiometer
+Potentiometeret på shieldet sidder på ADC0 (PF0). LAB13: manuel start → aflæs; auto-start på Timer 1 overflow med interrupt; simpel regulering (sammenlign potentiometer og kondensator-spænding).
+
+## 6. Fælder
+- Glemme ADEN.
+- ADC-clock uden for 50–200 kHz.
+- Ved manuel start venter slides på **ADSC = 0** (bit 6 i ADCSRA); ADIF er flaget, der bruges ved interrupt/auto-trigger.
+- Forveksle V_ref og V_in i formlen.
+- Største ADC-værdi er **1023** (10 bit), ikke 1024.
+- ADLAR glemt → forkert aflæsning af ADCH.

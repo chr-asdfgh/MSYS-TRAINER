@@ -1,0 +1,422 @@
+[
+ {
+  "id": "L05-01",
+  "lesson": "L05-06",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "kodespor",
+  "difficulty": 1,
+  "question": "Hvilket tal er i R20 efter koden?",
+  "code": "SER R20\nLDI R19,2\nLDI R20,200\nADD R20,R19\nINC R20\nINC R20",
+  "options": [
+   {
+    "id": "A",
+    "text": "200",
+    "why": "Du ser ikke ADD/INC."
+   },
+   {
+    "id": "B",
+    "text": "202",
+    "why": "Mangler de to INC."
+   },
+   {
+    "id": "C",
+    "text": "203",
+    "why": "Mangler ét INC."
+   },
+   {
+    "id": "D",
+    "text": "204",
+    "why": "Rigtigt: 200 + 2 = 202, + 1 + 1 = 204. SER R20 overskrives af LDI."
+   }
+  ],
+  "answer": "D",
+  "explanation": "SER sætter 255, men LDI R20,200 overskriver. ADD → 202, INC → 203, INC → 204."
+ },
+ {
+  "id": "L05-02",
+  "lesson": "L05-06",
+  "type": "mcq",
+  "source": "slide",
+  "slide": 105,
+  "topic": "clock cycles",
+  "difficulty": 3,
+  "question": "Hvor mange clock cycles tager det at afvikle koden?",
+  "code": "DELAY:\n  CLR R17\n  LDI R18,200\nAGAIN:\n  DEC R17\n  BRNE AGAIN\n  DEC R18\n  BRNE AGAIN\n  RET",
+  "options": [
+   {
+    "id": "A",
+    "text": "10",
+    "why": "Løkkerne skal tælles med."
+   },
+   {
+    "id": "B",
+    "text": "143321",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "153004",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "154005",
+    "why": "Rigtigt (slidens facit, RET = 4 cyklusser)."
+   }
+  ],
+  "answer": "D",
+  "explanation": "R17 starter på 0 → indre løkke 256 gennemløb (DEC giver 255, 254, …, 0). Pr. gennemløb af ydre løkke: 767 (indre) + 1 (DEC R18) + BRNE. 200 · 768 + 199 · 2 + 1 + 2 (CLR, LDI) + 4 (RET) = 154005. På en rigtig Mega2560 koster RET 5, men slidens svar er 154005."
+ },
+ {
+  "id": "L05-03",
+  "lesson": "L05-06",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "SREG",
+  "difficulty": 1,
+  "question": "Hvilken instruktion påvirker statusregisteret (SREG)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "LDI R20,7",
+    "why": "LDI bruger ikke ALU'en."
+   },
+   {
+    "id": "B",
+    "text": "MOV R12,R16",
+    "why": "MOV bruger ikke ALU'en."
+   },
+   {
+    "id": "C",
+    "text": "INC R17",
+    "why": "Rigtigt: INC/ADD/DEC går gennem ALU'en."
+   },
+   {
+    "id": "D",
+    "text": "OUT PORTB,R16",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "C",
+  "explanation": "Kun instruktioner der bruger ALU'en sætter flag."
+ },
+ {
+  "id": "L05-04",
+  "lesson": "L05-06",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "cyklustælling",
+  "difficulty": 3,
+  "question": "Hvor mange clock cycles tager denne kode?",
+  "code": "LDI R16,50\nAGAIN: NOP\n NOP\n DEC R16\n BRNE AGAIN",
+  "options": [
+   {
+    "id": "A",
+    "text": "200",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "250",
+    "why": "Rigtigt: 1 + 49·5 + 4 = 250."
+   },
+   {
+    "id": "C",
+    "text": "254",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "255",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Hver omgang: NOP 1 + NOP 1 + DEC 1 + BRNE 2 = 5. Sidste omgang: BRNE koster 1 → 4. LDI = 1."
+ },
+ {
+  "id": "L05-05",
+  "lesson": "L05-06",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "indlejret delay",
+  "difficulty": 3,
+  "question": "Hvor mange cyklusser tager den indlejrede løkke fra slide 104 (R17 = 20 yderst, R16 = 50 inderst, NOP, NOP, DEC, BRNE inderst; DEC R17, BRNE L1 yderst)?",
+  "code": "LDI R17,20\nL1: LDI R16,50\nL2: NOP\n NOP\n DEC R16\n BRNE L2\n DEC R17\n BRNE L1",
+  "options": [
+   {
+    "id": "A",
+    "text": "5000",
+    "why": "For rundt: du har ikke talt LDI, DEC og branch-straf."
+   },
+   {
+    "id": "B",
+    "text": "5060",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "5100",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "1000",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Indre løkke inkl. LDI R16: 250. Yderste omgang: 250 + DEC (1) + BRNE (2) = 253 (sidste 252). 1 + 19 · 253 + 252 = 5060."
+ },
+ {
+  "id": "L05-06",
+  "lesson": "L05-06",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "tid",
+  "difficulty": 2,
+  "question": "250 cyklusser ved f_cpu = 16 MHz svarer til",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "15,6 µs",
+    "why": "Rigtigt: 250 / 16 000 000 = 15,625 µs."
+   },
+   {
+    "id": "B",
+    "text": "250 µs",
+    "why": "Det ville være ved 1 MHz."
+   },
+   {
+    "id": "C",
+    "text": "4 µs",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "62,5 ns",
+    "why": "Det er ÉN clock-periode."
+   }
+  ],
+  "answer": "A",
+  "explanation": "T = cyklusser / f_cpu."
+ },
+ {
+  "id": "L05-07",
+  "lesson": "L05-06",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "branch",
+  "difficulty": 1,
+  "question": "Hvor mange cyklusser bruger BRNE?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Altid 1",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "Altid 2",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "2 hvis der hoppes, 1 hvis ikke",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "D",
+    "text": "3 hvis der hoppes",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "C",
+  "explanation": "Branch penalty: ekstra cyklus ved hop (slide 94: '1/2')."
+ },
+ {
+  "id": "L05-08",
+  "lesson": "L05-06",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "direktiver",
+  "difficulty": 1,
+  "question": "Hvad er forskellen på .EQU og .SET?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": ".EQU kan ikke ændres senere, .SET kan",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": ".SET kan ikke ændres, .EQU kan",
+    "why": "Omvendt."
+   },
+   {
+    "id": "C",
+    "text": "De er identiske",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": ".EQU er til registre, .SET til porte",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": ".EQU er immutable, .SET er mutable."
+ },
+ {
+  "id": "L05-09",
+  "lesson": "L05-06",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "LDI",
+  "difficulty": 2,
+  "question": "Hvad er galt med `LDI R5,10`?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Intet",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "LDI virker kun på R16–R31",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "10 er for stort",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "LDI skal bruge hex",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Immediate-instruktioner (LDI, SUBI, CPI, ANDI, ORI, SER) kan kun bruge R16–R31."
+ },
+ {
+  "id": "L05-10",
+  "lesson": "L05-06",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "IN vs LDS",
+  "difficulty": 2,
+  "question": "Hvor mange cyklusser tager IN hhv. LDS?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "IN: 1, LDS: 2",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "IN: 2, LDS: 1",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Begge 1",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Begge 2",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "IN/OUT: 1 clock cycle. LDS/STS: 2 clock cycles (slide 76)."
+ },
+ {
+  "id": "L05-11",
+  "lesson": "L05-06",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "Z-flag",
+  "difficulty": 2,
+  "question": "Efter `LDI R16,1` og `DEC R16`, hvad er Z-flaget?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0",
+    "why": "Resultatet blev 0, så Z = 1."
+   },
+   {
+    "id": "B",
+    "text": "1",
+    "why": "Rigtigt: DEC gav 0."
+   },
+   {
+    "id": "C",
+    "text": "Uændret",
+    "why": "DEC påvirker Z."
+   },
+   {
+    "id": "D",
+    "text": "Ukendt",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Z sættes, når resultatet er 0."
+ },
+ {
+  "id": "L05-12",
+  "lesson": "L05-06",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "clock-periode",
+  "difficulty": 1,
+  "question": "Hvor lang er én clock-periode ved 16 MHz?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "62,5 ns",
+    "why": "Rigtigt: 1 / 16 MHz."
+   },
+   {
+    "id": "B",
+    "text": "16 ns",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "1 µs",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "625 ns",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "T = 1 / f."
+ }
+]

@@ -1,0 +1,1496 @@
+[
+ {
+  "id": "ASM-01",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 1,
+  "question": "Hvilken C-linje svarer til assemblykoden?",
+  "code": "LDI R16,0xFF\nOUT DDRB,R16",
+  "options": [
+   {
+    "id": "A",
+    "text": "DDRB = 0xFF;",
+    "why": "Rigtigt: alle ben på PB bliver udgange."
+   },
+   {
+    "id": "B",
+    "text": "PORTB = 0xFF;",
+    "why": "Det ville være OUT PORTB,R16."
+   },
+   {
+    "id": "C",
+    "text": "PINB = 0xFF;",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "DDRB = 0x00;",
+    "why": "Det er indgange."
+   }
+  ],
+  "answer": "A",
+  "explanation": "OUT DDRB skriver hele registeret = `DDRB = ...`."
+ },
+ {
+  "id": "ASM-02",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 1,
+  "question": "Hvilken C-linje svarer til `SBI PORTB,3`?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "PORTB = (1<<3);",
+    "why": "Nulstiller de andre bits."
+   },
+   {
+    "id": "B",
+    "text": "PORTB |= (1<<3);",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "PORTB &= ~(1<<3);",
+    "why": "Det er CBI."
+   },
+   {
+    "id": "D",
+    "text": "PORTB ^= (1<<3);",
+    "why": "Toggle."
+   }
+  ],
+  "answer": "B",
+  "explanation": "SBI = sæt én bit uden at røre resten."
+ },
+ {
+  "id": "ASM-03",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 1,
+  "question": "Hvilken C-linje svarer til `CBI PORTB,5`?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "PORTB &= ~(1<<5);",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "PORTB |= (1<<5);",
+    "why": "Det er SBI."
+   },
+   {
+    "id": "C",
+    "text": "PORTB &= (1<<5);",
+    "why": "Beholder kun bit 5."
+   },
+   {
+    "id": "D",
+    "text": "PORTB = ~(1<<5);",
+    "why": "Ændrer alle bits."
+   }
+  ],
+  "answer": "A",
+  "explanation": "AND med inverteret maske."
+ },
+ {
+  "id": "ASM-04",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 2,
+  "question": "Hvad svarer koden til i C? (hop til LABEL sker hvis Z = 1)",
+  "code": "IN R16,PINA\nANDI R16,0b00000100\nBREQ LABEL",
+  "options": [
+   {
+    "id": "A",
+    "text": "if ((PINA & (1<<2)) == 0) { ... }",
+    "why": "Rigtigt: ANDI giver 0 når bit 2 er 0 → Z = 1 → BREQ hopper."
+   },
+   {
+    "id": "B",
+    "text": "if (PINA & (1<<2)) { ... }",
+    "why": "Omvendt: BREQ hopper når bit er 0."
+   },
+   {
+    "id": "C",
+    "text": "if (PINA == 2) { ... }",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "if (DDRA & (1<<2)) { ... }",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "ANDI maskerer bit 2; resultat 0 ⇒ Z = 1."
+ },
+ {
+  "id": "ASM-05",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 2,
+  "question": "Hvad svarer koden til i C, og hvilke ben er indgange med pull-up?",
+  "code": "LDI R16,0b00001111\nOUT DDRC,R16\nLDI R16,0b11110000\nOUT PORTC,R16",
+  "options": [
+   {
+    "id": "A",
+    "text": "DDRC = 0x0F; PORTC = 0xF0; — PC4–PC7 er indgange med pull-up",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "DDRC = 0xF0; PORTC = 0x0F; — PC0–PC3 er indgange med pull-up",
+    "why": "Omvendt."
+   },
+   {
+    "id": "C",
+    "text": "DDRC = 0x0F; PORTC = 0x0F; — alle er udgange",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "PINC = 0x0F; PORTC = 0xF0;",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "DDR 0b00001111: PC0–3 udgange (værdi 0), PC4–7 indgange. PORT bit 1 på indgang = pull-up."
+ },
+ {
+  "id": "ASM-06",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 2,
+  "question": "Hvilken C-løkke svarer til assemblyløkken?",
+  "code": "  LDI R16,10\nL: INC R17\n  DEC R16\n  BRNE L",
+  "options": [
+   {
+    "id": "A",
+    "text": "for (i = 10; i > 0; i--) { x++; }",
+    "why": "Rigtigt: R16 tæller ned fra 10 til 0; 10 gennemløb."
+   },
+   {
+    "id": "B",
+    "text": "for (i = 0; i < 10; i++) { x--; }",
+    "why": "Forkert retning på x."
+   },
+   {
+    "id": "C",
+    "text": "while (1) { x++; }",
+    "why": "Løkken stopper, når R16 = 0."
+   },
+   {
+    "id": "D",
+    "text": "for (i = 10; i >= 0; i--) { x++; }",
+    "why": "Det ville være 11 gennemløb."
+   }
+  ],
+  "answer": "A",
+  "explanation": "DEC sætter Z når R16 = 0; BRNE hopper så længe R16 ≠ 0."
+ },
+ {
+  "id": "ASM-07",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 2,
+  "question": "Hvad gør denne kode, og hvilket C-udtryk svarer det til?",
+  "code": "L: SBIS PINA,0\n   RJMP L",
+  "options": [
+   {
+    "id": "A",
+    "text": "Venter til PA0 = 1: `while ((PINA & (1<<0)) == 0) {}`",
+    "why": "Rigtigt: SBIS springer RJMP over, når bit = 1."
+   },
+   {
+    "id": "B",
+    "text": "Venter til PA0 = 0: `while (PINA & (1<<0)) {}`",
+    "why": "Omvendt."
+   },
+   {
+    "id": "C",
+    "text": "Springer altid til L",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Sætter PA0",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Er bit = 0, udføres RJMP L (vent videre); er den 1, skippes RJMP, og programmet fortsætter."
+ },
+ {
+  "id": "ASM-08",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 2,
+  "question": "Hvilken assembly svarer til `PORTB ^= (1<<2);`?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "IN R16,PORTB / LDI R17,0b100 / EOR R16,R17 / OUT PORTB,R16",
+    "why": "Rigtigt: EOR inverterer bit 2."
+   },
+   {
+    "id": "B",
+    "text": "IN R16,PORTB / LDI R17,0b100 / OR R16,R17 / OUT PORTB,R16",
+    "why": "OR sætter kun."
+   },
+   {
+    "id": "C",
+    "text": "IN R16,PORTB / LDI R17,0b100 / AND R16,R17 / OUT PORTB,R16",
+    "why": "AND nulstiller/isolerer."
+   },
+   {
+    "id": "D",
+    "text": "LDI R16,0b100 / OUT PORTB,R16",
+    "why": "Overskriver hele porten."
+   }
+  ],
+  "answer": "A",
+  "explanation": "XOR med 1 toggler."
+ },
+ {
+  "id": "ASM-09",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 3,
+  "question": "`unsigned int x = 0x1234;` ligger i R25:R24 (avr-gcc). Hvilke registre indeholder hvad?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "R24 = 0x34, R25 = 0x12",
+    "why": "Rigtigt: lav byte i det laveste register (little endian)."
+   },
+   {
+    "id": "B",
+    "text": "R24 = 0x12, R25 = 0x34",
+    "why": "Omvendt."
+   },
+   {
+    "id": "C",
+    "text": "R24 = 0x1234",
+    "why": "Et register er kun 8 bit."
+   },
+   {
+    "id": "D",
+    "text": "R25 = 0x1234",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Samme som ADD/ADC: lav byte først."
+ },
+ {
+  "id": "ASM-10",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 2,
+  "question": "Du vil skrive til PORTH i assembly. Hvilken instruktion?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "OUT PORTH,R16",
+    "why": "PORTH ligger uden for IN/OUT-området."
+   },
+   {
+    "id": "B",
+    "text": "STS PORTH,R16",
+    "why": "Rigtigt (compileren genererer også STS)."
+   },
+   {
+    "id": "C",
+    "text": "SBI PORTH,0",
+    "why": "SBI/CBI kun for I/O-adresse < 0x20."
+   },
+   {
+    "id": "D",
+    "text": "MOV PORTH,R16",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Porte H, J, K, L har adresser > 0x5F."
+ },
+ {
+  "id": "ASM-11",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 3,
+  "question": "Hvilken C-løkke svarer til dette stykke assembly?",
+  "code": "L: INC R16\n   CPI R16,10\n   BRLO L",
+  "options": [
+   {
+    "id": "A",
+    "text": "do { x++; } while (x < 10);",
+    "why": "Rigtigt: CPI sammenligner, BRLO hopper tilbage når x < 10 (unsigned)."
+   },
+   {
+    "id": "B",
+    "text": "while (x < 10) { x++; }",
+    "why": "Testen sker før første gennemløb."
+   },
+   {
+    "id": "C",
+    "text": "do { x++; } while (x > 10);",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "for (;;) { x++; }",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Testen står til sidst → do-while."
+ },
+ {
+  "id": "ASM-12",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 1,
+  "question": "Hvilken C-linje svarer til `SER R16 / OUT PORTB,R16`?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "PORTB = 0xFF;",
+    "why": "Rigtigt: SER sætter alle bits."
+   },
+   {
+    "id": "B",
+    "text": "PORTB = 0x00;",
+    "why": "Det er CLR."
+   },
+   {
+    "id": "C",
+    "text": "DDRB = 0xFF;",
+    "why": "Ville være OUT DDRB."
+   },
+   {
+    "id": "D",
+    "text": "PORTB = 0x01;",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "SER = sæt alle bits (kun R16–R31)."
+ },
+ {
+  "id": "ASM-F1",
+  "lesson": "ASM",
+  "type": "fill",
+  "source": "new",
+  "slide": null,
+  "topic": "asm↔C",
+  "difficulty": 2,
+  "question": "Oversæt C til assembly: sæt PB7 til udgang og nulstil PB2 uden at ændre andre bits.",
+  "code": "{{1}} DDRB,7\n{{2}} PORTB,2",
+  "gaps": [
+   {
+    "id": "1",
+    "accept": [
+     "SBI"
+    ],
+    "options": [
+     "SBI",
+     "CBI",
+     "OUT",
+     "SBIS"
+    ]
+   },
+   {
+    "id": "2",
+    "accept": [
+     "CBI"
+    ],
+    "options": [
+     "CBI",
+     "SBI",
+     "IN",
+     "SBIC"
+    ]
+   }
+  ],
+  "explanation": "SBI sætter, CBI nulstiller; begge virker kun på I/O-adresser < 0x20 (PORTB/DDRB er OK)."
+ },
+ {
+  "id": "ASM-13",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 2,
+  "question": "f_cpu = 16 MHz, Timer 1. Hvilken prescaler er valgt, og hvor lang er en tick?",
+  "code": "LDI R16,0x00\nSTS TCCR1A,R16\nLDI R16,0x03\nSTS TCCR1B,R16",
+  "options": [
+   {
+    "id": "A",
+    "text": "N = 64, tick = 4 µs",
+    "why": "Rigtigt: CS12:0 = 011 → 64; 64/16 MHz = 4 µs."
+   },
+   {
+    "id": "B",
+    "text": "N = 8, tick = 0,5 µs",
+    "why": "CS = 010 er 8."
+   },
+   {
+    "id": "C",
+    "text": "N = 256, tick = 16 µs",
+    "why": "CS = 100 er 256."
+   },
+   {
+    "id": "D",
+    "text": "Timeren er stoppet",
+    "why": "CS = 000 ville stoppe den."
+   }
+  ],
+  "answer": "A",
+  "explanation": "CS-koder: 001 = 1, 010 = 8, 011 = 64, 100 = 256, 101 = 1024. TCCR1B = 0x03."
+ },
+ {
+  "id": "ASM-14",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 3,
+  "question": "Timer 1 kører i Normal mode med N = 64 (f_cpu = 16 MHz) og TCNT1 = 0 ved start. Hvor lang tid går der til overflow?",
+  "code": "LDI R16,0x03\nSTS TCCR1B,R16\n; TCNT1 = 0",
+  "options": [
+   {
+    "id": "A",
+    "text": "65,5 ms",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "262,1 ms",
+    "why": "Rigtigt: 65536 · 4 µs = 262,144 ms."
+   },
+   {
+    "id": "C",
+    "text": "4 µs",
+    "why": "Det er én tick."
+   },
+   {
+    "id": "D",
+    "text": "1,05 s",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Overflow efter 65536 ticks (16 bit)."
+ },
+ {
+  "id": "ASM-15",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 3,
+  "question": "Timer 1, N = 64, f_cpu = 16 MHz. Hvilken tid giver overflow, når koden har sat TCNT1 = 0x9E58?",
+  "code": "LDI R16,0x9E\nSTS TCNT1H,R16\nLDI R16,0x58\nSTS TCNT1L,R16",
+  "options": [
+   {
+    "id": "A",
+    "text": "100 ms",
+    "why": "Rigtigt: 0x9E58 = 40536; 65536 − 40536 = 25000 ticks · 4 µs = 100 ms."
+   },
+   {
+    "id": "B",
+    "text": "40,5 ms",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "262 ms",
+    "why": "Det er fra 0."
+   },
+   {
+    "id": "D",
+    "text": "25 ms",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Husk HIGH først: TCNT1H = 0x9E, TCNT1L = 0x58."
+ },
+ {
+  "id": "ASM-16",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 3,
+  "question": "Timer 1 i CTC-mode. Hvad er match-frekvensen (f_cpu = 16 MHz)? WGM12 = bit 3, CS = 011.",
+  "code": "LDI R16,0b00001011\nSTS TCCR1B,R16\nLDI R16,0\nSTS OCR1AH,R16\nLDI R16,249\nSTS OCR1AL,R16",
+  "options": [
+   {
+    "id": "A",
+    "text": "1000 Hz",
+    "why": "Rigtigt: 16 MHz / (64 · 250) = 1000 Hz."
+   },
+   {
+    "id": "B",
+    "text": "250 Hz",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "4 kHz",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "500 Hz",
+    "why": "Det er pinnens frekvens, hvis COM1A0 toggler."
+   }
+  ],
+  "answer": "A",
+  "explanation": "TCCR1B = 0b00001011 = CTC (mode 4) + N = 64. OCR1A = 249 → 250 ticks."
+ },
+ {
+  "id": "ASM-17",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 3,
+  "question": "Samme som før, men TCCR1A = 0b01000000 (COM1A0 = 1) og OC1A (PB5) er udgang. Hvilken frekvens har signalet på PB5?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "1000 Hz",
+    "why": "Det er match-frekvensen."
+   },
+   {
+    "id": "B",
+    "text": "500 Hz",
+    "why": "Rigtigt: pinnen toggler ved hvert match → f/2."
+   },
+   {
+    "id": "C",
+    "text": "2000 Hz",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "250 Hz",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "f_pin = f_cpu / (2 · N · (1 + OCR))."
+ },
+ {
+  "id": "ASM-18",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 3,
+  "question": "Timer 0 CTC: TCCR0A = 0b00000010, TCCR0B = 0b00000101, OCR0A = 155, f_cpu = 16 MHz. Hvad er match-frekvensen?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ca. 100 Hz",
+    "why": "Rigtigt: N = 1024; 16 MHz / (1024 · 156) ≈ 100,16 Hz."
+   },
+   {
+    "id": "B",
+    "text": "ca. 1 kHz",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "ca. 10 Hz",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "ca. 400 Hz",
+    "why": "Det ville være N = 256."
+   }
+  ],
+  "answer": "A",
+  "explanation": "CS02:0 = 101 → 1024."
+ },
+ {
+  "id": "ASM-19",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 3,
+  "question": "Timer 0 Normal mode, N = 256 (TCCR0B = 0b00000100), TCNT0 sættes til 6. Hvor lang tid til overflow ved 16 MHz?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "4 ms",
+    "why": "Rigtigt: (256 − 6) · 256 / 16 MHz = 4 ms."
+   },
+   {
+    "id": "B",
+    "text": "4,1 ms",
+    "why": "Det ville være 256 ticks."
+   },
+   {
+    "id": "C",
+    "text": "16 µs",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "1 ms",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "250 ticks · 16 µs = 4 ms."
+ },
+ {
+  "id": "ASM-20",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 3,
+  "question": "Du vil have 1 s mellem overflow med Timer 1 (Normal), N = 1024, 16 MHz. Hvilken startværdi i TCNT1?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0xC2F7 (49911)",
+    "why": "Rigtigt: 16 MHz / 1024 = 15625 ticks/s; 65536 − 15625 = 49911."
+   },
+   {
+    "id": "B",
+    "text": "0x3D09 (15625)",
+    "why": "Det er antal ticks, ikke startværdien."
+   },
+   {
+    "id": "C",
+    "text": "0xF423 (62499)",
+    "why": "Det er OCR i CTC med N = 256."
+   },
+   {
+    "id": "D",
+    "text": "0x0000",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "x = (MAX+1) − T · f_cpu / N."
+ },
+ {
+  "id": "ASM-21",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 3,
+  "question": "Du vil have 1 Hz match-frekvens med Timer 1 CTC, N = 256, 16 MHz. Hvad skal OCR1AH og OCR1AL være?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "OCR1AH = 244, OCR1AL = 35",
+    "why": "Rigtigt: OCR = 62500 − 1 = 62499 = 0xF423."
+   },
+   {
+    "id": "B",
+    "text": "OCR1AH = 244, OCR1AL = 36",
+    "why": "Glemt '−1'."
+   },
+   {
+    "id": "C",
+    "text": "OCR1AH = 35, OCR1AL = 244",
+    "why": "Bytes byttet om."
+   },
+   {
+    "id": "D",
+    "text": "OCR1AH = 0, OCR1AL = 255",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "16 MHz / 256 = 62500 Hz; OCR = 62500 − 1."
+ },
+ {
+  "id": "ASM-22",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 3,
+  "question": "Timer 0 Fast PWM: TCCR0A = 0b10000011, TCCR0B = 0b00000011, OCR0A = 64, 16 MHz. Hvad er PWM-frekvens og duty cycle?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ca. 977 Hz, ca. 25 %",
+    "why": "Rigtigt: 16 MHz / (64 · 256) = 976,6 Hz; 64/255 ≈ 25 %."
+   },
+   {
+    "id": "B",
+    "text": "ca. 977 Hz, ca. 75 %",
+    "why": "COM0A1:0 = 10 er ikke-inverterende."
+   },
+   {
+    "id": "C",
+    "text": "ca. 31 kHz, ca. 25 %",
+    "why": "Det er N = 1."
+   },
+   {
+    "id": "D",
+    "text": "ca. 490 Hz, ca. 50 %",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "WGM01:00 = 11 → Fast PWM, TOP = 255."
+ },
+ {
+  "id": "ASM-23",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 2,
+  "question": "Hvilken instruktion skal bruges til at skrive til TCCR1B (data-adresse 0x81)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "OUT",
+    "why": "OUT når kun I/O-adresser 0x00–0x3F."
+   },
+   {
+    "id": "B",
+    "text": "STS",
+    "why": "Rigtigt: udvidet I/O."
+   },
+   {
+    "id": "C",
+    "text": "SBI",
+    "why": "Kun I/O-adresser < 0x20."
+   },
+   {
+    "id": "D",
+    "text": "MOV",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "TCCR1A/B, TIMSK0..5, UBRRn, ADCSRA m.fl. ligger i udvidet I/O → STS/LDS."
+ },
+ {
+  "id": "ASM-24",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 3,
+  "question": "Hvilken rækkefølge er rigtig for 16-bit registre som OCR1A i assembly?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Skriv: HIGH først, derefter LOW. Læs: LOW først, derefter HIGH",
+    "why": "Rigtigt: den fælles TEMP-byte sikrer atomisk adgang."
+   },
+   {
+    "id": "B",
+    "text": "Skriv: LOW først, derefter HIGH",
+    "why": "Forkert for skrivning."
+   },
+   {
+    "id": "C",
+    "text": "Rækkefølge er ligegyldig",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Kun LOW skrives",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "I C klarer compileren det med `OCR1A = 249;`."
+ },
+ {
+  "id": "ASM-25",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 3,
+  "question": "Overflow-flaget TOV1 skal nulstilles. Hvilken kode er rigtig?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "LDI R16,0b00000001 / OUT TIFR1,R16",
+    "why": "Rigtigt: skriv 1 til TOV1, og 0 til de andre flag."
+   },
+   {
+    "id": "B",
+    "text": "SBI TIFR1,0",
+    "why": "SBI er read-modify-write og kan nulstille andre ventende flag ved et uheld."
+   },
+   {
+    "id": "C",
+    "text": "CBI TIFR1,0",
+    "why": "Skrivning af 0 nulstiller ikke flaget."
+   },
+   {
+    "id": "D",
+    "text": "LDI R16,0 / OUT TIFR1,R16",
+    "why": "Skriver 0: gør ingenting."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Flag nulstilles ved at skrive 1."
+ },
+ {
+  "id": "ASM-F2",
+  "lesson": "ASM",
+  "type": "fill",
+  "source": "new",
+  "slide": null,
+  "topic": "timer fra assembly",
+  "difficulty": 3,
+  "question": "Udfyld koden: Timer 1 CTC (WGM12), prescaler 256, OCR1A = 62499.",
+  "code": "LDI R16,{{1}}\nSTS TCCR1B,R16\nLDI R16,{{2}}\nSTS OCR1AH,R16\nLDI R16,{{3}}\nSTS OCR1AL,R16",
+  "gaps": [
+   {
+    "id": "1",
+    "accept": [
+     "0b00001100",
+     "0x0C",
+     "12"
+    ],
+    "options": [
+     "0b00001100",
+     "0b00001011",
+     "0b00001101",
+     "0b00000100"
+    ]
+   },
+   {
+    "id": "2",
+    "accept": [
+     "0xF4",
+     "244",
+     "0b11110100"
+    ],
+    "options": [
+     "0xF4",
+     "0x23",
+     "0xFF",
+     "0x62"
+    ]
+   },
+   {
+    "id": "3",
+    "accept": [
+     "0x23",
+     "35",
+     "0b00100011"
+    ],
+    "options": [
+     "0x23",
+     "0xF4",
+     "0x24",
+     "0x00"
+    ]
+   }
+  ],
+  "explanation": "WGM12 = bit 3 (8) + CS = 100 (4) = 0b1100 = 12. OCR = 0xF423 → H = 0xF4, L = 0x23."
+ },
+ {
+  "id": "ASM-26",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "delay i tid",
+  "difficulty": 3,
+  "question": "Hvor lang tid tager koden ved f_cpu = 16 MHz?",
+  "code": "LDI R16,200\nL: NOP\n DEC R16\n BRNE L",
+  "options": [
+   {
+    "id": "A",
+    "text": "12,5 µs",
+    "why": "Det ville være 200 cyklusser."
+   },
+   {
+    "id": "B",
+    "text": "50 µs",
+    "why": "Rigtigt: 1 + 199 · 4 + 3 = 800 cyklusser; 800 / 16 MHz."
+   },
+   {
+    "id": "C",
+    "text": "200 µs",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "800 µs",
+    "why": "Det er 800 cyklusser, ikke µs."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Pr. omgang NOP 1 + DEC 1 + BRNE 2 = 4; sidste omgang BRNE 1 → 3; plus LDI 1."
+ },
+ {
+  "id": "ASM-27",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "delay i tid",
+  "difficulty": 3,
+  "question": "Den indlejrede løkke fra lektion 5–6 tager 5060 cyklusser. Hvor lang tid er det ved 16 MHz?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "316,25 µs",
+    "why": "Rigtigt: 5060 / 16 MHz."
+   },
+   {
+    "id": "B",
+    "text": "5,06 ms",
+    "why": "Det ville være 1 MHz."
+   },
+   {
+    "id": "C",
+    "text": "31,6 µs",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "63 ns",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "T = cyklusser / f_cpu."
+ },
+ {
+  "id": "ASM-28",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "delay i tid",
+  "difficulty": 2,
+  "question": "Hvad er den længste forsinkelse én 8-bit løkke (DEC + BRNE, start R16 = 0) kan give ved 16 MHz?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ca. 47,9 µs",
+    "why": "Rigtigt: 256 gennemløb: 256 · 3 − 1 = 767 cyklusser."
+   },
+   {
+    "id": "B",
+    "text": "ca. 1 ms",
+    "why": "Kræver flere løkker."
+   },
+   {
+    "id": "C",
+    "text": "ca. 16 µs",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "ca. 256 µs",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Derfor bruger man indlejrede løkker eller 16-bit tællere til ms-delays."
+ },
+ {
+  "id": "ASM-29",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "delay i tid",
+  "difficulty": 3,
+  "question": "En 16-bit løkke: `L: SBIW R24,1` (2 cyklusser) og `BRNE L` (2/1). Ca. hvilken startværdi i R25:R24 giver ca. 1 ms ved 16 MHz?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ca. 4000",
+    "why": "Rigtigt: 1 ms = 16000 cyklusser; 4 cyklusser pr. omgang → 4000."
+   },
+   {
+    "id": "B",
+    "text": "ca. 16000",
+    "why": "Det er antal cyklusser."
+   },
+   {
+    "id": "C",
+    "text": "ca. 1000",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "ca. 64000",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Antal omgange = cyklusser / cyklusser pr. omgang."
+ },
+ {
+  "id": "ASM-30",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "UART i asm",
+  "difficulty": 2,
+  "question": "Hvilken baud rate giver koden ved 16 MHz? Og hvorfor STS?",
+  "code": "LDI R16,103\nSTS UBRR0L,R16\nCLR R16\nSTS UBRR0H,R16",
+  "options": [
+   {
+    "id": "A",
+    "text": "9600 baud; UBRR0L/H ligger i udvidet I/O",
+    "why": "Rigtigt: 16 MHz / (16 · 104) ≈ 9600."
+   },
+   {
+    "id": "B",
+    "text": "115200 baud; STS er hurtigere end OUT",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "9600 baud; OUT virker ikke på registre",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "19200 baud; UBRR0 = 103",
+    "why": "19200 kræver UBRR = 51."
+   }
+  ],
+  "answer": "A",
+  "explanation": "UBRR = f_cpu / (16 · baud) − 1 = 103."
+ },
+ {
+  "id": "ASM-31",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "UART i asm",
+  "difficulty": 2,
+  "question": "Hvilken værdi enabler modtager og sender på USART0 (UCSR0B)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00011000",
+    "why": "Rigtigt: RXEN0 = bit 4, TXEN0 = bit 3."
+   },
+   {
+    "id": "B",
+    "text": "0b10011000",
+    "why": "Aktiverer også RX-interrupt."
+   },
+   {
+    "id": "C",
+    "text": "0b00000110",
+    "why": "UCSZ-bits i UCSR0C."
+   },
+   {
+    "id": "D",
+    "text": "0b11000000",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "RXEN + TXEN."
+ },
+ {
+  "id": "ASM-32",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "UART i asm",
+  "difficulty": 3,
+  "question": "Hvad gør denne venteløkke?",
+  "code": "W: LDS R17,UCSR0A\n   SBRS R17,5\n   RJMP W",
+  "options": [
+   {
+    "id": "A",
+    "text": "Venter til UDR0 er klar til at sende (UDRE0 = 1)",
+    "why": "Rigtigt: SBRS skipper RJMP, når bit 5 = 1."
+   },
+   {
+    "id": "B",
+    "text": "Venter til et tegn er modtaget",
+    "why": "Det ville teste bit 7 (RXC0)."
+   },
+   {
+    "id": "C",
+    "text": "Sender et tegn",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Er en uendelig løkke",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "SBRS = skip if bit in register is set."
+ },
+ {
+  "id": "ASM-33",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "ADC i asm",
+  "difficulty": 2,
+  "question": "Hvad betyder `LDI R16,0b10000111 / STS ADCSRA,R16` ved 16 MHz?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ADC enabled, prescaler 128 → ADC-clock 125 kHz",
+    "why": "Rigtigt: ADEN = bit 7, ADPS2:0 = 111 → 128."
+   },
+   {
+    "id": "B",
+    "text": "ADC startet, prescaler 128",
+    "why": "ADSC (bit 6) er 0."
+   },
+   {
+    "id": "C",
+    "text": "ADC enabled, prescaler 2",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Interrupt enabled",
+    "why": "ADIE er bit 3."
+   }
+  ],
+  "answer": "A",
+  "explanation": "16 MHz / 128 = 125 kHz (inden for 50–200 kHz)."
+ },
+ {
+  "id": "ASM-34",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "ADC i asm",
+  "difficulty": 3,
+  "question": "Hvad gør venteløkken efter ADSC er sat?",
+  "code": "W: LDS R16,ADCSRA\n   SBRC R16,6\n   RJMP W",
+  "options": [
+   {
+    "id": "A",
+    "text": "Venter til ADSC = 0 (konvertering færdig)",
+    "why": "Rigtigt: SBRC skipper RJMP, når bit 6 = 0."
+   },
+   {
+    "id": "B",
+    "text": "Venter til ADSC = 1",
+    "why": "Omvendt."
+   },
+   {
+    "id": "C",
+    "text": "Venter til ADIE = 1",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Nulstiller ADC'en",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "SBRC = skip if bit in register is cleared."
+ },
+ {
+  "id": "ASM-35",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "ADC i asm",
+  "difficulty": 3,
+  "question": "I hvilken rækkefølge læser man ADC-resultatet i assembly?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ADCL først, derefter ADCH",
+    "why": "Rigtigt: aflæsning af ADCL låser ADCH, så de to bytes hører til samme måling."
+   },
+   {
+    "id": "B",
+    "text": "ADCH først, derefter ADCL",
+    "why": "Så kan resultatet blive blandet."
+   },
+   {
+    "id": "C",
+    "text": "Kun ADCH",
+    "why": "Kun ved ADLAR = 1 og 8 bit."
+   },
+   {
+    "id": "D",
+    "text": "Rækkefølgen er ligegyldig",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "I C: `ADCW`."
+ },
+ {
+  "id": "ASM-36",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "interrupt i asm",
+  "difficulty": 2,
+  "question": "Hvad er forskellen på RET og RETI?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "RETI sætter I-flaget igen (genaktiverer interrupts)",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "RETI er hurtigere",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "RETI gemmer SREG",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Ingen forskel",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Ved ISR-start nulstilles I; RETI sætter den og returnerer."
+ },
+ {
+  "id": "ASM-37",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "interrupt i asm",
+  "difficulty": 3,
+  "question": "Hvorfor gemmer en assembly-ISR ofte SREG (IN R16,SREG / PUSH R16 … POP R16 / OUT SREG,R16)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ALU-instruktioner i ISR'en ændrer flagene, og hovedprogrammet ville se forkerte flag",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Fordi SREG nulstilles ved reset",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Fordi RETI ikke virker ellers",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Fordi stacken ellers fyldes",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Context saving: gem alt, ISR'en ændrer (registre + SREG)."
+ },
+ {
+  "id": "ASM-38",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "interrupt i asm",
+  "difficulty": 3,
+  "question": "På ATmega2560 starter vektortabellen ved adresse 0. Hvilken kode står typisk på 0x0000 og 0x0002?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "JMP RESET på 0x0000 og JMP INT0_ISR på 0x0002",
+    "why": "Rigtigt: reset-vektor først, derefter INT0 (hver vektor er 2 ord på Mega2560)."
+   },
+   {
+    "id": "B",
+    "text": "JMP INT0_ISR på 0x0000 og RESET på 0x0002",
+    "why": "Omvendt."
+   },
+   {
+    "id": "C",
+    "text": "Selve ISR-koden direkte på 0x0002",
+    "why": "Der er kun plads til ét JMP."
+   },
+   {
+    "id": "D",
+    "text": "Der er ingen vektortabel",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Vektor nr. 1 = RESET, nr. 2 = INT0 (databog). I C klarer `ISR(INT0_vect)` det."
+ },
+ {
+  "id": "ASM-39",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "interrupt i asm",
+  "difficulty": 2,
+  "question": "Hvilken instruktion kan IKKE bruges til at skrive EICRA (data-adresse 0x69, udvidet I/O)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "OUT EICRA,R16",
+    "why": "Rigtigt (kan ikke): OUT når kun I/O-adresser 0x00–0x3F."
+   },
+   {
+    "id": "B",
+    "text": "STS EICRA,R16",
+    "why": "Det er den rigtige instruktion."
+   },
+   {
+    "id": "C",
+    "text": "LDI + STS i sekvens",
+    "why": "Det er standardmåden: LDI R16,... / STS EICRA,R16."
+   },
+   {
+    "id": "D",
+    "text": "ST X,R16 med X = 0x69",
+    "why": "Virker, men er besværligt."
+   }
+  ],
+  "answer": "A",
+  "explanation": "EICRA/EICRB, TIMSKn, TCCR1x, UBRRn, ADCSRA ligger i udvidet I/O → STS/LDS. EIMSK (I/O 0x1D) kan skrives med OUT."
+ },
+ {
+  "id": "ASM-40",
+  "lesson": "ASM",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "interrupt i asm",
+  "difficulty": 2,
+  "question": "Hvilken instruktion enabler globale interrupts?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "SEI",
+    "why": "Rigtigt: sætter I-flaget."
+   },
+   {
+    "id": "B",
+    "text": "CLI",
+    "why": "Slår interrupts fra."
+   },
+   {
+    "id": "C",
+    "text": "SEC",
+    "why": "Sætter carry."
+   },
+   {
+    "id": "D",
+    "text": "SET",
+    "why": "Sætter T-flaget."
+   }
+  ],
+  "answer": "A",
+  "explanation": "I C: sei()."
+ }
+]

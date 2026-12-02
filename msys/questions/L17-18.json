@@ -1,0 +1,592 @@
+[
+ {
+  "id": "L17-01",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "tegn-tid",
+  "difficulty": 2,
+  "question": "Hvor lang tid tager det at sende et tegn: 9600 baud, 1 startbit, 8 databit, ingen paritet, 1 stopbit?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Cirka 10 ms",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "B",
+    "text": "Cirka 100 µs",
+    "why": "Det er ét bit."
+   },
+   {
+    "id": "C",
+    "text": "Cirka 1 ms",
+    "why": "Rigtigt: 10 bit · 104 µs = 1,04 ms."
+   },
+   {
+    "id": "D",
+    "text": "Cirka 10 µs",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "C",
+  "explanation": "10 bit / 9600 = 1,04 ms."
+ },
+ {
+  "id": "L17-02",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "RXC",
+  "difficulty": 1,
+  "question": "Hvilket bit i UCSRnA går højt, når UART'en har modtaget et nyt tegn?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Bit 7: RXC",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "Bit 6: TXC",
+    "why": "Sender færdig."
+   },
+   {
+    "id": "C",
+    "text": "Bit 5: UDRE",
+    "why": "Klar til at sende."
+   },
+   {
+    "id": "D",
+    "text": "Bit 4: FE",
+    "why": "Framing error."
+   },
+   {
+    "id": "E",
+    "text": "Bit 2: PE",
+    "why": "Paritetsfejl."
+   }
+  ],
+  "answer": "A",
+  "explanation": "RXCn = bit 7."
+ },
+ {
+  "id": "L17-03",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "UDRE",
+  "difficulty": 2,
+  "question": "Før et nyt tegn sendes via UART 0, skal senderen være klar. Hvilken metode er korrekt?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "while ((UCSR0A | 0b00100000) == 0) {}",
+    "why": "OR giver aldrig 0."
+   },
+   {
+    "id": "B",
+    "text": "while ((UCSR0A & 0b00100000) == 0) {}",
+    "why": "Rigtigt: vent mens UDRE = 0."
+   },
+   {
+    "id": "C",
+    "text": "while ((UCSR0A & 0b00100000) != 0) {}",
+    "why": "Venter mens klar: omvendt."
+   },
+   {
+    "id": "D",
+    "text": "while (UDR0 != 0) {}",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "UDRE0 = bit 5."
+ },
+ {
+  "id": "L17-04",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "slide",
+  "slide": 478,
+  "topic": "baud fra UBRR",
+  "difficulty": 3,
+  "question": "`UBRR1 = 3332;` og f_cpu = 16 MHz. Hvilken baud rate?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "300 bit/s",
+    "why": "Rigtigt: 16 MHz / (16 · 3333) = 300."
+   },
+   {
+    "id": "B",
+    "text": "9600 bit/s",
+    "why": "UBRR = 103."
+   },
+   {
+    "id": "C",
+    "text": "115200 bit/s",
+    "why": "UBRR = 8."
+   },
+   {
+    "id": "D",
+    "text": "1200 bit/s",
+    "why": "UBRR = 832."
+   }
+  ],
+  "answer": "A",
+  "explanation": "baud = f_cpu / (16 · (UBRR + 1))."
+ },
+ {
+  "id": "L17-05",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "modtag-løkke",
+  "difficulty": 2,
+  "question": "Hvilken metode venter korrekt på et nyt tegn (uden interrupt)? (Parenteserne er rettet i forhold til sliden.)",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "if ((UCSR0A & 0b10000000) != 0) return UDR0;",
+    "why": "Venter ikke, men fortsætter hvis intet er modtaget."
+   },
+   {
+    "id": "B",
+    "text": "while ((UCSR0A & 0b10000000) == 0) {} return UDR0;",
+    "why": "Rigtigt: vent mens RXC = 0."
+   },
+   {
+    "id": "C",
+    "text": "while ((UCSR0A & 0b10000000) != 0) {} return UDR0;",
+    "why": "Venter mens tegn ER modtaget: omvendt."
+   }
+  ],
+  "answer": "B",
+  "explanation": "På sliden står `UCSR0A & 0b10000000 == 0`, men `==` binder stærkere end `&`, så parentesen er nødvendig."
+ },
+ {
+  "id": "L17-06",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "paritet",
+  "difficulty": 2,
+  "question": "8 databit og EVEN parity. Hvilken bitstrøm har paritetsfejl?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "Data 11101001, paritet 1",
+    "why": "5 ettaller + 1 = 6 (lige) → OK."
+   },
+   {
+    "id": "B",
+    "text": "Data 10001011, paritet 0",
+    "why": "4 ettaller + 0 = 4 → OK."
+   },
+   {
+    "id": "C",
+    "text": "Data 10001011, paritet 1",
+    "why": "Rigtigt: 4 + 1 = 5 (ulige) → fejl."
+   }
+  ],
+  "answer": "C",
+  "explanation": "Even: samlet antal 1-taller skal være lige."
+ },
+ {
+  "id": "L17-07",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "UBRR-register",
+  "difficulty": 3,
+  "question": "f_cpu = 3,6864 MHz, UBRRH = 2, UBRRL = 255. Hvilken baud rate?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "300 bit/s",
+    "why": "Rigtigt: UBRR = 2·256 + 255 = 767 → 3 686 400 / (16 · 768) = 300."
+   },
+   {
+    "id": "B",
+    "text": "1200 bit/s",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "9600 bit/s",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "115200 bit/s",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "UBRR = 256 · UBRRH + UBRRL."
+ },
+ {
+  "id": "L17-08",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "UBRR-beregning",
+  "difficulty": 2,
+  "question": "f_cpu = 16 MHz, 9600 baud. Hvilken UBRR?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "103",
+    "why": "Rigtigt: 16 000 000 / (16 · 9600) − 1 = 103,2."
+   },
+   {
+    "id": "B",
+    "text": "104",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "51",
+    "why": "19200."
+   },
+   {
+    "id": "D",
+    "text": "8",
+    "why": "115200."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Slide 477: 9600 → 103 (fejl 0,2 %)."
+ },
+ {
+  "id": "L17-09",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "UCSRnB",
+  "difficulty": 2,
+  "question": "Hvilken værdi af UCSR0B enabler modtager og sender (ingen interrupts)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00011000",
+    "why": "Rigtigt: RXEN0 = bit 4, TXEN0 = bit 3."
+   },
+   {
+    "id": "B",
+    "text": "0b10011000",
+    "why": "Aktiverer også RX-interrupt."
+   },
+   {
+    "id": "C",
+    "text": "0b00000110",
+    "why": "Det er UCSRnC for 8 databit."
+   },
+   {
+    "id": "D",
+    "text": "0b00110000",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "RXEN + TXEN."
+ },
+ {
+  "id": "L17-10",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "UCSRnC",
+  "difficulty": 2,
+  "question": "Hvilken UCSR0C giver 8 databit, ingen paritet, 1 stopbit, asynkron?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0b00000110",
+    "why": "Rigtigt: UCSZ01:00 = 11."
+   },
+   {
+    "id": "B",
+    "text": "0b00000011",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "0b00001110",
+    "why": "USBS = 1 → 2 stopbit."
+   },
+   {
+    "id": "D",
+    "text": "0b00100110",
+    "why": "UPM = 10 → even parity."
+   }
+  ],
+  "answer": "A",
+  "explanation": "UCSZn1/UCSZn0 = bit 2/1."
+ },
+ {
+  "id": "L17-11",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "pins",
+  "difficulty": 1,
+  "question": "Hvilke ben bruger USART0 (via USB-broen)?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "PE0 (RXD0) og PE1 (TXD0)",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "PD2/PD3",
+    "why": "USART1."
+   },
+   {
+    "id": "C",
+    "text": "PH0/PH1",
+    "why": "USART2."
+   },
+   {
+    "id": "D",
+    "text": "PJ0/PJ1",
+    "why": "USART3."
+   }
+  ],
+  "answer": "A",
+  "explanation": "RXD0 = PE0, TXD0 = PE1."
+ },
+ {
+  "id": "L17-12",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "strenge",
+  "difficulty": 2,
+  "question": "Hvor mange bytes fylder strengen \"Viggo\" i et char-array?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "5",
+    "why": "Glemt NUL."
+   },
+   {
+    "id": "B",
+    "text": "6",
+    "why": "Rigtigt: 5 tegn + NUL-terminering."
+   },
+   {
+    "id": "C",
+    "text": "4",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "7",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Compileren tilføjer 0 automatisk."
+ },
+ {
+  "id": "L17-13",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "RX-interrupt",
+  "difficulty": 2,
+  "question": "Interruptstyret modtagelse på USART0. Hvad gælder?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "ISR(USART0_RX_vect); tegnet ligger allerede i UDR0; RXCIE0 skal være sat",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "B",
+    "text": "ISR(USART0_TX_vect); man skal vente på RXC i ISR'en",
+    "why": "Forkert vektor."
+   },
+   {
+    "id": "C",
+    "text": "ISR(UART_vect)",
+    "why": "Findes ikke."
+   },
+   {
+    "id": "D",
+    "text": "Ingen sei() nødvendig",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Vi får interruptet, *fordi* tegnet allerede er modtaget (slide 516)."
+ },
+ {
+  "id": "L17-14",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "slide",
+  "slide": null,
+  "topic": "RS232",
+  "difficulty": 2,
+  "question": "RS232 logisk 1 er",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "+3 til +25 V",
+    "why": "Det er logisk 0."
+   },
+   {
+    "id": "B",
+    "text": "−3 til −25 V",
+    "why": "Rigtigt."
+   },
+   {
+    "id": "C",
+    "text": "0 V",
+    "why": "TTL-niveau."
+   },
+   {
+    "id": "D",
+    "text": "5 V",
+    "why": "TTL-niveau."
+   }
+  ],
+  "answer": "B",
+  "explanation": "Derfor behøves MAX232 mellem TTL og RS232."
+ },
+ {
+  "id": "L17-15",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "even parity",
+  "difficulty": 2,
+  "question": "Data 0b10110010 skal sendes med EVEN parity. Hvad er paritetsbitten?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "0",
+    "why": "Rigtigt: 4 ettaller er allerede lige."
+   },
+   {
+    "id": "B",
+    "text": "1",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Afhænger af baud",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "Der er ingen paritetsbit i even",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "Samlet antal ettaller skal være lige."
+ },
+ {
+  "id": "L17-16",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "pointer",
+  "difficulty": 3,
+  "question": "`char s[] = \"Hej\"; char *p = s;` Hvad er *p?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "'H'",
+    "why": "Rigtigt: array-navn = adresse på element 0."
+   },
+   {
+    "id": "B",
+    "text": "\"Hej\"",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "C",
+    "text": "Adressen på s",
+    "why": "Det er p selv."
+   },
+   {
+    "id": "D",
+    "text": "0",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "A",
+  "explanation": "*p dereferencerer første element."
+ },
+ {
+  "id": "L17-19",
+  "lesson": "L17-18",
+  "type": "mcq",
+  "source": "new",
+  "slide": null,
+  "topic": "frame-tid",
+  "difficulty": 3,
+  "question": "9600 baud, 1 start, 8 data, 1 paritet, 2 stop. Hvor lang tid tager ét tegn?",
+  "code": null,
+  "options": [
+   {
+    "id": "A",
+    "text": "1,04 ms",
+    "why": "Det er 8N1."
+   },
+   {
+    "id": "B",
+    "text": "1,25 ms",
+    "why": "Rigtigt: 12 bit / 9600."
+   },
+   {
+    "id": "C",
+    "text": "0,83 ms",
+    "why": "Forkert, se forklaringen."
+   },
+   {
+    "id": "D",
+    "text": "2,5 ms",
+    "why": "Forkert, se forklaringen."
+   }
+  ],
+  "answer": "B",
+  "explanation": "12 · 104 µs = 1,25 ms."
+ }
+]
