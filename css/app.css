@@ -496,3 +496,41 @@ svg.fg .fg-arrowhead { fill: var(--text); }
 .cp-list button.on { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
 /* keep the page readable next to the panel on wide screens */
 @media (min-width: 1150px) { body.cp-open main { padding-right: 548px; max-width: 1516px; min-width: 0; } }
+
+/* ---------- Manual ---------- */
+.manual > p, .manual > ul, .manual > .mn-legend { max-width: 860px; }
+.manual h2 { margin-top: 28px; }
+.mn-b { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 22px; height: 22px; margin: 0 6px 0 0; border-radius: 50%; background: #e0521a; color: #fff; font: 700 13px/1 var(--sans); vertical-align: middle; box-shadow: 0 0 0 2px var(--panel); }
+.mn-fig { margin: 16px 0 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); padding: 10px 12px 12px; }
+.mn-fig.wide { max-width: none; }
+.mn-fig > figcaption { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.mn-shot { pointer-events: none; user-select: none; }
+.mn-shot .fx-card { margin: 0; }
+.mn-shot .fx-body { grid-template-columns: 250px 1fr; }
+.mn-shot .fx-formula { flex-wrap: nowrap; }
+.mn-shot .btn { cursor: default; }
+.mn-legend { list-style: none; padding: 0; margin: 8px 0 16px; display: grid; gap: 7px; }
+.mn-legend li { display: flex; align-items: flex-start; gap: 4px; }
+.mn-legend li .mn-b { margin-top: 1px; }
+.mn-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 900px) { .mn-row3 { grid-template-columns: 1fr; } }
+.mn-row3 .stack-fig .sf-head, .mn-row3 .stack-fig .sf-row { grid-template-columns: 5.6em 2.8em 1fr 3em; font-size: 12.5px; }
+.mn-row3 .sf-ramend { display: none; }
+.mn-step { font-weight: 600; margin-bottom: 4px; }
+.mn-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 760px) { .mn-rules { grid-template-columns: 1fr; } }
+.mn-rules .callout { margin: 0; }
+.mn-colours { max-width: 520px; }
+.manual table.data.mn-table th, .manual table.data.mn-table td { text-align: left; font-family: var(--sans); font-variant-numeric: normal; white-space: normal; }
+.manual table.data.mn-table td:first-child { white-space: nowrap; font-weight: 600; }
+.mn-side .mn-b { align-self: flex-start; }
+.mn-input { display: inline-block; min-width: 8em; }
+.mn-nav { margin-top: 30px; }
+/* the app sketch on "Kom i gang" */
+.mn-app { display: grid; grid-template-columns: 170px 1fr; grid-template-rows: auto 170px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-size: 13px; }
+.mn-top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 8px 10px; background: var(--top); color: var(--top-text); }
+.mn-top span { display: inline-flex; align-items: center; }
+.mn-red { font-style: normal; background: var(--bad); color: #fff; border-radius: 999px; padding: 0 6px; margin-left: 4px; font-size: 11px; }
+.mn-side { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; background: var(--panel); border-right: 1px solid var(--border); }
+.mn-side span { padding-left: 14px; color: var(--muted); }
+.mn-main { padding: 12px; background: var(--bg); color: var(--muted); }

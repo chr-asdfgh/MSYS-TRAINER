@@ -158,6 +158,9 @@
     } else if (parts[0] === 'lommeregner' && parts[1]) {
       setActive('calc', null, parts[1]);
       calculators.page(main, { slug: parts[1] });
+    } else if (parts[0] === 'manual') {
+      const slug = APP.manual.page(main, parts[1]);
+      setActive(null, null, null, null, slug);
     } else if (parts[0] === 'formler') {
       setActive('calc', null, 'formler');
       APP.formulaView.page(main, { id: parts[1] });

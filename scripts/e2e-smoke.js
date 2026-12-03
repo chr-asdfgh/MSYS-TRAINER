@@ -494,6 +494,22 @@ async function main() {
     await evaluate("[...document.querySelectorAll('.side-head')].find(h => h.textContent.includes('Lektioner')).click();");
     check(await evaluate("return !document.querySelector('[data-group=lessons]').classList.contains('collapsed')"), 'klik igen folder ud');
 
+    console.log('Manual');
+    check((await evaluate("return [...document.querySelectorAll('[data-group=manual] .side-links a')].length")) === 6 && (await evaluate("return document.querySelector('.side-group').dataset.group")) === 'manual', 'Manual står øverst i sidemenuen med 6 sider');
+    const manualProblems = [];
+    for (const slug of await evaluate('return APP.manual.PAGES.map(p => p.slug)')) {
+      await go('#/manual/' + slug);
+      const info = await evaluate("return { h1: document.querySelector('main h1').textContent, figs: document.querySelectorAll('.mn-fig').length, badges: document.querySelectorAll('main .mn-b').length, bad: /NaN|undefined|\\[object/.test(document.querySelector('main').innerHTML), active: !!document.querySelector('[data-manual].active') }");
+      if (!info.h1 || info.bad || !info.active || (slug !== 'opslag' && (info.figs < 1 || info.badges < 6))) manualProblems.push(slug + ': ' + JSON.stringify(info));
+      await shot('manual-' + slug);
+    }
+    check(manualProblems.length === 0, 'alle manualsider vises med figurer og markører', manualProblems);
+    await go('#/manual/stak');
+    check(await evaluate("return document.querySelectorAll('.mn-fig .stack-fig').length >= 4 && document.querySelector('.mn-fig .sv-table .done-now') !== null"), 'Manual: stack-figurer kommer fra den rigtige simulator');
+    check(await evaluate("const t = document.querySelector('.mn-row3').innerText; return t.includes('PUSH') && t.includes('POP')"), 'Manual: PUSH/POP før og efter');
+    await go('#/manual/lommeregnere');
+    check(await evaluate("return document.querySelector('.mn-fig [data-card=ctc-pin] [data-res]').textContent === '124' && document.querySelector('.mn-fig .pc-entry').textContent === '10'"), 'Manual: formel- og programmør-figur med demo-tal');
+
     console.log('Tema og eksport/import');
     const before = await evaluate('return document.documentElement.dataset.theme');
     await evaluate("document.getElementById('theme-btn').click();");

@@ -270,15 +270,16 @@ SUB:    PUSH R16
     draw(main);
   }
 
-  function draw(main) {
-    const r = state.result;
-    const snap = r.trace[Math.min(state.pos, r.trace.length - 1)];
+  // The four parts of the visualiser for one step, as HTML (also used by the manual).
+  function panels(r, pos) {
+    const snap = r.trace[Math.min(pos, r.trace.length - 1)];
     const nextIdx = (() => {
       // the line that will run next (the one after this snapshot)
-      const nx = r.trace[state.pos + 1];
+      const nx = r.trace[pos + 1];
       return nx ? nx.idx : null;
     })();
-    main.querySelector('#sv-lines').innerHTML = r.prog.lines.length
+    const out = {};
+    out.lines = r.prog.lines.length
       ? `<table class="sv-table"><tbody>${r.prog.lines
           .map(
             (l, i) => `<tr class="${i === snap.idx ? 'done-now' : ''} ${i === nextIdx ? 'next-up' : ''}">
@@ -290,10 +291,10 @@ SUB:    PUSH R16
           .join('')}</tbody></table>
         <p class="small muted">Adresser er ord-adresser i programhukommelsen. CALL/JMP fylder 2 ord.</p>`
       : '<p class="muted">Intet program.</p>';
-    main.querySelector('#sv-stack').innerHTML = stackFig(snap, { title: 'Stacken (SRAM)' });
+    out.stack = stackFig(snap, { title: 'Stacken (SRAM)' });
     const regs = usedRegs(r.prog);
     const changedRegs = new Set(snap.changed.regs || []);
-    main.querySelector('#sv-regs').innerHTML = `<strong>Registre</strong>
+    out.regs = `<strong>Registre</strong>
       <table class="sv-regtable"><tbody>
         ${regs.map((n) => `<tr class="${changedRegs.has(n) ? 'just-written' : ''}"><th>R${n}</th><td>${hex(snap.regs[n])}</td></tr>`).join('')}
         <tr class="sep ${snap.changed.sp ? 'just-written' : ''}"><th>SPH</th><td>${hex(snap.sph)}</td></tr>
@@ -305,10 +306,21 @@ SUB:    PUSH R16
       </tbody></table>
       <p class="small muted">Brugt stack: ${snap.sp == null ? '–' : `${S().RAMEND - snap.sp} byte`} (RAMEND − SP)</p>`;
     const line = snap.idx != null ? r.prog.lines[snap.idx] : null;
-    const isLast = state.pos === r.trace.length - 1;
-    main.querySelector('#sv-desc').innerHTML =
+    const isLast = pos === r.trace.length - 1;
+    out.desc =
       `<div class="sv-step ${snap.error ? 'bad' : snap.warn ? 'warn' : ''}">${line ? `<code>${esc(line.text.replace(/^[A-Za-z_][A-Za-z0-9_]*:\s*/, ''))}</code> → ` : ''}${esc(snap.desc)}</div>` +
       (isLast ? `<div class="small ${r.error ? 'bad-text' : 'muted'}" style="margin-top:6px">${esc(r.error ? 'Programmet stoppede med en fejl.' : r.halted || '')}</div>` : '');
+    return out;
+  }
+
+  function draw(main) {
+    const r = state.result;
+    const p = panels(r, state.pos);
+    const isLast = state.pos === r.trace.length - 1;
+    main.querySelector('#sv-lines').innerHTML = p.lines;
+    main.querySelector('#sv-stack').innerHTML = p.stack;
+    main.querySelector('#sv-regs').innerHTML = p.regs;
+    main.querySelector('#sv-desc').innerHTML = p.desc;
     main.querySelector('#sv-pos').textContent = `Trin ${state.pos} af ${r.trace.length - 1}`;
     main.querySelector('[data-go="prev"]').disabled = state.pos === 0;
     main.querySelector('[data-go="first"]').disabled = state.pos === 0;
@@ -317,5 +329,5 @@ SUB:    PUSH R16
   }
 
   APP.stackFig = stackFig;
-  APP.stackView = { page, EXAMPLES, state };
+  APP.stackView = { page, EXAMPLES, state, panels };
 })(this);

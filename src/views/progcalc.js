@@ -48,8 +48,7 @@
     return parts.join('');
   }
 
-  function render(root) {
-    const c = getCalc();
+  function render(root, c) {
     const st = c.state;
     const v = P.views(st.value, st.bits);
     const rows = BASES.map(({ b, label }) => {
@@ -105,10 +104,11 @@
   }
 
   // opts.escClears = false: Esc is left to the surrounding pop-up (which closes on Esc).
+  // opts.calc: use this calculator instead of the shared one (the manual's demo).
   function mount(root, opts) {
     const escClears = !(opts && opts.escClears === false);
-    const c = getCalc();
-    const redraw = () => render(root);
+    const c = (opts && opts.calc) || getCalc();
+    const redraw = () => render(root, c);
     root.addEventListener('click', (e) => {
       const t = e.target.closest('button');
       if (!t || !root.contains(t)) return;
