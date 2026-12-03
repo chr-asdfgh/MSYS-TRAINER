@@ -15,6 +15,7 @@ msys-complete*/
 *.pptx
 *.xls
 *.xlsx
+*.mcdx
 ~$*
 
 # --- Dependencies and build output (npm, future .exe packaging) ---
