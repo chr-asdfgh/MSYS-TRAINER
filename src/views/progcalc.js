@@ -104,7 +104,9 @@
       </div>`;
   }
 
-  function mount(root) {
+  // opts.escClears = false: Esc is left to the surrounding pop-up (which closes on Esc).
+  function mount(root, opts) {
+    const escClears = !(opts && opts.escClears === false);
     const c = getCalc();
     const redraw = () => render(root);
     root.addEventListener('click', (e) => {
@@ -126,6 +128,7 @@
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key;
       const map = { '+': ['op', 'add'], '-': ['op', 'sub'], '*': ['op', 'mul'], '/': ['op', 'div'], '%': ['op', 'mod'], '&': ['op', 'and'], '|': ['op', 'or'], '^': ['op', 'xor'], '<': ['op', 'shl'], '>': ['op', 'shr'], '~': ['un', 'not'], Enter: ['eq'], '=': ['eq'], Backspace: ['bs'], Escape: ['clr'], Delete: ['ce'] };
+      if (k === 'Escape' && !escClears) return;
       let a = map[k];
       if (!a && /^[0-9a-fA-F]$/.test(k)) a = ['d', k.toUpperCase()];
       if (!a) return;
@@ -136,6 +139,7 @@
     };
     document.addEventListener('keydown', onKey);
     redraw();
+    return { redraw };
   }
 
   function press(c, act, val) {

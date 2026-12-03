@@ -326,7 +326,7 @@ async function main() {
     check(await evaluate("return document.querySelector('[data-base=dec]').innerText.includes('149') && document.querySelector('[data-base=dec]').innerText.includes('−107')"), 'bit 7 til: 149 unsigned / −107 signed');
     check(await evaluate("return document.querySelector('.pc-rows').innerText.includes('BCD') && document.querySelector('[data-base=gray]') !== null && document.querySelector('[data-base=oct]') !== null"), 'BCD, Gray og oktal vises');
     await evaluate("document.querySelector('[data-bits=\"32\"]').click();");
-    check((await evaluate("return document.querySelectorAll('.pc-bit').length")) === 32, '32 bit: 32 bit-knapper');
+    check((await evaluate("return document.querySelectorAll('main .pc-bit').length")) === 32, '32 bit: 32 bit-knapper');
     await shot('programmer');
     await evaluate("document.querySelector('[data-bits=\"8\"]').click();");
 
@@ -410,6 +410,22 @@ async function main() {
     check((await evaluate("return document.querySelector('[data-card=duty-inv] [data-res]').textContent")).includes('74,9'), 'PWM: inverterende giver 1 − 64/255 = 74,9 %');
     const pc = await evaluate("return document.querySelector('[data-card=pwm-phase]').textContent.replace(/\u00a0/g, ' ')");
     check(pc.includes('488,28') && pc.includes('490,2') && pc.includes('timer-note'), 'Phase Correct: begge formler vises (488,28 og 490,2 Hz)');
+
+    console.log('Lommeregner-popup');
+    await go('#/opslag');
+    check(await evaluate("return document.getElementById('calc-fab').classList.contains('hidden')"), 'ingen lommeregner-knap uden for opgaver');
+    await go('#/traening/ctimer');
+    check(await evaluate("return !document.getElementById('calc-fab').classList.contains('hidden')"), 'lommeregner-knap på træningsopgave');
+    await evaluate("document.getElementById('calc-fab').click();");
+    check(await evaluate("return !document.getElementById('calc-panel').classList.contains('hidden') && document.querySelector('#calc-panel .pc-keys') !== null && document.querySelector('main .q-text') !== null"), 'knappen åbner panelet med programmør-lommeregneren; opgaven er stadig der');
+    await evaluate("const k = (l) => [...document.querySelectorAll('#calc-panel .pc-key')].find(b => b.textContent === l).click(); k('Ryd'); document.querySelector('#calc-panel [data-base=dec]').click(); k('1'); k('2'); k('×'); k('3'); k('=');");
+    check((await evaluate("return document.querySelector('#calc-panel .pc-entry').textContent")) === '36', 'popup: 12 × 3 = 36');
+    await evaluate("document.querySelector('#calc-panel [data-tab=fx]').click(); const s = document.querySelector('#calc-panel .cp-search'); s.value = 'baud'; s.dispatchEvent(new Event('input')); document.querySelector('#calc-panel [data-f=ubrr]').click();");
+    check((await evaluate("return document.querySelector('#calc-panel [data-card=ubrr] [data-res]').textContent")) === '103', 'popup: Formler-fanen, søg "baud" → UBRR = 103');
+    await shot('popup');
+    await evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));");
+    check(await evaluate("return document.getElementById('calc-panel').classList.contains('hidden') && !document.getElementById('calc-fab').classList.contains('hidden')"), 'Esc lukker panelet');
+    await go('#/opslag');
 
     console.log('Opslag');
     await go('#/opslag');

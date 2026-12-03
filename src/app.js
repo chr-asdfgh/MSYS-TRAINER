@@ -171,6 +171,9 @@
       setActive(null);
       pages.notFound(main);
     }
+    // calculator pop-up on exercise pages (drills, lesson exercises, mistake rounds)
+    const exercise = (parts[0] === 'traening' && !!parts[1]) || (parts[0] === 'lektion' && (parts[2] === 'ovelser' || parts[2] === 'fejl')) || parts[0] === 'ov';
+    if (APP.calcPopup) APP.calcPopup.setAvailable(exercise);
     const label = main.querySelector('h1');
     document.title = (label ? label.textContent + ' · ' : '') + 'MSYS Trainer';
   }

@@ -155,6 +155,7 @@
     const st = stateOf(f);
     el.classList.add('fx-card');
     el.dataset.fx = id;
+    el.dataset.card = id;
     const draw = () => {
       el.innerHTML = cardHtml(f, st);
       update(el, f, st);
