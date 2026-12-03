@@ -434,6 +434,18 @@ async function main() {
     await go('#/lektion/L13/noter');
     check(await evaluate("return document.querySelectorAll('.formula-block').length >= 2 && document.body.innerText.includes('void T1Delay')"), 'Noter: formelblokke som matematik, C-kode uændret');
 
+    console.log('Sidemenu');
+    check(await evaluate("const h = document.querySelector('.side-head'); return h && getComputedStyle(h).fontWeight >= 700"), 'gruppeoverskrifter er fede');
+    await go('#/lommeregnere');
+    await evaluate("[...document.querySelectorAll('.side-head')].find(h => h.textContent.includes('Lektioner')).click();");
+    check(await evaluate("const g = document.querySelector('[data-group=lessons]'); return g.classList.contains('collapsed') && g.querySelector('.side-links').offsetHeight === 0"), 'klik på "Lektioner" folder gruppen sammen');
+    check((await evaluate("return APP.store.get('sideCollapsed').lessons")) === true, 'sammenfoldning huskes');
+    await go('#/lektion/L13/noter');
+    check(await evaluate("return document.querySelector('[data-group=lessons] .side-links').offsetHeight > 0"), 'gruppen med den aktive side vises alligevel');
+    await shot('sidebar');
+    await evaluate("[...document.querySelectorAll('.side-head')].find(h => h.textContent.includes('Lektioner')).click();");
+    check(await evaluate("return !document.querySelector('[data-group=lessons]').classList.contains('collapsed')"), 'klik igen folder ud');
+
     console.log('Tema og eksport/import');
     const before = await evaluate('return document.documentElement.dataset.theme');
     await evaluate("document.getElementById('theme-btn').click();");

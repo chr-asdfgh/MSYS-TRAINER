@@ -51,7 +51,25 @@
       .groups()
       .map((gr) => gr.kinds.map((k) => `<a href="#/traening/${k.kind}" data-train="${k.kind}">${esc(k.title)}</a>`).join(''))
       .join('');
-    document.getElementById('sidebar').innerHTML = `<h3>Lektioner</h3>${lessonLinks}<h3>Træning</h3><a href="#/stak" data-train="stak">Stack-visualiser</a>${trainLinks}<h3>Lommeregnere</h3>${calcLinks}`;
+    const manualLinks = APP.manual ? APP.manual.PAGES.map((p) => `<a href="#/manual/${p.slug}" data-manual="${p.slug}">${esc(p.title)}</a>`).join('') : '';
+    const side = document.getElementById('sidebar');
+    side.innerHTML =
+      (manualLinks ? sideGroup('manual', 'Manual', manualLinks) : '') +
+      sideGroup('lessons', 'Lektioner', lessonLinks) +
+      sideGroup('train', 'Træning', `<a href="#/stak" data-train="stak">Stack-visualiser</a>${trainLinks}`) +
+      sideGroup('calc', 'Lommeregnere', calcLinks);
+    side.addEventListener('click', (e) => {
+      const head = e.target.closest('.side-head');
+      if (!head) return;
+      const grp = head.parentElement;
+      // A group forced open (it holds the active page) still toggles its remembered state.
+      grp.classList.remove('force-open');
+      const open = grp.classList.toggle('collapsed') === false;
+      head.setAttribute('aria-expanded', String(open));
+      const c = Object.assign({}, store.get('sideCollapsed') || {});
+      c[grp.dataset.group] = !open;
+      store.set('sideCollapsed', c);
+    });
 
     document.getElementById('theme-btn').addEventListener('click', toggleTheme);
     document.getElementById('export-btn').addEventListener('click', () => {
@@ -79,6 +97,12 @@
     applyTheme();
   }
 
+  // One collapsible sidebar group. Collapsed state is remembered in the store.
+  function sideGroup(id, title, links) {
+    const collapsed = !!(store.get('sideCollapsed') || {})[id];
+    return `<div class="side-group${collapsed ? ' collapsed' : ''}" data-group="${id}"><button type="button" class="side-head" aria-expanded="${!collapsed}"><span class="side-arrow" aria-hidden="true">▾</span>${esc(title)}</button><div class="side-links">${links}</div></div>`;
+  }
+
   function refreshChrome() {
     const n = store.mistakeIds().filter((id) => content.questionById[id]).length + store.trainingMistakes().length;
     const badge = document.getElementById('mistake-count');
@@ -89,11 +113,14 @@
   }
   APP.refreshChrome = refreshChrome;
 
-  function setActive(nav, lessonId, calcSlug, trainKind) {
+  function setActive(nav, lessonId, calcSlug, trainKind, manualSlug) {
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
     document.querySelectorAll('[data-lesson]').forEach((a) => a.classList.toggle('active', a.dataset.lesson === lessonId));
     document.querySelectorAll('[data-calc]').forEach((a) => a.classList.toggle('active', a.dataset.calc === calcSlug));
     document.querySelectorAll('[data-train]').forEach((a) => a.classList.toggle('active', a.dataset.train === trainKind));
+    document.querySelectorAll('[data-manual]').forEach((a) => a.classList.toggle('active', a.dataset.manual === manualSlug));
+    // The group holding the active page is shown even if collapsed (the remembered choice is kept).
+    document.querySelectorAll('.side-group').forEach((grp) => grp.classList.toggle('force-open', grp.classList.contains('collapsed') && !!grp.querySelector('.side-links a.active')));
   }
 
   // ---------- router ----------
