@@ -594,6 +594,14 @@
     },
   });
 
+  // 10. Programmer calculator (own UI, see views/progcalc.js)
+  CALCS.push({
+    slug: 'programmer',
+    title: 'Programmør-lommeregner',
+    desc: 'Regn i hex, decimal, oktal, binær og Gray-kode med 8/16/32 bit: + − × ÷ mod, AND, OR, XOR, NOT og skift, med flag (C, V, N, Z) og mellemregning. Viser også BCD.',
+    custom: (el) => APP.progCalc.mount(el),
+  });
+
   // ---------- pages ----------
   function index(main) {
     main.innerHTML = `
@@ -605,6 +613,14 @@
   function page(main, params) {
     const c = CALCS.find((x) => x.slug === params.slug);
     if (!c) return APP.pages.notFound(main);
+    if (c.custom) {
+      main.innerHTML = `
+      <div class="badges"><a href="#/lommeregnere" class="small">← Alle lommeregnere</a></div>
+      <h1>${esc(c.title)}</h1>
+      <p class="lead">${esc(c.desc)}</p>
+      <div class="custom-calc"></div>`;
+      return c.custom(main.querySelector('.custom-calc'));
+    }
     const state = (memory[c.slug] = memory[c.slug] || Object.assign({}, c.defaults));
     main.innerHTML = `
       <div class="badges"><a href="#/lommeregnere" class="small">← Alle lommeregnere</a></div>

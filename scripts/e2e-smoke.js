@@ -294,6 +294,27 @@ async function main() {
     await evaluate(setField('tccrA', 'hej'));
     check((await evaluate(resultText)).includes('Ugyldig'), 'ugyldig input giver dansk fejlbesked');
 
+    console.log('Programmør-lommeregner');
+    await go('#/lommeregner/programmer');
+    const pcKey = (lab) => `[...document.querySelectorAll('.pc-key')].find(b => b.textContent === ${JSON.stringify(lab)}).click();`;
+    await evaluate(pcKey('Ryd') + "document.querySelector('[data-bits=\"8\"]').click(); document.querySelector('[data-base=hex]').click();");
+    await evaluate(['F', '0', '+', '2', '0', '='].map(pcKey).join(''));
+    check((await evaluate("return document.querySelector('.pc-entry').textContent")) === '10', 'F0 + 20 = 10 i 8 bit');
+    check(await evaluate("return document.querySelector('.pc-hist').innerText.includes('C = 1')"), 'mente vises som C = 1 i udregningen');
+    check(await evaluate("return document.querySelector('[data-base=bin] .pc-val').textContent === '0001 0000' && document.querySelector('.pc-bit.on[data-bit=\"4\"]') !== null"), 'binær række og bit-række følger med');
+    check(await evaluate("return [...document.querySelectorAll('.pc-key')].find(b => b.textContent === 'A').disabled === false"), 'A er aktiv i hex');
+    await evaluate("document.querySelector('[data-base=dec]').click();");
+    check(await evaluate("return [...document.querySelectorAll('.pc-key')].find(b => b.textContent === 'A').disabled === true"), 'A er slået fra i decimal');
+    await evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: '7', bubbles: true })); document.dispatchEvent(new KeyboardEvent('keydown', { key: '*', bubbles: true })); document.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true })); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));");
+    check((await evaluate("return document.querySelector('.pc-entry').textContent")) === '21', 'tastatur: 7 * 3 Enter = 21');
+    await evaluate("document.querySelector('.pc-bit[data-bit=\"7\"]').click();");
+    check(await evaluate("return document.querySelector('[data-base=dec]').innerText.includes('149') && document.querySelector('[data-base=dec]').innerText.includes('−107')"), 'bit 7 til: 149 unsigned / −107 signed');
+    check(await evaluate("return document.querySelector('.pc-rows').innerText.includes('BCD') && document.querySelector('[data-base=gray]') !== null && document.querySelector('[data-base=oct]') !== null"), 'BCD, Gray og oktal vises');
+    await evaluate("document.querySelector('[data-bits=\"32\"]').click();");
+    check((await evaluate("return document.querySelectorAll('.pc-bit').length")) === 32, '32 bit: 32 bit-knapper');
+    await shot('programmer');
+    await evaluate("document.querySelector('[data-bits=\"8\"]').click();");
+
     console.log('Træning');
     const typeAnswer = `
       const toInput = (f) => {
