@@ -88,7 +88,7 @@
       unknown: 'x',
       defaults: { T: '1 ms', N: 'auto', fcpu: '16 MHz' },
       example: { T: '1 ms', x: '6', N: '64', fcpu: '16 MHz' },
-      after: (v) => [`Største tid (x = 0): ${v.MAX + 1} · ${v.N} / ${hz(v.fcpu)} = ${F.si(((v.MAX + 1) * v.N) / v.fcpu, 's')}`],
+      after: (v) => [`Største tid (startværdi 0): ${v.MAX + 1} · ${v.N} / ${hz(v.fcpu)} = ${F.si(((v.MAX + 1) * v.N) / v.fcpu, 's')}`],
     },
     {
       id: 'ctc-match',
@@ -115,7 +115,7 @@
       unknown: 'ocr',
       defaults: { f: '1 kHz', fcpu: '16 MHz', N: 'auto' },
       example: { f: '1 kHz', fcpu: '16 MHz', N: '64', ocr: '249' },
-      after: (v) => [`Tid mellem matches = 1 / f_match = ${F.si(1 / v.f, 's')}`],
+      after: (v) => [`Tid mellem matches: 1 / f_match = ${F.si(1 / v.f, 's')}`],
     },
     {
       id: 'ctc-pin',
@@ -142,7 +142,7 @@
       unknown: 'ocr',
       defaults: { f: '1 kHz', fcpu: '16 MHz', N: 'auto' },
       example: { f: '1 kHz', fcpu: '16 MHz', N: '64', ocr: '124' },
-      after: (v) => [`Match-frekvens = 2 · f_OC = ${F.si(2 * v.f, 'Hz')} (match hver ${F.si(1 / (2 * v.f), 's')})`],
+      after: (v) => [`Matches pr. sekund: 2 · f_OC = ${F.si(2 * v.f, 'Hz')}  (match hver ${F.si(1 / (2 * v.f), 's')})`],
     },
     {
       id: 'pwm-fast',
@@ -169,7 +169,7 @@
       unknown: 'f',
       defaults: { fcpu: '16 MHz', N: '64', top: '255' },
       example: { f: '976,5625 Hz', fcpu: '16 MHz', N: '64', top: '255' },
-      after: (v) => [`Periode = 1 / f = ${F.si(1 / v.f, 's')}`],
+      after: (v) => [`Periode: 1 / f = ${F.si(1 / v.f, 's')}`],
     },
     {
       id: 'pwm-phase',
@@ -197,7 +197,7 @@
       defaults: { fcpu: '16 MHz', N: '64', top: '255' },
       example: { f: '488,28125 Hz', fcpu: '16 MHz', N: '64', top: '255' },
       notes: ['Phase Correct har to formler: slides bruger f_cpu / (N·2·(TOP+1)), timer-noten og databogen bruger f_cpu / (N·2·TOP). Forskellen er under 0,5 % ved 8 bit. Brug den formel opgaven angiver; ellers slidens, og vælg svaret nærmest.'],
-      after: (v) => [`Timer-note/databog: f = f_cpu / (N · 2 · TOP) = ${hz(v.fcpu)} / (2 · ${v.N} · ${v.top}) = ${F.si(v.fcpu / (2 * v.N * v.top), 'Hz')}`, `Periode = 1 / f = ${F.si(1 / v.f, 's')}`],
+      after: (v) => [`Timer-noten og databogen: f = f_cpu / (N · 2 · TOP) = ${hz(v.fcpu)} / (2 · ${v.N} · ${v.top}) = ${F.si(v.fcpu / (2 * v.N * v.top), 'Hz')}`, `Periode: 1 / f = ${F.si(1 / v.f, 's')}`],
     },
     {
       id: 'duty-non',
@@ -224,7 +224,7 @@
       example: { D: '25', ocr: '64', top: '256' },
       notes: ['Databogen skriver Fast PWM-duty som (OCR+1)/(TOP+1). Slides bruger OCR/TOP. Forskellen er lille ved stor TOP.'],
       check: (v, w) => (v.ocr > v.top ? w.push(`OCR (${v.ocr}) > TOP (${v.top}): benet er højt hele perioden, duty = 100 %.`) : 0),
-      after: (v) => [`Gennemsnitsspænding ved 5 V = D · 5 V = ${F.si(Math.min(1, v.D) * 5, 'V')}`],
+      after: (v) => [`Gennemsnitsspænding ved 5 V: D · 5 V = ${F.si(Math.min(1, v.D) * 5, 'V')}`],
     },
     {
       id: 'duty-inv',
@@ -279,11 +279,11 @@
         if (unknown === 'ubrr') {
           const actual = v.fcpu / (16 * (v.ubrr + 1));
           const err = (actual / raw.baud - 1) * 100;
-          out.push(`Faktisk baud = f_cpu / (16 · (UBRR + 1)) = ${hz(v.fcpu)} / (16 · ${v.ubrr + 1}) = ${F.num(actual)} baud`);
-          out.push(`Baud-fejl = (faktisk / ønsket − 1) · 100 % = ${F.pct(err / 100)}`);
+          out.push(`Faktisk baud: f_cpu / (16 · (UBRR + 1)) = ${hz(v.fcpu)} / (16 · ${v.ubrr + 1}) = ${F.num(actual)} baud`);
+          out.push(`Baud-fejl: (faktisk / ønsket − 1) · 100 % = ${F.pct(err / 100)}`);
           if (Math.abs(err) > 2) out.warn = `Baud-fejlen er ${F.pct(err / 100)}. Databogen anbefaler under ca. ±2 %, ellers risikerer du forkerte tegn.`;
         }
-        if (Number.isInteger(v.ubrr) && v.ubrr >= 0) out.push(`UBRRnH = ${v.ubrr >> 8} (${F.hex(v.ubrr >> 8, 2)}), UBRRnL = ${v.ubrr & 255} (${F.hex(v.ubrr & 255, 2)})`);
+        if (Number.isInteger(v.ubrr) && v.ubrr >= 0) out.push(`Registre: UBRRnH (høj byte) får ${v.ubrr >> 8} (${F.hex(v.ubrr >> 8, 2)}), UBRRnL (lav byte) får ${v.ubrr & 255} (${F.hex(v.ubrr & 255, 2)})`);
         return out;
       },
     },
@@ -308,7 +308,7 @@
       unknown: 't',
       defaults: { nb: '10', baud: '9600' },
       example: { t: '1 ms', nb: '10', baud: '10000' },
-      after: (v) => [`Bit-tid = 1 / baud = ${F.si(1 / v.baud, 's')}; tegn pr. sekund = baud / bits = ${F.num(v.baud / v.nb)}`],
+      after: (v) => [`Bit-tid: 1 / baud = ${F.si(1 / v.baud, 's')}`, `Tegn pr. sekund: baud / bits = ${F.num(v.baud / v.nb)}`],
     },
     {
       id: 'adc-lsb',
@@ -395,7 +395,7 @@
       unknown: 't',
       defaults: { fadc: '125 kHz' },
       example: { t: '104 µs', fadc: '125 kHz' },
-      after: (v) => [`Første konvertering: 25 / f_ADC = ${F.si(25 / v.fadc, 's')}; konverteringer pr. sekund ≈ f_ADC / 13 = ${F.num(v.fadc / 13)}`],
+      after: (v) => [`Første konvertering: 25 / f_ADC = ${F.si(25 / v.fadc, 's')}`, `Konverteringer pr. sekund: f_ADC / 13 = ${F.num(v.fadc / 13)}`],
     },
     {
       id: 'cyc-time',
@@ -461,6 +461,7 @@
   // The result as shown in the result box.
   function fmtResult(def, x) {
     if (def.kind === 'q') return F.si(x, def.unit);
+    if ((isInt(def.kind) || isPresc(def.kind)) && Number.isInteger(x)) return String(x);
     if (def.kind === 'pct') return F.pct(x);
     if (def.unit === 'baud') return `${F.num(x)} baud`;
     return F.num(x, { maxDecimals: 4 });
@@ -550,7 +551,7 @@
         const pick = rows.find((r) => r.value <= 200e3);
         if (!pick) return { ok: false, error: 'Ingen ADC-prescaler giver højst 200 kHz ved denne f_cpu.' };
         v[autoVar] = pick.N;
-        steps.push(`P = auto: mindste prescaler der giver højst 200 kHz er P = ${pick.N}`);
+        steps.push(`Automatisk prescaler: mindste P der giver højst 200 kHz er P = ${pick.N}`);
       } else {
         if (unknown !== f.reg) {
           return { ok: false, error: `N = auto vælger kun selv, når du finder ${f.reg ? f.vars[f.reg].sym : 'registerværdien'}. Vælg en prescaler.` };
@@ -564,7 +565,7 @@
         const pick = rows.find((r) => r.fits);
         if (!pick) return { ok: false, error: `Ingen prescaler får ${udef.sym} til at passe i 0–${max}. ${f.vars.T ? 'Tiden er for lang til denne timer: brug en 16-bit timer eller tæl flere overflows.' : 'Prøv en 16-bit timer.'}` };
         v[autoVar] = pick.N;
-        steps.push(`N = auto: mindste prescaler hvor ${udef.sym} passer i 0–${max} er N = ${pick.N}`);
+        steps.push(`Automatisk prescaler: mindste N hvor ${udef.sym} passer i 0–${max} er N = ${pick.N}`);
       }
     }
 
@@ -585,7 +586,7 @@
     if (isInt(udef.kind)) {
       value = Math.round(exact);
       rounded = value !== exact;
-      steps.push(`${head} = ${subst} = ${F.num(exact, { maxDecimals: 4 })}`);
+      steps.push(`${head} = ${subst} = ${F.num(exact, { maxDecimals: 4, group: false })}`);
       if (rounded) steps.push(`Afrundet: ${udef.sym} = ${value}`);
     } else {
       steps.push(`${head} = ${subst} = ${fmtValue(udef, exact)}`);

@@ -259,21 +259,36 @@ async function main() {
     // formulas are MathML now: compare their text without any whitespace
     const resultFlat = String.raw`return document.querySelector('.results').textContent.replace(/[\s\u00a0\u2009]/g, '')`;
     const flat = (x) => x.replace(/[\s\u00a0\u2009]/g, '');
+    // Formler: values typed straight into the formula cards
+    const fxRes = (id) => `return document.querySelector('[data-card=${id}] [data-res]').textContent.replace(/\\u00a0/g, ' ')`;
+    const fxSet = (id, k, v) => `{ const e = document.querySelector('[data-card=${id}] [data-in=${k}]'); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }`;
     await go('#/lommeregner/normal');
-    check((await evaluate(resultFlat)).includes(flat('256 − 250 = 6')), 'Normal: 1 ms, Timer 0, N=64 → 6');
-    await evaluate(setField('timer', '1'));
-    await evaluate(setField('N', '256'));
-    await evaluate(setField('T', '0,5 s'));
-    check((await evaluate(resultText)).includes('34286'), 'Normal: 0,5 s, Timer 1, N=256 → 34286');
-    await go('#/lommeregner/ctc');
-    check((await evaluate(resultFlat)).includes(flat('125 − 1 = 124')), 'CTC: 1 kHz på ben → 124');
-    await go('#/lommeregner/pwm');
-    check((await evaluate(resultText)).includes('976,56'), 'PWM: 976,56 Hz');
-    await go('#/lommeregner/uart');
-    check((await evaluate(resultText)).includes('103'), 'UART: 9600 @ 16 MHz → 103');
-    await go('#/lommeregner/adc');
-    const adcText = await evaluate(resultText);
-    check(adcText.includes('125') && adcText.includes('104'), 'ADC: 125 kHz og 104 µs');
+    await sleep(150);
+    check((await evaluate('return location.hash')) === '#/formler/normal', 'gammelt link #/lommeregner/normal åbner formlen');
+    check((await evaluate("return document.querySelectorAll('.fx-card').length")) >= 15 && (await evaluate("return document.querySelectorAll('.fx-card input[data-in]').length")) > 20, 'Formler: kort med inputfelter i formlerne');
+    check((await evaluate(fxRes('normal'))) === '6' && (await evaluate("return document.querySelector('[data-card=normal] [data-in=N] option[value=auto]').textContent")) === 'auto → 64', 'Normal: 1 ms, auto prescaler → N = 64, x = 6');
+    await shotEach('fx-normal', '[data-card=normal]');
+    await evaluate("{ const s = document.querySelector('[data-card=normal] [data-timer]'); s.value = '1'; s.dispatchEvent(new Event('change', { bubbles: true })); }");
+    await evaluate(fxSet('normal', 'N', '256') + fxSet('normal', 'T', '0,5 s'));
+    check((await evaluate(fxRes('normal'))) === '34286' && (await evaluate("return document.querySelector('[data-card=normal] [data-max]').textContent")) === '65535', 'Normal: 0,5 s, Timer 1, N=256 → 34286 (MAX følger timeren)');
+    check((await evaluate("return document.querySelector('[data-card=normal] .fx-out').textContent.replace(/[\\s\\u00a0\\u2009]/g, '')")).includes(flat('65535 + 1 − 500 ms · 16 000 000 Hz')) && (await evaluate("return document.querySelector('[data-card=normal] .fx-out').textContent")).includes('34286'), 'Normal: mellemregning med tallene sat ind');
+    check((await evaluate(fxRes('ctc-pin'))) === '124', 'CTC: 1 kHz på ben → 124');
+    await evaluate("document.querySelector('[data-card=ctc-pin] [data-pick=f]').click();");
+    check((await evaluate("return document.querySelector('[data-card=ctc-pin] [data-in=ocr]').value")) === '124' && (await evaluate(fxRes('ctc-pin'))) === '1 kHz', 'CTC: klik på f_OC finder frekvensen, OCR = 124 bliver input');
+    await evaluate("document.querySelector('[data-card=ctc-pin] input[type=radio][value=ocr]').click();");
+    check((await evaluate(fxRes('ctc-pin'))) === '124', 'CTC: Find-kolonnen skifter tilbage');
+    check(await evaluate("return document.querySelector('[data-card=ctc-pin] details svg') !== null && document.querySelector('[data-card=ctc-pin]').textContent.includes('OCR0A')"), 'CTC: graf og C-kode');
+    check((await evaluate(fxRes('pwm-fast'))).includes('976,56'), 'PWM: 976,56 Hz');
+    check((await evaluate(fxRes('ubrr'))) === '103', 'UART: 9600 @ 16 MHz → 103');
+    check((await evaluate(fxRes('adc-clock'))) === '125 kHz' && (await evaluate(fxRes('adc-conv'))) === '104 µs', 'ADC: 125 kHz og 104 µs');
+    await evaluate("{ const e = document.getElementById('fx-search'); e.value = 'baud'; e.dispatchEvent(new Event('input')); }");
+    check(await evaluate("const v = [...document.querySelectorAll('[data-card]')].filter(e => !e.hidden).map(e => e.dataset.card); return v.includes('ubrr') && !v.includes('normal')"), 'Formler: søgning "baud" viser kun UART');
+    await shot('formler-search');
+    await evaluate("{ const e = document.getElementById('fx-search'); e.value = ''; e.dispatchEvent(new Event('input')); } document.querySelector('.fx-chips [data-topic=adc]').click();");
+    check(await evaluate("return [...document.querySelectorAll('[data-card]')].filter(e => !e.hidden).every(e => APP.formulaView && MSYS.formulas.BY_ID[e.dataset.card].topic === 'adc')"), 'Formler: emne-knap ADC');
+    await evaluate("document.querySelector('.fx-chips [data-topic=\"\"]').click();");
+    await go('#/formler/ctc-pin');
+    await shotEach('formula', '[data-card=ctc-pin]');
     await go('#/lommeregner/cykler');
     await evaluate("document.querySelector('[data-preset=s105]').click();");
     await sleep(50);
@@ -388,12 +403,12 @@ async function main() {
     check(await evaluate("return !!document.querySelector('.button-help') && document.querySelector('.button-help').innerText.includes('SW0–SW7 (PORTA)')"), 'knap-hjælpetekst vises efter svar');
     await go('#/lektion/REF/ovelser');
     check(await evaluate("return document.body.innerText.includes('Spørgsmål 1 af 24')"), 'REF har 24 øvelser');
-    await go('#/lommeregner/pwm');
-    check(await evaluate("return [...document.querySelectorAll('input[name=pol]')].map(i => i.parentElement.textContent).join('|').includes('Inverterende (COM = 11): duty = 1 − OCR/TOP')"), 'PWM: vælger ikke-inverterende/inverterende');
-    await evaluate(`{ const r = document.querySelector('input[name=pol][value=inv]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }`);
-    check((await evaluate(resultText)).includes('74,9'), 'PWM: inverterende giver 1 − 64/255 = 74,9 %');
-    await evaluate(`{ const r = document.querySelector('input[name=kind][value=phase]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }`);
-    const pc = await evaluate(resultText);
+    await go('#/formler');
+    check(await evaluate("return document.querySelector('[data-card=duty-inv] .fx-head').textContent.includes('inverterende (COM = 11)') && document.querySelector('[data-card=duty-non] .fx-head').textContent.includes('ikke-inverterende (COM = 10)')"), 'PWM: formler for ikke-inverterende og inverterende');
+    await evaluate("document.querySelector('[data-card=duty-inv] [data-pick=D]').click();");
+    await evaluate("{ const e = document.querySelector('[data-card=duty-inv] [data-in=ocr]'); e.value = '64'; e.dispatchEvent(new Event('input', { bubbles: true })); }");
+    check((await evaluate("return document.querySelector('[data-card=duty-inv] [data-res]').textContent")).includes('74,9'), 'PWM: inverterende giver 1 − 64/255 = 74,9 %');
+    const pc = await evaluate("return document.querySelector('[data-card=pwm-phase]').textContent.replace(/\u00a0/g, ' ')");
     check(pc.includes('488,28') && pc.includes('490,2') && pc.includes('timer-note'), 'Phase Correct: begge formler vises (488,28 og 490,2 Hz)');
 
     console.log('Opslag');
@@ -419,16 +434,12 @@ async function main() {
     }
     check(figProblems.length === 0, 'figurer vises i noterne (11 lektioner, 15 figurer)', figProblems);
 
-    for (const slug of ['ctc', 'pwm']) {
-      await go(`#/lommeregner/${slug}`);
-      await sleep(100);
-      check(await evaluate("return !!document.querySelector('.results .note-fig svg') && !/NaN|undefined/.test(document.querySelector('.results .note-fig').innerHTML)"), `lommeregner ${slug}: graf vises`);
-      await shotEach(`calc-${slug}`, '.results .note-fig');
+    await go('#/formler');
+    for (const id of ['ctc-pin', 'ctc-match', 'pwm-fast', 'pwm-phase', 'duty-non', 'duty-inv']) {
+      await evaluate(`document.querySelectorAll('[data-card=${id}] details').forEach(d => d.open = true);`);
+      check(await evaluate(`const f = document.querySelector('[data-card=${id}] .note-fig'); return !!f && !!f.querySelector('svg') && !/NaN|undefined/.test(f.innerHTML)`), `formel ${id}: graf vises`);
+      await shotEach(`graph-${id}`, `[data-card=${id}] .note-fig`);
     }
-    await evaluate("const r = document.querySelector('input[name=kind][value=phase]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); r.dispatchEvent(new Event('input', { bubbles: true }));");
-    await sleep(100);
-    check(await evaluate("return !!document.querySelector('.results .note-fig svg')"), 'lommeregner pwm (phase correct): graf vises');
-    await shotEach('calc-pwm-phase', '.results .note-fig');
 
     console.log('Stack-visualiser');
     await go('#/stak');

@@ -46,7 +46,7 @@
     const lessonLinks = content.lessons
       .map((l) => `<a href="#/lektion/${encodeURIComponent(l.id)}/noter" data-lesson="${esc(l.id)}"><span class="sid">${esc(l.isAsm ? 'ASM' : l.id)}</span>${esc(l.shortTitle)}</a>`)
       .join('');
-    const calcLinks = calculators.CALCS.map((c) => `<a href="#/lommeregner/${c.slug}" data-calc="${c.slug}">${esc(c.title)}</a>`).join('');
+    const calcLinks = calculators.CALCS.map((c) => `<a href="${c.href || '#/lommeregner/' + c.slug}" data-calc="${c.slug}">${esc(c.slug === 'formler' ? 'Formler' : c.title)}</a>`).join('');
     const trainLinks = APP.training
       .groups()
       .map((gr) => gr.kinds.map((k) => `<a href="#/traening/${k.kind}" data-train="${k.kind}">${esc(k.title)}</a>`).join(''))
@@ -158,6 +158,9 @@
     } else if (parts[0] === 'lommeregner' && parts[1]) {
       setActive('calc', null, parts[1]);
       calculators.page(main, { slug: parts[1] });
+    } else if (parts[0] === 'formler') {
+      setActive('calc', null, 'formler');
+      APP.formulaView.page(main, { id: parts[1] });
     } else if (parts[0] === 'opslag') {
       setActive('ref');
       APP.reference.page(main);

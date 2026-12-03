@@ -46,13 +46,6 @@
     { v: 4, t: 'Timer 4 (16 bit)' },
     { v: 5, t: 'Timer 5 (16 bit)' },
   ];
-  function prescalerOptions(timer) {
-    return T.timerInfo(timer).prescalers.map((n) => ({ v: n, t: `N = ${n}` }));
-  }
-  function validN(timer, N, fallback) {
-    const list = T.timerInfo(timer).prescalers;
-    return list.includes(Number(N)) ? Number(N) : list.includes(fallback) ? fallback : list[0];
-  }
 
   // Parse helpers that collect Danish error messages.
   function parser() {
@@ -109,273 +102,17 @@
       <table class="bits"><tr><th>bit</th>${head.join('')}</tr><tr><th>værdi</th>${cells.join('')}</tr></table>`;
   }
 
-  // Live graph (CTC / PWM) drawn by APP.figures.timerGraph.
-  function ctcGraph(t, ocr, N, fcpu) {
-    if (!APP.figures || ocr == null || ocr < 0 || ocr > t.max) return '';
-    const tm = ((ocr + 1) * N) / fcpu;
-    return APP.figures.timerGraph({ kind: 'ctc', max: t.max, ocr, period: `match hver ${F.si(tm, 's')}`, pinPeriod: `ben-periode = 2 · ${F.si(tm, 's')} = ${F.si(2 * tm, 's')}` });
-  }
-
   // ---------- calculator definitions ----------
+  // Timer, PWM, UART and ADC formulas live on the "Formler" page (views/formulas.js).
   const CALCS = [];
-
-  // 1. Normal mode
   CALCS.push({
-    slug: 'normal',
-    title: 'Normal mode (delay)',
-    desc: 'Startværdi i TCNTn for en ønsket tid, eller tid ud fra startværdi. Viser max tid og hvilke prescalere der passer.',
-    defaults: { timer: '0', fcpu: '16 MHz', N: '64', dir: 'time', T: '1 ms', x: '6' },
-    form(v) {
-      return (
-        select('timer', 'Timer', TIMER_OPTIONS, v.timer) +
-        text('fcpu', 'f_cpu', v.fcpu, 'fx 16 MHz eller 3,6864 MHz') +
-        select('N', 'Prescaler', prescalerOptions(v.timer), validN(v.timer, v.N, 64)) +
-        radios('dir', 'Beregn', [{ v: 'time', t: 'Tid → startværdi' }, { v: 'start', t: 'Startværdi → tid' }], v.dir) +
-        (v.dir === 'time' ? text('T', 'Ønsket tid T', v.T, 'fx 1 ms, 500 µs, 2 s') : text('x', 'Startværdi x (TCNTn)', v.x, 'decimal, 0x… eller 0b…'))
-      );
-    },
-    compute(v) {
-      const P = parser();
-      const t = T.timerInfo(v.timer);
-      const N = validN(v.timer, v.N, 64);
-      const fcpu = P.q(v.fcpu, 'Hz', 'f_cpu');
-      if (v.dir === 'time') {
-        const time = P.q(v.T, 's', 'Tid');
-        if (P.errors.length) return errorBox(P.errors);
-        const r = M.normal.normalFromTime({ fcpu, N, bits: t.bits, T: time, prescalers: t.prescalers });
-        if (!r.ok) return errorBox([r.error]);
-        const val = r.values;
-        const summary =
-          (val.x != null
-            ? stat(`TCNT${t.n} = x`, `${val.x}`, true) + stat('hex', val.xHex) + stat('binær', md.codeHtml(F.binGroup(val.x, t.bits))) + stat('Faktisk tid', F.si(val.actualT, 's'))
-            : stat('x', 'passer ikke', true)) + stat('Max tid (x = 0)', F.si(val.maxT, 's'));
-        const table = `<div class="panel"><strong>Prescalere for ${esc(F.si(time, 's'))} på Timer ${t.n}</strong><table class="data"><tr><th>N</th><th>Trin</th><th>Passer i ${t.bits === 8 ? 256 : 65536}?</th><th>x</th></tr>${val.prescalerTable
-          .map((row) => `<tr class="${row.fits ? 'fit' : ''} ${row.N === N ? 'pick' : ''}"><td>${row.N}</td><td>${F.num(row.stepsExact)}</td><td>${row.fits ? (row.exact ? 'ja' : 'ja (afrundet)') : 'nej'}</td><td>${row.fits ? (t.bits === 8 ? 256 : 65536) - row.steps : '–'}</td></tr>`)
-          .join('')}</table><span class="small muted">Mindste prescaler der passer giver bedst opløsning.</span></div>`;
-        let code = '';
-        if (val.x != null) {
-          const regs = M.reghelper.buildRegisters({ timer: t.n, mode: 0, cs: N, com: {} });
-          code = codeBox(`TCNT${t.n}  = ${val.x};            // ${val.xHex}\nTCCR${t.n}A = 0b00000000;     // Normal mode\nTCCR${t.n}B = ${F.binC(regs.values.tccrB, 8)};     // prescaler ${N}`, 'Kode (som i noterne)');
-        }
-        return resultBlock(r, summary, table + code);
-      }
-      const x = P.reg(v.x, 'Startværdi');
-      if (P.errors.length) return errorBox(P.errors);
-      const r = M.normal.normalFromStart({ fcpu, N, bits: t.bits, x });
-      if (!r.ok) return errorBox([r.error]);
-      return resultBlock(r, stat('Tid til overflow', F.si(r.values.T, 's'), true) + stat('Tid pr. trin', F.si(r.values.tick, 's')) + stat('Max tid', F.si(r.values.maxT, 's')));
-    },
+    slug: 'formler',
+    href: '#/formler',
+    title: 'Formler (timer, PWM, UART, ADC, cyklusser)',
+    desc: 'Alle formlerne med søgning. Skriv tallene direkte i formlen og vælg, hvad du vil finde. Automatisk prescaler, mellemregning, graf og C-kode.',
   });
 
-  // 2. CTC
-  CALCS.push({
-    slug: 'ctc',
-    title: 'CTC mode (frekvens / OCR)',
-    desc: 'Match- og ben-frekvens ud fra OCR, eller OCR ud fra ønsket frekvens. Foreslår mindste prescaler.',
-    defaults: { timer: '0', fcpu: '16 MHz', N: '64', dir: 'freq', target: 'pin', f: '1 kHz', ocr: '249' },
-    form(v) {
-      return (
-        select('timer', 'Timer', TIMER_OPTIONS, v.timer) +
-        text('fcpu', 'f_cpu', v.fcpu) +
-        select('N', 'Prescaler', prescalerOptions(v.timer), validN(v.timer, v.N, 64)) +
-        radios('dir', 'Beregn', [{ v: 'freq', t: 'Frekvens → OCR' }, { v: 'ocr', t: 'OCR → frekvens' }], v.dir) +
-        (v.dir === 'freq'
-          ? radios('target', 'Frekvensen er', [{ v: 'pin', t: 'på benet (toggle)' }, { v: 'match', t: 'match / interrupt' }], v.target) + text('f', 'Ønsket frekvens', v.f, 'fx 1 kHz, 440 Hz. Brug match for et 1 ms-tick (1 kHz).')
-          : text('ocr', 'OCRnA (TOP)', v.ocr, 'decimal, 0x… eller 0b…'))
-      );
-    },
-    compute(v) {
-      const P = parser();
-      const t = T.timerInfo(v.timer);
-      const N = validN(v.timer, v.N, 64);
-      const fcpu = P.q(v.fcpu, 'Hz', 'f_cpu');
-      const ctcMode = t.bits === 8 ? 2 : 4;
-      if (v.dir === 'freq') {
-        const f = P.q(v.f, 'Hz', 'Frekvens');
-        if (P.errors.length) return errorBox(P.errors);
-        const r = M.ctc.ctcOcrFromFrequency({ fcpu, N, f, bits: t.bits, target: v.target, prescalers: t.prescalers });
-        if (!r.ok) return errorBox([r.error]);
-        const val = r.values;
-        const summary = stat(`OCR${t.n}A`, `${val.ocr}`, true) + stat('Faktisk frekvens', F.si(val.actualF, 'Hz')) + stat('Afvigelse', F.pct(val.errorPct / 100)) + stat('Mindste N der passer', val.smallestN != null ? String(val.smallestN) : '–');
-        const table = `<div class="panel"><strong>Prescalere</strong><table class="data"><tr><th>N</th><th>OCR (præcis)</th><th>OCR</th><th>Passer i ${t.bits} bit?</th></tr>${val.prescalerTable
-          .map((row) => `<tr class="${row.fits ? 'fit' : ''} ${row.N === N ? 'pick' : ''}"><td>${row.N}</td><td>${F.num(row.ocrExact)}</td><td>${row.ocr}</td><td>${row.fits ? (row.exact ? 'ja' : 'ja (afrundet)') : 'nej'}</td></tr>`)
-          .join('')}</table></div>`;
-        let code = '';
-        if (val.ocr >= 0 && val.ocr <= t.max) {
-          const regs = M.reghelper.buildRegisters({ timer: t.n, mode: ctcMode, cs: N, com: v.target === 'pin' ? { A: 1 } : {} });
-          code = codeBox(
-            (v.target === 'pin' ? `DDR${t.pins.A[1]} |= (1<<${t.pins.A[2]});   // OC${t.n}A = ${t.pins.A} som udgang\n` : '') +
-              `TCCR${t.n}A = ${F.binC(regs.values.tccrA, 8)};\nTCCR${t.n}B = ${F.binC(regs.values.tccrB, 8)};\nOCR${t.n}A  = ${val.ocr};`,
-            `Kode (CTC mode ${ctcMode}${v.target === 'pin' ? ', toggle OC' + t.n + 'A' : ''})`
-          );
-        }
-        return resultBlock(r, summary, ctcGraph(t, val.ocr, N, fcpu) + table + code);
-      }
-      const ocr = P.reg(v.ocr, 'OCR');
-      if (P.errors.length) return errorBox(P.errors);
-      const r = M.ctc.ctcFromOcr({ fcpu, N, ocr, bits: t.bits });
-      if (!r.ok) return errorBox([r.error]);
-      return resultBlock(r, stat('f_match (interrupt)', F.si(r.values.fMatch, 'Hz'), true) + stat('Tid mellem matches', F.si(r.values.tMatch, 's')) + stat('f på ben (toggle)', F.si(r.values.fPin, 'Hz')), ctcGraph(t, ocr, N, fcpu));
-    },
-  });
-
-  // 3. PWM
-  CALCS.push({
-    slug: 'pwm',
-    title: 'PWM (frekvens og duty)',
-    desc: 'Fast og Phase Correct PWM med slidens formler, duty for non-inverting/inverting og OCR for ønsket duty.',
-    defaults: { timer: '0', fcpu: '16 MHz', N: '64', kind: 'fast', top: '255', topCustom: '', ocr: '64', pol: 'non', duty: '25' },
-    form(v) {
-      const t = T.timerInfo(v.timer);
-      const tops = t.bits === 8 ? [{ v: '255', t: '255 (0xFF), mode 1/3' }, { v: 'custom', t: 'OCRnA (mode 5/7)' }] : [{ v: '255', t: '255 (8 bit)' }, { v: '511', t: '511 (9 bit)' }, { v: '1023', t: '1023 (10 bit)' }, { v: 'custom', t: 'ICRn / OCRnA (anden TOP)' }];
-      const topVal = tops.some((o) => o.v === v.top) ? v.top : '255';
-      return (
-        select('timer', 'Timer', TIMER_OPTIONS, v.timer) +
-        text('fcpu', 'f_cpu', v.fcpu) +
-        select('N', 'Prescaler', prescalerOptions(v.timer), validN(v.timer, v.N, 64)) +
-        radios('kind', 'Type', [{ v: 'fast', t: 'Fast PWM' }, { v: 'phase', t: 'Phase Correct' }], v.kind) +
-        select('top', 'TOP', tops, topVal) +
-        (topVal === 'custom' ? text('topCustom', 'TOP-værdi', v.topCustom, 'værdien i OCRnA eller ICRn') : '') +
-        text('ocr', 'OCRnx (compare-værdi)', v.ocr, 'tom = kun frekvens') +
-        radios('pol', 'Benets polaritet (COMnx1:0)', [{ v: 'non', t: 'Ikke-inverterende (COM = 10): duty = OCR/TOP' }, { v: 'inv', t: 'Inverterende (COM = 11): duty = 1 − OCR/TOP' }], v.pol) +
-        text('duty', 'Ønsket duty i % (giver OCR)', v.duty, 'tom = spring over')
-      );
-    },
-    compute(v) {
-      const P = parser();
-      const t = T.timerInfo(v.timer);
-      const N = validN(v.timer, v.N, 64);
-      const fcpu = P.q(v.fcpu, 'Hz', 'f_cpu');
-      const topSel = v.top || '255';
-      const top = topSel === 'custom' ? P.reg(v.topCustom, 'TOP') : Number(topSel);
-      const ocr = String(v.ocr || '').trim() ? P.reg(v.ocr, 'OCR') : null;
-      const duty = String(v.duty || '').trim() ? P.num(v.duty, 'Duty') : null;
-      if (P.errors.length) return errorBox(P.errors);
-      const inverting = v.pol === 'inv';
-      const r = M.pwm.pwm({ fcpu, N, top, ocr, kind: v.kind, inverting, bits: t.bits });
-      if (!r.ok) return errorBox([r.error]);
-      const val = r.values;
-      let summary =
-        v.kind === 'phase'
-          ? stat('Frekvens (slides, N·2·(TOP+1))', F.si(val.f, 'Hz'), true) + stat('Frekvens (timer-note/databog, N·2·TOP)', F.si(val.fDatasheet, 'Hz'), true)
-          : stat('PWM-frekvens', F.si(val.f, 'Hz'), true);
-      summary += stat('Periode', F.si(val.period, 's'));
-      if (val.duty != null) summary += stat('Duty', F.pct(val.duty)) + stat('Gennemsnit (5 V)', F.si(val.vAvg, 'V'));
-      let extra = val.duty != null && APP.figures ? APP.figures.timerGraph({ kind: v.kind, top, ocr, inverting, period: F.si(val.period, 's') }) : '';
-      if (duty != null) {
-        const d = M.pwm.ocrForDuty({ top, duty: duty / 100, inverting });
-        extra += d.ok
-          ? `<div class="panel"><strong>OCR for ${esc(F.num(duty))} % duty</strong><ol class="steps">${d.steps.map((s) => `<li>${APP.math.step(s)}</li>`).join('')}</ol><div class="summary">${stat('OCR', String(d.values.ocr), true)}</div></div>`
-          : errorBox([d.error]);
-      }
-      return resultBlock(r, summary, extra);
-    },
-  });
-
-  // 4. UART
-  CALCS.push({
-    slug: 'uart',
-    title: 'UART (UBRR og baud)',
-    desc: 'UBRR ud fra baud rate (med baud-fejl), baud ud fra UBRR eller UBRRH/UBRRL, og tid pr. tegn.',
-    defaults: { fcpu: '16 MHz', dir: 'baud', baud: '9600', ubrrMode: 'single', ubrr: '103', ubrrH: '2', ubrrL: '255', dataBits: '8', parity: 'none', stopBits: '1' },
-    form(v) {
-      return (
-        text('fcpu', 'f_cpu', v.fcpu, '3,6864 MHz giver 0 % fejl for standard baud rates') +
-        radios('dir', 'Beregn', [{ v: 'baud', t: 'Baud → UBRR' }, { v: 'ubrr', t: 'UBRR → baud' }], v.dir) +
-        (v.dir === 'baud'
-          ? text('baud', 'Baud rate', v.baud, '300, 1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200')
-          : radios('ubrrMode', 'UBRR angives som', [{ v: 'single', t: 'UBRRn' }, { v: 'hl', t: 'UBRRnH + UBRRnL' }], v.ubrrMode) +
-            (v.ubrrMode === 'hl' ? `<div class="row2">${text('ubrrH', 'UBRRnH', v.ubrrH)}${text('ubrrL', 'UBRRnL', v.ubrrL)}</div>` : text('ubrr', 'UBRRn', v.ubrr))) +
-        `<fieldset><legend>Frameformat (tid pr. tegn)</legend><div class="row3">${select('dataBits', 'Databit', [5, 6, 7, 8, 9].map((n) => ({ v: n, t: String(n) })), v.dataBits)}${select(
-          'parity',
-          'Paritet',
-          [{ v: 'none', t: 'ingen' }, { v: 'even', t: 'even' }, { v: 'odd', t: 'odd' }],
-          v.parity
-        )}${select('stopBits', 'Stopbit', [{ v: 1, t: '1' }, { v: 2, t: '2' }], v.stopBits)}</div></fieldset>`
-      );
-    },
-    compute(v) {
-      const P = parser();
-      const fcpu = P.q(v.fcpu, 'Hz', 'f_cpu');
-      let r;
-      let baud;
-      if (v.dir === 'baud') {
-        baud = P.num(v.baud, 'Baud rate');
-        if (P.errors.length) return errorBox(P.errors);
-        r = M.uart.ubrrFromBaud({ fcpu, baud });
-      } else {
-        if (v.ubrrMode === 'hl') {
-          const H = P.reg(v.ubrrH, 'UBRRH');
-          const L = P.reg(v.ubrrL, 'UBRRL');
-          if (P.errors.length) return errorBox(P.errors);
-          r = M.uart.baudFromUbrr({ fcpu, ubrrH: H, ubrrL: L });
-        } else {
-          const u = P.reg(v.ubrr, 'UBRR');
-          if (P.errors.length) return errorBox(P.errors);
-          r = M.uart.baudFromUbrr({ fcpu, ubrr: u });
-        }
-        if (r.ok) baud = r.values.baud;
-      }
-      if (!r.ok) return errorBox([r.error]);
-      const summary =
-        v.dir === 'baud'
-          ? stat('UBRR', String(r.values.ubrr), true) + stat('Faktisk baud', F.num(r.values.actualBaud)) + stat('Baud-fejl', F.pct(r.values.errorPct / 100))
-          : stat('Baud rate', F.num(r.values.baud), true) + stat('UBRR', String(r.values.ubrr));
-      const frame = M.uart.frameTime({ baud, dataBits: Number(v.dataBits), parity: v.parity, stopBits: Number(v.stopBits) });
-      const frameHtml = frame.ok
-        ? `<div class="panel"><strong>Tid pr. tegn</strong><div class="summary" style="margin-top:8px">${stat('Bits pr. tegn', String(frame.values.bitsPerChar))}${stat('Bit-tid', F.si(frame.values.bitTime, 's'))}${stat('Tegn-tid', F.si(frame.values.charTime, 's'), true)}</div><ol class="steps">${frame.steps
-            .map((s) => `<li>${APP.math.step(s)}</li>`)
-            .join('')}</ol></div>`
-        : '';
-      return resultBlock(r, summary, frameHtml);
-    },
-  });
-
-  // 5. ADC
-  CALCS.push({
-    slug: 'adc',
-    title: 'ADC (opløsning, værdi, clock)',
-    desc: 'Opløsning, V_in ↔ ADC-værdi med notens formel, ADC-clock (50–200 kHz) og konverteringstid.',
-    defaults: { vref: '5 V', bits: '10', vin: '2,5 V', n: '512', fcpu: '16 MHz', prescaler: '128' },
-    form(v) {
-      return (
-        `<div class="row2">${text('vref', 'V_ref', v.vref)}${text('bits', 'Antal bit', v.bits, 'Mega2560: 10')}</div>` +
-        text('vin', 'V_in → ADC-værdi', v.vin) +
-        text('n', 'ADC-værdi → V_in', v.n) +
-        text('fcpu', 'f_cpu', v.fcpu) +
-        select('prescaler', 'ADC-prescaler (ADPS2:0)', M.adc.ADPS.slice(1).map((p, i) => ({ v: p, t: `${p}  (${(i + 1).toString(2).padStart(3, '0')})` })), v.prescaler)
-      );
-    },
-    compute(v) {
-      const P = parser();
-      const vref = P.q(v.vref, 'V', 'V_ref');
-      const bits = P.num(v.bits, 'Antal bit');
-      const vin = String(v.vin || '').trim() ? P.q(v.vin, 'V', 'V_in') : null;
-      const n = String(v.n || '').trim() ? P.reg(v.n, 'ADC-værdi') : null;
-      const fcpu = P.q(v.fcpu, 'Hz', 'f_cpu');
-      if (P.errors.length) return errorBox(P.errors);
-      const res = M.adc.resolution({ vref, bits });
-      let html = resultBlock(res, stat('1 LSB', F.si(res.values ? res.values.lsb : 0, 'V'), true) + stat('Største værdi', String(2 ** bits - 1)), '', 'Opløsning');
-      if (vin != null) {
-        const r = M.adc.adcFromVoltage({ vin, vref, bits });
-        html += resultBlock(r, r.ok ? stat('ADC-værdi', String(r.values.n), true) + stat('hex', r.values.hex) : '', '', 'V_in → ADC-værdi');
-      }
-      if (n != null) {
-        const r = M.adc.voltageFromAdc({ n, vref, bits });
-        html += resultBlock(r, r.ok ? stat('V_in', F.si(r.values.vin, 'V'), true) : '', '', 'ADC-værdi → V_in');
-      }
-      const c = M.adc.adcClock({ fcpu, prescaler: Number(v.prescaler) });
-      const table = c.ok
-        ? `<div class="panel"><strong>Alle prescalere ved ${esc(F.si(fcpu, 'Hz'))}</strong><table class="data"><tr><th>ADPS2:0</th><th>Prescaler</th><th>f_ADC</th><th>50–200 kHz?</th></tr>${c.values.table
-            .map((row) => `<tr class="${row.inRange ? 'fit' : ''}"><td>${row.adps}</td><td>${row.prescaler}</td><td>${F.si(row.fAdc, 'Hz')}</td><td>${row.inRange ? 'ja' : 'nej'}</td></tr>`)
-            .join('')}</table></div>`
-        : '';
-      html += resultBlock(c, c.ok ? stat('f_ADC', F.si(c.values.fAdc, 'Hz'), true) + stat('Konvertering', F.si(c.values.tConv, 's')) + stat('Første', F.si(c.values.tFirst, 's')) : '', table, 'ADC-clock og konverteringstid');
-      return html;
-    },
-  });
-
-  // 6. Cycle counter
+  // Cycle counter (nested loops)
   const CYCLE_PRESETS = {
     s70: { label: 'Enkelt løkke (L05-06 §6): 250', v: { fcpu: '16 MHz', setup: '1', tail: '0', bT: '2', bN: '1', loops: '1', c1: '50', b1: '3' } },
     s104: { label: 'Indlejret (slide 104): 5060', v: { fcpu: '16 MHz', setup: '1', tail: '0', bT: '2', bN: '1', loops: '2', c1: '50', b1: '3', c2: '20', pre2: '1', post2: '1' } },
@@ -437,7 +174,7 @@
     },
   });
 
-  // 7. Register helper
+  // Register helper
   function modeOptions(timer) {
     const t = T.timerInfo(timer);
     return t.modes.map((m) => {
@@ -497,7 +234,7 @@
     return opts.some((o) => String(o.v) === String(cs)) ? cs : String(opts[3] ? opts[3].v : opts[1].v);
   }
 
-  // 8. Read timer code
+  // Read timer code
   const DECODE_PRESETS = {
     l14: { label: 'L14: Timer 0 CTC, 1 kHz', v: { timer: '0', fcpu: '16 MHz', tccrA: '0b01000010', tccrB: '0b00000011', ocrA: '124', ocrB: '', ocrC: '', tcnt: '', icr: '' } },
     s391: { label: 'Slide 391: Timer 1 PWM', v: { timer: '1', fcpu: '16 MHz', tccrA: '0b11000011', tccrB: '0b00000001', ocrA: '512', ocrB: '', ocrC: '', tcnt: '', icr: '' } },
@@ -566,7 +303,7 @@
     },
   });
 
-  // 9. Number systems
+  // Number systems
   CALCS.push({
     slug: 'tal',
     title: 'Talsystemer (bin/hex/dec/BCD)',
@@ -594,7 +331,7 @@
     },
   });
 
-  // 10. Programmer calculator (own UI, see views/progcalc.js)
+  // Programmer calculator (own UI, see views/progcalc.js)
   CALCS.push({
     slug: 'programmer',
     title: 'Programmør-lommeregner',
@@ -605,12 +342,17 @@
   // ---------- pages ----------
   function index(main) {
     main.innerHTML = `
-      <h1>Timer-lommeregnere</h1>
+      <h1>Lommeregnere</h1>
       <p class="lead">Alle beregninger viser mellemregningen trin for trin med enheder, som i noterne. Felterne forstår dansk komma og enheder (fx <code>3,6864 MHz</code>, <code>500 µs</code>) og registerværdier som <code>0b0100 0010</code> eller <code>0x42</code>.</p>
-      <div class="grid">${CALCS.map((c) => `<a class="card" href="#/lommeregner/${c.slug}"><h3>${esc(c.title)}</h3><span class="small muted">${esc(c.desc)}</span></a>`).join('')}</div>`;
+      <div class="grid">${CALCS.map((c) => `<a class="card" href="${c.href || '#/lommeregner/' + c.slug}"><h3>${esc(c.title)}</h3><span class="small muted">${esc(c.desc)}</span></a>`).join('')}</div>`;
   }
 
+  const MOVED = { normal: 'normal', ctc: 'ctc-pin', pwm: 'pwm-fast', uart: 'ubrr', adc: 'adc-value' };
   function page(main, params) {
+    if (MOVED[params.slug]) {
+      location.replace('#/formler/' + MOVED[params.slug]);
+      return;
+    }
     const c = CALCS.find((x) => x.slug === params.slug);
     if (!c) return APP.pages.notFound(main);
     if (c.custom) {

@@ -422,3 +422,55 @@ svg.fg .fg-arrowhead { fill: var(--text); }
 .pc-hist .steps { margin: 6px 0 2px; font-size: 14px; }
 .pc-flag { font-family: var(--mono); font-size: 12px; padding: 0 5px; border-radius: 4px; background: var(--panel-2); color: var(--muted); }
 .pc-flag.on { background: var(--warn-soft); color: var(--warn); font-weight: 700; }
+
+/* ---------- Formler ---------- */
+.fx-tools { display: flex; gap: 12px; align-items: center; margin: 6px 0 10px; }
+.fx-tools input[type='search'] { flex: 1; max-width: 460px; padding: 8px 12px; font: inherit; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--text); }
+.fx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.fx-chips button { border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13.5px; cursor: pointer; }
+.fx-chips button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+.fx-topic h2 { margin-top: 26px; }
+.fx-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px 14px; margin: 12px 0; box-shadow: var(--shadow); scroll-margin-top: 64px; transition: box-shadow 0.3s; }
+.fx-card.flash { box-shadow: 0 0 0 3px var(--accent); }
+.fx-head { display: flex; align-items: baseline; gap: 8px; }
+.fx-head h3 { margin: 0; font-size: 17px; }
+.fx-anchor { color: var(--muted); text-decoration: none; font-weight: 600; }
+.fx-anchor:hover { color: var(--accent); }
+.fx-desc { margin: 2px 0 10px; }
+.fx-body { display: grid; grid-template-columns: minmax(240px, 330px) 1fr; gap: 18px; align-items: start; }
+@media (max-width: 980px) { .fx-body { grid-template-columns: 1fr; } }
+.fx-timer { display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.fx-timer select { font: inherit; font-weight: 400; padding: 3px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); }
+.fx-vt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.fx-vt th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 2px 4px; border-bottom: 1px solid var(--border); }
+.fx-vt td { padding: 5px 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.fx-vt tr.is-unk td { background: var(--accent-soft); }
+.fx-vt td:first-child { width: 2em; text-align: center; }
+.fx-vsym { font-family: 'Cambria Math', 'Times New Roman', serif; font-style: italic; font-size: 16px; white-space: nowrap; width: 4.2em; }
+.fx-formula { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 14px 12px; background: var(--panel-2); border-radius: 8px; font-size: 18px; overflow-x: auto; }
+.fx-row { display: inline-flex; align-items: flex-end; gap: 5px; }
+.fx-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; }
+.fx-num { padding: 0 4px 5px; border-bottom: 2px solid var(--text); display: inline-flex; align-items: flex-end; gap: 5px; }
+.fx-den { padding: 5px 4px 0; display: inline-flex; align-items: flex-end; gap: 5px; }
+.fx-paren { font-size: 1.5em; font-weight: 300; line-height: 1; padding-bottom: 2px; }
+.fx-lit, .fx-eq { font-family: 'Cambria Math', 'Times New Roman', serif; font-size: 20px; line-height: 1; padding-bottom: 7px; }
+.fx-formula > .fx-eq { padding-bottom: 0; }
+.fx-pow { display: inline-flex; align-items: flex-start; }
+.fx-sup { font-size: 0.8em; margin-top: -0.6em; margin-left: 2px; }
+.fx-slot { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; position: relative; }
+.fx-sym { background: none; border: 0; padding: 0 2px; font-family: 'Cambria Math', 'Times New Roman', serif; font-style: italic; font-size: 13.5px; color: var(--muted); cursor: pointer; line-height: 1.1; }
+.fx-sym:hover { color: var(--accent); text-decoration: underline; }
+.fx-slot.fixed .fx-sym { cursor: default; text-decoration: none; }
+.fx-slot input, .fx-slot select { font: inherit; font-size: 16px; font-family: var(--mono); min-width: 4.5em; width: 8em; field-sizing: content; max-width: 14em; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); text-align: center; }
+.fx-slot select { width: auto; }
+.fx-slot input:focus, .fx-slot select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.fx-fixed { font-family: var(--mono); font-size: 16px; padding: 4px 6px; border: 1px dashed var(--border); border-radius: 6px; color: var(--muted); }
+.fx-res { font-family: var(--mono); font-size: 16px; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: var(--ok-soft); color: var(--ok); border: 2px solid var(--ok); min-width: 3em; text-align: center; }
+.fx-res.bad { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.fx-slot.unk .fx-sym { color: var(--ok); font-weight: 700; }
+.fx-out { margin-top: 10px; }
+.fx-answer { font-size: 18px; margin-bottom: 6px; }
+.fx-answer strong { font-family: var(--mono); color: var(--ok); }
+.fx-more { margin: 6px 0; border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; background: var(--panel); }
+.fx-more > summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 2px 0; }
+.fx-more .steps { margin: 6px 0; }
