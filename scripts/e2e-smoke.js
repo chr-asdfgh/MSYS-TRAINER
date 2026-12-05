@@ -447,6 +447,10 @@ async function main() {
       await shotEach(`fig-${id}`, '.note-fig');
     }
     check(figProblems.length === 0, 'figurer vises i noterne (11 lektioner, 15 figurer)', figProblems);
+    await go('#/lektion/L08/noter');
+    check(await evaluate("const t = document.getElementById('main').innerText; return t.includes('To adresser til samme register') && t.includes('0x10B') && t.includes('register R5') && t.includes('PORTB+0x20')"), 'L08: forklaring af IN/OUT vs LDS/STS (data space, +0x20-fælden)');
+    await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('IN/OUT vs LDS/STS')); h.id = 'e2e-l08-3'; h.scrollIntoView();");
+    await shot('l08-section3');
 
     await go('#/formler');
     for (const id of ['ctc-pin', 'ctc-match', 'pwm-fast', 'pwm-phase', 'duty-non', 'duty-inv']) {

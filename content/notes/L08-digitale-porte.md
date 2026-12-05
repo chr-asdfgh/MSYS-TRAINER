@@ -36,6 +36,34 @@ OUT PORTB,R20     ; spejl til LED
 ## 3. IN/OUT vs LDS/STS
 `IN`/`OUT` virker kun for I/O-adresser 0x00–0x3F (1 cyklus). **Porte H, J, K, L ligger højere** → her skal bruges `LDS`/`STS` (2 cyklusser). (Slide 137.)
 
+**Hvorfor? To adresser til samme register [ny]**
+
+Alt i AVR'en har en adresse i ét stort **data space** (0x0000–0x21FF): arbejdsregistre, I/O-registre og SRAM. Portens register *er* en adresse i data space. Der bliver ikke gemt en kopi af porten nogen steder. De nederste 64 I/O-registre har **også** et kort nummer, I/O-adressen.
+
+| Data-adresse | Indhold | Instruktioner |
+|---|---|---|
+| 0x0000–0x001F | R0–R31 | registerinstruktioner |
+| 0x0020–0x005F | Standard I/O, fx PORTA–PORTG | `IN`/`OUT` med I/O-adresse 0x00–0x3F; `SBI`/`CBI`/`SBIC`/`SBIS` kun I/O 0x00–0x1F |
+| 0x0060–0x01FF | Udvidet I/O, fx PORTH–PORTL, TCCR1A/B, TIMSKn, UBRRn, ADCSRA | kun `LDS`/`STS` |
+| 0x0200–0x21FF | SRAM (variabler, stack) | `LDS`/`STS`, `LD`/`ST`, `PUSH`/`POP` |
+
+- **Data-adresse = I/O-adresse + 0x20**, fordi R0–R31 fylder de første 32 adresser. PORTB har I/O-adresse 0x05 og data-adresse 0x25.
+- `IN`/`OUT` gemmer et 6-bit I/O-nummer i selve instruktionen: 1 ord, **1 cyklus**, men kan kun nå 64 registre.
+- `LDS`/`STS` har en fuld 16-bit data-adresse med: 2 ord, **2 cyklusser**, men kan nå *hele* data space.
+- PORTH–PORTL ligger over 0x5F og har derfor **ingen** I/O-adresse: PINH = 0x100, DDRH = 0x101, PORTH = 0x102, …, PINL = 0x109, DDRL = 0x10A, PORTL = 0x10B.
+- PORTA–PORTG har I/O-adresser 0x00–0x14 (under 0x20), så `SBI`/`CBI` virker på dem.
+
+```
+OUT  0x05,R16      ; PORTB via I/O-adressen     (1 cyklus)
+STS  0x0025,R16    ; PORTB via data-adressen    (2 cyklusser) - samme register
+STS  0x010B,R16    ; PORTL: kun muligt med STS
+LDS  R16,0x0109    ; læs PINL
+```
+
+**Fælde [ny]:** I `m2560def.inc` er `PORTB` defineret som **I/O-adressen** 0x05, men `PORTL` som **data-adressen** 0x10B. `OUT PORTB,R16` og `STS PORTL,R16` er rigtige. Men `STS PORTB,R16` skriver til data-adresse 0x05, og det er **register R5**, ikke porten. Med `STS`/`LDS` på en standard-I/O skal man selv lægge 0x20 til: `STS PORTB+0x20,R16`.
+
+I C er det ligegyldigt: `PORTL = 0xFF;` virker, og compileren vælger selv `STS`.
+
 ## 4. Enkelt-bit instruktioner
 - `SBI P,b` / `CBI P,b` — sæt/nulstil bit i I/O-register, **kun I/O-adresser < 0x20**.
 - `SBIC P,b` — spring næste instruktion over **hvis bit = 0**
