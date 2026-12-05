@@ -57,6 +57,28 @@ Eksempel: 0x80 mod 0x01 er *større* unsigned (128 > 1), men *mindre* signed (�
 **Bogen (kap. 3 §8 og kap. 4 §1–2):** `JMP`, `CALL`, `LDS` og `STS` fylder **2 ord** (4 byte). Alt andet fylder 1 ord. Returadressen = adressen på CALL + 2 (RCALL: + 1). RJMP og RCALL når ±2K ord, JMP og CALL hele Flash.
 **Forslag:** én sætning i L07 §4. Appens stack-visualiser og stack-opgaver regner allerede sådan.
 
+## 7. SBRS/SBRC: skip på bit i et *register* (fra Quizlet-noten)
+**Hvor:** L08 forklarer kun `SBIC`/`SBIS` (bit i I/O-register 0x00–0x1F). `SBRS`/`SBRC` står ingen steder i noterne, men **spørgsmålsbanken bruger dem i 6 opgaver** (ASM: `LDS R17,UCSR0A` / `SBRS R17,5` / `RJMP W`).
+**Hvorfor væsentligt:** på Mega2560 ligger fx `UCSR0A` (0xC0) og Timer1-registrene uden for I/O-området, så `SBIS` kan ikke bruges. Man læser registeret med `LDS` og tester bitten med `SBRS`/`SBRC`. Det hænger direkte sammen med L08 §3 (IN/OUT vs LDS/STS).
+**Forslag:** to linjer + det lille eksempel i L08 ved SBIC/SBIS, og en henvisning fra L17-18 (vent på UDRE0/RXC0 i assembly).
+
+---
+
+## Quizlet-noten: resultat
+Sættet har 152 kort og bygger på samme bog (ATmega32). Ud over punkt 7 bekræfter det punkt 3 (RETI/vektortabel), 4 (BRLO/BRSH/BRLT/BRGE) og 5 (U2X). Resten er allerede dækket (SREG-flag, direktiver, stak, skift, C-typer, timere, TEMP, interrupts, UART-flag, ADC inkl. 25/13 cyklusser og ADLAR).
+
+**Pas på, hvis du øver med Quizlet-kortene.** De følger ATmega32, og nogle er forkerte for kurset:
+- "SP skal pege over 0x60": på Mega2560 starter SRAM ved **0x200**. Brug `RAMEND`.
+- "RESET nulstiller alle registre **og SRAM**": SRAM nulstilles ikke. Det gør I/O-registrene, fx DDR (derfor er alle ben input).
+- "Signed numbers: MSB er fortegn, resten er størrelse": det er *signed magnitude*. AVR bruger 2-komplement (L09 §2).
+- "Timer-registre ligger i I/O, brug IN/OUT": på Mega2560 ligger fx `TCCR1A`/`TCNT1` i extended I/O og kræver `LDS`/`STS`.
+- Registernavne uden nummer (`TCCR0`, `TIFR`, `UCSRA`, `SFIOR`) og "Timer0 har 4 modes" / "INT2 er kun kantstyret" gælder ATmega32. Mega2560 har `TCCR0A/B`, `TIFR0`, `UCSR0A` osv.
+- BRNE-kortet har en tastefejl: "if (Z = 1) then branch" skal være Z = 0.
+
+**Forbehold (ikke rettet):** Quizlet og L16 siger, at det tager 4 cyklusser at gå ind i en interrupt. Databogen for Mega2560 siger mindst **5** (22-bit PC = 3 byte på stakken), og RETI tager også 5. Det er samme sag som RET-bemærkningen i L05-06. Slides' tal bliver stående.
+
+**Ikke taget med (ikke i kurset):** EEPROM, makroer, checksum, IJMP/ICALL, BSET/BCLR, CBR, BST/BLD-detaljer, adresseringsformer, modem, parallel/seriel ADC-chips.
+
 ---
 
 ## Ikke taget med (bogen har det, men kurset ser ikke ud til at bruge det)
@@ -74,4 +96,4 @@ Talsystemer og 2-komplement, SREG-flag, direktiver (.EQU/.SET/.INCLUDE), delay-l
 
 ---
 
-**Sådan svarer du:** skriv hvilke numre (1–6) du vil have med. Til hvert nummer sætter jeg tilføjelsen ind som **[ny]** i noten, synkroniserer `content/` og retter appen, hvor det er nævnt.
+**Sådan svarer du:** skriv hvilke numre (1–7) du vil have med. Til hvert nummer sætter jeg tilføjelsen ind som **[ny]** i noten, synkroniserer `content/` og retter appen, hvor det er nævnt.
