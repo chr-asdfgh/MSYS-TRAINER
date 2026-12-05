@@ -38,6 +38,43 @@ Subtraktion i hardware: *tag 2-komplement af tallet, læg sammen, inverter carry
 | **Toggle** bit | `EOR` (XOR) | `LDI R17,0b10000000` / `EOR R16,R17` |
 Konstant-varianter: `ANDI`, `ORI`. Huskeregel: **AND nulstiller, OR sætter, EOR inverterer.**
 
+**Hvorfor? Kig på én bit ad gangen [ny]**
+
+AND, OR og EOR regner hver bitposition for sig: bit 0 med bit 0, bit 1 med bit 1 osv. Der er ingen mente mellem bits. Masken er derfor en "styrebit" for hver position:
+
+| | maskebit = 0 | maskebit = 1 |
+|---|---|---|
+| **AND** | x AND 0 = **0** → nulstil | x AND 1 = **x** → behold |
+| **OR** | x OR 0 = **x** → behold | x OR 1 = **1** → sæt |
+| **EOR** | x EOR 0 = **x** → behold | x EOR 1 = **ikke x** → inverter |
+
+- **AND giver kun 1, når *begge* bits er 1.** Et 0 i masken kan aldrig give 1, så den bit bliver 0. Et 1 i masken lader x bestemme: 1 AND 1 = 1, 0 AND 1 = 0.
+- **OR giver 1, når *mindst én* bit er 1.** Et 1 i masken giver altid 1. Et 0 i masken lader x bestemme.
+- **EOR giver 1, når bits er *forskellige*.** Mod 1 er 0 forskellig (→ 1) og 1 ens (→ 0), så x vendes. Mod 0 er resultatet bare x.
+
+Eksempler med samme R16 = `1011 0110` og en maske, der rammer den nederste nibble:
+```
+AND (nulstil bit 0-3)        OR (sæt bit 0-3)             EOR (inverter bit 0-3)
+  R16   = 1011 0110            R16   = 1011 0110            R16   = 1011 0110
+  maske = 1111 0000            maske = 0000 1111            maske = 0000 1111
+  AND   = 1011 0000            OR    = 1011 1111            EOR   = 1011 1001
+          ^^^^ ^^^^                    ^^^^ ^^^^                    ^^^^ ^^^^
+          |    maske 0 -> 0            |    maske 1 -> 1            |    maske 1 -> vendt
+          maske 1 -> kopieret          maske 0 -> kopieret          maske 0 -> kopieret
+```
+Den øverste nibble (`1011`) kommer uændret igennem alle tre, fordi masken dér er "behold" (1 for AND, 0 for OR og EOR). Kun de bits, masken peger på, ændres.
+
+Samme regel med én bit, som i tabellen ovenfor (bit 7):
+```
+  R16   = 1011 0110     R16   = 0011 0110     R16   = 1011 0110
+  maske = 0111 1111     maske = 1000 0000     maske = 1000 0000
+  AND   = 0011 0110     OR    = 1011 0110     EOR   = 0011 0110
+          ^ bit 7 -> 0          ^ bit 7 -> 1          ^ bit 7 vendt (1 -> 0)
+```
+**EOR to gange giver det oprindelige tal:** `1011 1001` EOR `0000 1111` = `1011 0110`. Derfor bruges EOR til at blinke en LED: samme instruktion tænder og slukker skiftevis.
+
+I C er det samme regel med operatorerne `&`, `|` og `^` (se L10 §7): `x &= ~(1<<7)` nulstiller, `x |= (1<<7)` sætter, `x ^= (1<<7)` inverterer.
+
 ## 6. Skift og rotation
 | Instruktion | Virkning |
 |---|---|
