@@ -72,11 +72,52 @@ Ved ISR-start er I = 0, så interrupts er blokeret. Vil man tillade interrupt i 
 ## 9. Resource-konflikt (assembly)
 Hvis hovedprogram og ISR bruger **samme register** (fx R20), ødelægger ISR'en hovedprogrammets værdi. Løsning 1: brug forskellige registre. **Løsning 2 (standard): context saving**: `PUSH` brugte registre først i ISR og `POP` dem før `RETI`. (SREG skal også gemmes, hvis ISR'en ændrer flag [ny].) C-compileren gør det automatisk for dig.
 
+## 9b. ISR i assembly: vektortabel, .ORG og RETI [ny]
+I C finder compileren selv vektoren ud fra navnet. I assembly skal du selv lægge et hop i **vektortabellen** i starten af Flash. På Mega2560 fylder hver vektor **2 ord** (plads til en `JMP`), så tabellen går fra 0x0000 til 0x0071. Brug navnene fra `m2560def.inc` (`INT0addr`, `OVF0addr`, `OC1Aaddr` …) i stedet for at regne adresserne ud.
+```
+.INCLUDE "m2560def.inc"
+.ORG 0x0000
+       JMP  MAIN           ; reset-vektor: spring forbi tabellen
+.ORG OVF0addr              ; 0x002E: Timer0 overflow
+       JMP  T0_OVF_ISR
+.ORG 0x0100                ; programmet ligger efter vektortabellen
+MAIN:  LDI  R16,HIGH(RAMEND)
+       OUT  SPH,R16        ; stacken SKAL sættes op (PC gemmes der)
+       LDI  R16,LOW(RAMEND)
+       OUT  SPL,R16
+       SER  R16
+       OUT  DDRB,R16       ; PORTB = udgange
+       LDI  R16,0b00000101
+       OUT  TCCR0B,R16     ; Normal mode, /1024
+       LDI  R16,1<<TOIE0
+       STS  TIMSK0,R16     ; lokal enable (TIMSK0 ligger i extended I/O → STS)
+       SEI                 ; global enable
+LOOP:  RJMP LOOP
+
+T0_OVF_ISR:
+       PUSH R16            ; gem registeret ISR'en bruger
+       IN   R16,SREG
+       PUSH R16            ; gem flagene (COM nedenfor ændrer dem)
+       IN   R16,PORTB
+       COM  R16
+       OUT  PORTB,R16      ; toggle PORTB
+       POP  R16
+       OUT  SREG,R16       ; flag tilbage
+       POP  R16
+       RETI                ; IKKE RET: RETI sætter I = 1 igen
+```
+Regler:
+- Hold programmet **væk fra vektortabellen** (`JMP MAIN` + `.ORG 0x0100`).
+- **Stacken** skal være sat op, før `SEI`.
+- **Gem SREG** i ISR'en, hvis den ændrer flag. Ellers kan en `BRNE` i hovedprogrammet pludselig se ISR'ens flag.
+- Afslut med **`RETI`**. Med `RET` forbliver I = 0, og der kommer aldrig flere interrupts.
+
 ## 10. Fælder
 - Glemmer `sei()` eller den lokale enable.
 - ISR inde i `main()`.
 - Forkert vektor-navn (stavefejl giver ikke altid compilerfejl, men en "bad interrupt").
 - **Variabler delt med ISR skal være `volatile`** [ny].
 - Lange ISR'er (bør være korte).
+- Assembly: `RET` i stedet for `RETI`, SREG ikke gemt, eller program lagt oven i vektortabellen (§9b) [ny].
 - EICRA/EICRB forvekslet, eller ISC-bits læst forkert.
 - Antage, at interrupt-knapperne på shield altid hedder det samme: slide 25 siger INT3 = SW3 og INT4 = SW4, slide 422 siger INT2 = SW2 og INT3 = SW3. Tjek dit shield.

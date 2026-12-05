@@ -76,6 +76,18 @@ L1: SBI PORTA,4
 ```
 Switch på PB0 (pull-up, active low): `SBIC PINB,0` springer over, når knappen er **trykket** (bit = 0).
 
+**SBRC/SBRS: samme spring, men på et register [ny]**
+- `SBRC Rr,b` — spring næste instruktion over **hvis bit b i Rr = 0**
+- `SBRS Rr,b` — spring næste instruktion over **hvis bit b i Rr = 1**
+
+De bruges, når bitten ligger i et I/O-register over 0x1F, hvor `SBIC`/`SBIS` ikke virker. Så læser man først registeret ind (med `IN` eller `LDS`, se §3) og tester bagefter i registeret. Eksempel: vent til UART0 er klar til at sende (`UCSR0A` ligger på data-adresse 0xC0):
+```
+W:  LDS  R17,UCSR0A   ; læs status (extended I/O → LDS)
+    SBRS R17,5        ; UDRE0 = bit 5: er den 1, springes RJMP over
+    RJMP W            ; ikke klar: prøv igen
+    STS  UDR0,R16     ; send tegnet i R16
+```
+
 ## 5. PWM-intro
 Duty cycle = høj-tid / periode. Quiz (s. 153): høj i 1 delay, lav i 2 delays → 1/3 = **33 %**.
 

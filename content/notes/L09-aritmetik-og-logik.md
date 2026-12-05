@@ -91,9 +91,24 @@ Eksempel LSR: `0x26` (38) → 19 (C=0) → 9 (C=1) → 4 (C=1): C er resten.
 ## 7. Sammenligning
 `CP Rd,Rr`, `CPI Rd,K` sætter flag som en subtraktion, men gemmer ikke resultatet. Brug efterfulgt af `BREQ`/`BRNE`/…
 
+**Signed eller unsigned branch [ny]:** efter `CP`/`CPI` skal du vælge branch efter, hvordan tallene skal læses (samme tema som §1):
+
+| Hop hvis Rd … Rr | unsigned | signed |
+|---|---|---|
+| **=** / **≠** | `BREQ` / `BRNE` (Z) | `BREQ` / `BRNE` (Z) |
+| **≥** | `BRSH` (C = 0) | `BRGE` (S = 0) |
+| **<** | `BRLO` (C = 1) | `BRLT` (S = 1) |
+
+Eksempel: `LDI R16,0x80` / `CPI R16,0x01`. Resultatet 0x80 − 0x01 = 0x7F giver C = 0, N = 0, V = 1, S = N ⊕ V = 1.
+- **unsigned:** 128 ≥ 1 → `BRLO` hopper **ikke**, `BRSH` hopper.
+- **signed:** −128 < 1 → `BRLT` hopper.
+
+Signed bruger S og ikke N, fordi N alene er forkert, når subtraktionen giver overflow (som her: N = 0, men −128 er mindre end 1).
+
 ## 8. Fælder
 - Forveksle COM og NEG.
 - LSR på negativt tal (giver stort positivt tal), brug ASR.
 - Glemme ADC ved 16 bit.
 - At læse V/C forkert: **C for unsigned, V for signed**.
+- `BRLO`/`BRSH` på signed tal (brug `BRLT`/`BRGE`) [ny].
 - Bruge AND til at sætte bit, eller OR til at nulstille.

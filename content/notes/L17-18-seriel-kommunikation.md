@@ -40,6 +40,12 @@ UBRR = f_cpu / (16 · baud) − 1        baud = f_cpu / (16 · (UBRR+1))
 ```
 16 MHz: 9600 baud → UBRR = 103; 19200 → 51; 115200 → 8 (fejl −3,5 %).
 Quiz: `UBRR1 = 3332` @ 16 MHz → 16 MHz / (16 · 3333) = **300 baud**. `UBRRH = 2, UBRRL = 255` → UBRR = 767 @ 3,6864 MHz → **300 baud**.
+**U2X: dobbelt hastighed [ny]:** formlen ovenfor gælder med `U2Xn = 0` (standard efter reset). Sættes `U2Xn` (bit 1 i `UCSRnA`), deles der med 8 i stedet for 16:
+```
+UBRR = f_cpu / (8 · baud) − 1         baud = f_cpu / (8 · (UBRR+1))
+```
+Det kan give mindre baud-fejl. 115200 @ 16 MHz: U2X = 0 → UBRR = 8 → 111 111 baud (**−3,5 %**). U2X = 1 → UBRR = 16 → 117 647 baud (**+2,1 %**).
+
 **3,6864 MHz [ny]** er en klassisk UART-krystalfrekvens, fordi den giver 0 % baud-fejl for standard baud rates (derfor optræder den i slide-quizzerne).
 
 ## 7. Kode
@@ -64,6 +70,14 @@ char ReadChar(void)
 **Slide-quiz (s. 475):** korrekt = `while ((UCSR0A & 0b00100000) == 0) {}` (AND med maske, vent *mens* bit = 0).
 **Slide-quiz (s. 504):** modtagelse: slidens udgave er `while (UCSR0A & 0b10000000 == 0)`.
 > ⚠ I C binder `==` stærkere end `&`, så det er skrevet `UCSR0A & (0b10000000 == 0)` = `UCSR0A & 0` = altid 0. **Korrekt skrivemåde er med parentes:** `(UCSR0A & 0b10000000) == 0`. Princippet (vent mens RXC = 0) er den rigtige løsning.
+
+**Samme venten i assembly [ny]:** `UCSR0A` ligger i extended I/O, så `SBIS` kan ikke bruges. Læs med `LDS` og test med `SBRS` (se L08 §4):
+```
+W:  LDS  R17,UCSR0A
+    SBRS R17,5        ; UDRE0 (bit 5); RXC0 er bit 7
+    RJMP W
+    STS  UDR0,R16
+```
 
 ## 8. Interrupt-styret modtagelse (lektion 18)
 - Enable: `RXCIEn = 1` (UCSRnB bit 7) + `sei()`.

@@ -459,6 +459,23 @@ async function main() {
     check(await evaluate("const row = [...document.querySelectorAll('#main td')].find(td => td.textContent === 'OR').parentElement; const c = [...row.cells].map(td => td.textContent); return c.length === 3 && c[0] === '|' && c[2] === '0b11101111 | 0b00000001 = 0b11101111' && !document.getElementById('main').textContent.includes('\\\\|')"), 'L10 §6: OR-rækken viser | (ikke \\|) i tre kolonner');
     await evaluate("const td = [...document.querySelectorAll('#main td')].find(td => td.textContent === 'OR'); td.closest('table').scrollIntoView();");
     await shot('l10-operators');
+    // Book/Quizlet review additions (mazidi-gennemgang.md items 2–7)
+    for (const [l, needles, label] of [
+      ['L07', ['returadresse **0x0102**'.replace(/\*/g, ''), '−2048…+2047'], 'L07: returadresse CALL +2 / RCALL +1'],
+      ['L08', ['SBRC/SBRS', 'SBRS R17,5'], 'L08: SBRC/SBRS med LDS UCSR0A'],
+      ['L09', ['Signed eller unsigned branch', 'BRGE', 'S = N ⊕ V = 1'], 'L09 §7: signed/unsigned branches'],
+      ['L14', ['Vent på match uden interrupt', 'TIFR0  = 1<<OCF0A'], 'L14: OCF0A-polling'],
+      ['L16', ['ISR i assembly', 'OVF0addr', 'RETI                ; IKKE RET'], 'L16: ISR i assembly med vektortabel'],
+      ['L17-18', ['U2X: dobbelt hastighed', '117 647', 'Samme venten i assembly'], 'L17-18: U2X og SBRS-venten'],
+    ]) {
+      await go(`#/lektion/${l}/noter`);
+      check(await evaluate(`const t = document.getElementById('main').textContent; return ${JSON.stringify(needles)}.every(n => t.includes(n))`), label);
+    }
+    await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('U2X')) || [...document.querySelectorAll('#main strong')].find(x => x.textContent.includes('U2X')); h.scrollIntoView();");
+    await shot('l17-u2x');
+    await go('#/lektion/L16/noter');
+    await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('ISR i assembly')); h.scrollIntoView();");
+    await shot('l16-asm-isr');
 
     await go('#/formler');
     for (const id of ['ctc-pin', 'ctc-match', 'pwm-fast', 'pwm-phase', 'duty-non', 'duty-inv']) {

@@ -34,6 +34,12 @@ POP  R20      ; R20 = 0x10
 
 ## 4. CALL / RET
 `CALL label` gemmer adressen på næste instruktion på stacken og hopper. `RET` henter den og fortsætter. Det er derfor stacken skal være sat op, *før* du kalder subrutiner. `RCALL` er den relative (kortere) variant.
+
+**Returadressen [ny]:** er adressen på instruktionen *efter* kaldet. Flash adresseres i ord (2 byte). `CALL`, `JMP`, `LDS` og `STS` fylder **2 ord**, næsten alt andet fylder 1 ord. Derfor:
+- `CALL` på adresse 0x0100 → returadresse **0x0102**
+- `RCALL` på adresse 0x0100 → returadresse **0x0101**
+
+`RJMP`/`RCALL` når kun −2048…+2047 ord fra PC. `JMP`/`CALL` når hele Flash.
 Flere niveauer: SP holder styr på toppen = nuværende returadresse. **Risiko for stack overflow** ved dybe kald/rekursion.
 *(Slides regner 2 bytes pr. kald. På Mega2560 med 22-bit PC er det reelt 3 bytes [ny].)*
 

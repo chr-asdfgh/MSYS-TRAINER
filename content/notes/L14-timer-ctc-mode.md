@@ -79,6 +79,20 @@ OCR1A   = 249;
 
 Husk **DDR-bit = 1** på benet. OC-funktionen styrer benets *værdi*, men retningen bestemmer DDR stadig. Glemmer du det, sker der intet.
 
+## 4b. Vent på match uden interrupt [ny]
+Ved hvert compare match sætter hardwaren flaget **OCFnA** i `TIFRn` (`TIFR0`: bit 0 = TOV0, **bit 1 = OCF0A**, bit 2 = OCF0B). Det er samme metode som TOV i Normal mode (L13): vent på flaget, og **nulstil det ved at skrive 1**.
+```c
+// 1 ms delay: Timer 0, CTC, prescaler 64 @ 16 MHz → 250 kHz → 250 tællinger = OCR0A 249
+TCCR0A = 1<<WGM01;            // CTC
+OCR0A  = 249;
+TCNT0  = 0;
+TCCR0B = 0b00000011;          // start, /64
+while ((TIFR0 & (1<<OCF0A)) == 0) {}   // vent på match
+TIFR0  = 1<<OCF0A;            // nulstil flaget (skriv 1, brug = ikke |=)
+```
+Fordelen frem for Normal mode: timeren starter selv forfra fra 0, så man behøver ikke indlæse TCNT igen før næste periode.
+Med compare-interrupt (`OCIE0A` i `TIMSK0`, L16) nulstilles flaget automatisk.
+
 ## 5. Hvornår CTC frem for Normal?
 Når du vil have en *gentagende* periode eller en bestemt *frekvens* (tone, tidsbase til interrupts, fx 1 ms-tick). Normal mode er til engangs-delay med forindlæsning.
 
@@ -89,4 +103,5 @@ Når du vil have en *gentagende* periode eller en bestemt *frekvens* (tone, tids
 - **OCR for stor til 8 bit** (Timer 0/2: max 255): vælg større prescaler. Timer 1,3,4,5 kan op til 65535.
 - **Mode 4 vs 12:** TOP er OCRnA hhv. ICRn.
 - **DDR ikke sat** på OC-benet.
+- **OCF-flaget ikke nulstillet** ved polling (skriv 1 til det), så næste venten slutter med det samme [ny].
 - **Prescaler-bits** står i `TCCRnB`. Mode-bits er delt mellem A og B.

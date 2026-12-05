@@ -96,4 +96,4 @@ Talsystemer og 2-komplement, SREG-flag, direktiver (.EQU/.SET/.INCLUDE), delay-l
 
 ---
 
-**Sådan svarer du:** skriv hvilke numre (1–7) du vil have med. Til hvert nummer sætter jeg tilføjelsen ind som **[ny]** i noten, synkroniserer `content/` og retter appen, hvor det er nævnt.
+**Status (2026-12-05):** punkt 2, 3, 4, 6 og 7 er sat ind i L14, L16, L09, L07 og L08 + L17-18 som **[ny]**. Punkt 5 (U2X) står kun i L17-18 som tekst; appens UBRR-formel er uændret. Punkt 1 er ikke gennemført: formlerne fra forelæsningen bevares indtil videre.
