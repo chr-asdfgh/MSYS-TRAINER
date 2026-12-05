@@ -218,7 +218,7 @@
         ${FX.TOPICS.map((t) => `<button type="button" data-topic="${t.id}" class="${pageState.topic === t.id ? 'on' : ''}">${esc(t.title)}</button>`).join('')}
       </div>
       ${FX.TOPICS.map((t) => `<section class="fx-topic" data-topic-sec="${t.id}"><h2>${esc(t.title)}</h2>${FX.FORMULAS.filter((f) => f.topic === t.id).map((f) => `<div id="fx-${f.id}" data-card="${f.id}"></div>`).join('')}</section>`).join('')}
-      <p class="muted small">Indlejrede løkker, timerregistre og talsystemer har deres egne værktøjer under <a href="#/lommeregnere">Lommeregnere</a>.</p>`;
+      <p class="muted small">Indlejrede løkker, timerregistre og talsystemer (Programmør-lommeregneren) har deres egne værktøjer under <a href="#/lommeregnere">Lommeregnere</a>.</p>`;
     main.querySelectorAll('[data-card]').forEach((el) => card(el, el.dataset.card));
     const input = main.querySelector('#fx-search');
     const filter = () => {

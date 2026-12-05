@@ -287,7 +287,6 @@ LOOP:   NOP
           <li><strong>Cyklustæller:</strong> indlejrede DEC/BRNE-løkker (op til 3), med slide-eksemplerne som forudindstillinger.</li>
           <li><strong>Register-hjælper:</strong> vælg timer, mode, prescaler og COM, og få bits i TCCRnA/B og færdig C-kode.</li>
           <li><strong>Læs timerkode:</strong> skriv TCCRnA/B, OCRn og TCNTn, og få mode, frekvens, tid og duty.</li>
-          <li><strong>Talsystemer:</strong> én omregning med hele mellemregningen, som i noterne.</li>
         </ul>`,
     },
     {

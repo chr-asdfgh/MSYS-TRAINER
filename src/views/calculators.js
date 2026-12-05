@@ -21,11 +21,6 @@
       .join('');
     return `<div class="field"><label for="f-${name}">${label}</label><select id="f-${name}" name="${name}">${opts}</select>${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
   }
-  function radios(name, label, options, value) {
-    return `<div class="field"><span class="label">${label}</span><div class="radio-row">${options
-      .map((o) => `<label><input type="radio" name="${name}" value="${esc(o.v)}" ${String(o.v) === String(value) ? 'checked' : ''}> ${esc(o.t)}</label>`)
-      .join('')}</div></div>`;
-  }
   function readForm(form) {
     const v = {};
     for (const elx of form.elements) {
@@ -303,34 +298,6 @@
     },
   });
 
-  // Number systems
-  CALCS.push({
-    slug: 'tal',
-    title: 'Talsystemer (bin/hex/dec/BCD)',
-    desc: 'Omregn mellem decimal, binær, hex, 2-komplement og BCD, med mellemregning som i noterne.',
-    defaults: { input: '217', as: 'auto', bits: '8' },
-    form(v) {
-      return (
-        text('input', 'Tal', v.input, '217, −5, 0b1101 1001, 0xD9 eller $D9') +
-        select('as', 'Læs tallet som', [{ v: 'auto', t: 'automatisk (ud fra præfiks)' }, { v: 'dec', t: 'decimal' }, { v: 'bin', t: 'binær' }, { v: 'hex', t: 'hex' }, { v: 'bcd', t: 'packed BCD' }], v.as) +
-        radios('bits', 'Bredde', [{ v: '8', t: '8 bit' }, { v: '16', t: '16 bit' }], v.bits)
-      );
-    },
-    compute(v) {
-      const r = M.numconv.convert({ input: v.input, as: v.as, bits: Number(v.bits) });
-      if (!r.ok) return errorBox([r.error]);
-      const val = r.values;
-      let summary =
-        stat('Decimal (unsigned)', String(val.unsigned), true) +
-        stat('Signed (2-komplement)', val.signed < 0 ? F.MINUS + -val.signed : String(val.signed)) +
-        stat('Binær', md.codeHtml(val.bin)) +
-        stat('Hex', val.hex);
-      if (val.bcdPacked != null) summary += stat('Packed BCD', F.hex(val.bcdPacked, Math.max(2, String(val.unsigned).length)));
-      if (v.as === 'bcd') summary += stat('BCD → decimal', val.bcdDecoded != null ? String(val.bcdDecoded) : 'ugyldig');
-      return resultBlock(r, summary);
-    },
-  });
-
   // Programmer calculator (own UI, see views/progcalc.js)
   CALCS.push({
     slug: 'programmer',
@@ -351,6 +318,11 @@
   function page(main, params) {
     if (MOVED[params.slug]) {
       location.replace('#/formler/' + MOVED[params.slug]);
+      return;
+    }
+    if (params.slug === 'tal') {
+      // "Talsystemer" was replaced by the programmer calculator
+      location.replace('#/lommeregner/programmer');
       return;
     }
     const c = CALCS.find((x) => x.slug === params.slug);

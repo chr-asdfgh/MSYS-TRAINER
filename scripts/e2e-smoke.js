@@ -256,8 +256,6 @@ async function main() {
     console.log('Lommeregnere');
     const setField = (name, value) => `{ const e = document.querySelector('form').elements[${JSON.stringify(name)}]; e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('change', { bubbles: true })); }`;
     const resultText = "return document.querySelector('.results').innerText.replace(/\u00a0/g, ' ')";
-    // formulas are MathML now: compare their text without any whitespace
-    const resultFlat = String.raw`return document.querySelector('.results').textContent.replace(/[\s\u00a0\u2009]/g, '')`;
     const flat = (x) => x.replace(/[\s\u00a0\u2009]/g, '');
     // Formler: values typed straight into the formula cards
     const fxRes = (id) => `return document.querySelector('[data-card=${id}] [data-res]').textContent.replace(/\\u00a0/g, ' ')`;
@@ -294,8 +292,8 @@ async function main() {
     await sleep(50);
     check((await evaluate(resultText)).replace(/\s/g, '').includes('154005'), 'Cyklustæller: preset s. 105 → 154005');
     await go('#/lommeregner/tal');
-    const tal = await evaluate(resultText);
-    check(tal.includes('0xD9') && (await evaluate(resultFlat)).includes(flat('217 = 128 + 64 + 16 + 8 + 1')), 'Talsystemer: 217 → 0xD9 med 2-potenser');
+    await sleep(150);
+    check((await evaluate('return location.hash')) === '#/lommeregner/programmer' && !(await evaluate("return document.getElementById('sidebar').innerText.includes('Talsystemer (bin')")), 'Talsystemer er fjernet; gammelt link åbner programmør-lommeregneren');
     await go('#/lommeregner/registre');
     check((await evaluate(resultText)).includes('TCCR1B = (1<<WGM12)|(1<<CS11)|(1<<CS10);'), 'Register-hjælper: SPEC-eksemplet');
     await go('#/lommeregner/timerkode');
