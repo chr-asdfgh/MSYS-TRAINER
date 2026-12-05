@@ -455,6 +455,10 @@ async function main() {
     check(await evaluate("const t = document.getElementById('main').innerText; return t.includes('Kig på én bit ad gangen') && t.includes('1011 1001') && t.includes('maske 1 -> vendt')"), 'L09: AND/OR/EOR forklaret bit for bit med eksempler');
     await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('Logik og bit')); h.scrollIntoView();");
     await shot('l09-logic');
+    await go('#/lektion/L10/noter');
+    check(await evaluate("const row = [...document.querySelectorAll('#main td')].find(td => td.textContent === 'OR').parentElement; const c = [...row.cells].map(td => td.textContent); return c.length === 3 && c[0] === '|' && c[2] === '0b11101111 | 0b00000001 = 0b11101111' && !document.getElementById('main').textContent.includes('\\\\|')"), 'L10 §6: OR-rækken viser | (ikke \\|) i tre kolonner');
+    await evaluate("const td = [...document.querySelectorAll('#main td')].find(td => td.textContent === 'OR'); td.closest('table').scrollIntoView();");
+    await shot('l10-operators');
 
     await go('#/formler');
     for (const id of ['ctc-pin', 'ctc-match', 'pwm-fast', 'pwm-phase', 'duty-non', 'duty-inv']) {

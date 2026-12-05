@@ -48,8 +48,9 @@
   function splitRow(line) {
     let s = line.trim();
     if (s.startsWith('|')) s = s.slice(1);
-    if (s.endsWith('|')) s = s.slice(0, -1);
-    return s.split('|').map((c) => c.trim());
+    if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+    // "\|" is a literal pipe inside a cell (GFM), e.g. the C OR operator in L10 §6.
+    return s.split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
   }
 
   function renderTable(lines) {

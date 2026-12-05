@@ -43,6 +43,14 @@ test('markdown: tables with and without header separator', () => {
   assert.match(noHead, /<td><strong>AVCC<\/strong><\/td>/);
 });
 
+test('markdown: escaped pipe \\| in a table cell is a literal | (L10 §6 OR row)', () => {
+  const html = md.renderMarkdown('| Op | Navn | Eksempel |\n|---|---|---|\n| `\\|` | OR | `0b1110 \\| 0b0001 = 0b1111` |');
+  assert.equal((html.match(/<td>/g) || []).length, 3);
+  assert.match(html, /<td><code>\|<\/code><\/td><td>OR<\/td>/);
+  assert.match(html, /<code>0b1110 \| 0b0001 = 0b1111<\/code>/);
+  assert.ok(!html.includes('\\|'));
+});
+
 test('markdown: italic only for *word*, not for C pointers or multiplication', () => {
   assert.strictEqual(md.renderInline('tæller *og* ned'), 'tæller <em>og</em> ned');
   assert.strictEqual(md.renderInline('Hvad er *p?'), 'Hvad er *p?');
