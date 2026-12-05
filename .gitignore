@@ -16,7 +16,6 @@ msys-complete*/
 *.xls
 *.xlsx
 *.mcdx
-note fra quizlet.docx
 ~$*
 
 # --- Dependencies and build output (npm, future .exe packaging) ---
