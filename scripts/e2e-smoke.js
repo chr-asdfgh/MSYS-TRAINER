@@ -473,6 +473,10 @@ async function main() {
     }
     await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('U2X')) || [...document.querySelectorAll('#main strong')].find(x => x.textContent.includes('U2X')); h.scrollIntoView();");
     await shot('l17-u2x');
+    await go('#/lektion/L13/noter');
+    check(await evaluate("const t = document.getElementById('main').textContent; return ['Billedet: et ur, der tikker', 'Formlen bygget op trin for trin', 'Sådan vælger du prescaler', '61 overflows pr. sekund', 'Huskeliste'].every(n => t.includes(n))"), 'L13: timer-forklaring fra bunden (ur, trin, prescaler, huskeliste)');
+    await evaluate("[...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('Delay-formlen')).scrollIntoView();");
+    await shot('l13-formula');
     await go('#/lektion/L16/noter');
     await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('ISR i assembly')); h.scrollIntoView();");
     await shot('l16-asm-isr');

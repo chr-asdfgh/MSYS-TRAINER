@@ -7,6 +7,16 @@ En timer er et stykke hardware, der tæller *uafhængigt af CPU'en*. Alternative
 
 Normal mode i en sætning: **tælleregisteret TCNTn tæller op fra en startværdi til MAX, ruller over til 0, og sætter dermed overflow-flaget.** Det er alt. Al beregning går ud på: *hvor mange trin er der fra startværdien til overflow, og hvor lang tid tager ét trin?*
 
+**Billedet: et ur, der tikker [ny]**
+```text
+TCNT0:  0 → 1 → 2 → … → 254 → 255 → 0 → 1 → …
+                                  ↑
+                         OVERFLOW: TOV0 = 1
+```
+- TCNT lægger selv 1 til for hvert trin. CPU'en laver ikke noget imens.
+- Når tælleren hopper fra MAX (255 eller 65535) til 0, hedder det **overflow**. Hardwaren sætter så flaget **TOVn** til 1, som en lampe der tænder.
+- Du bestemmer to ting: **hvor hurtigt** den tikker (prescaler N) og **hvor den starter** (startværdi x i TCNT). Alle formler i §5 kommer af de to ting.
+
 ## 2. De seks timere
 
 | Timer | Bredde | MAX | Prescalere |
@@ -63,6 +73,30 @@ hvor MAX+1 er 256 (8 bit) eller 65536 (16 bit).
 
 **Hvorfor MAX+1, ikke MAX?** Tælleren rammer MAX (255) og *derefter* 0. Overgangen 255→0 er selve overflow. Fra startværdi x til overflow er der altså 256 − x trin.
 
+**Formlen bygget op trin for trin [ny]**
+
+*1. Hvor lang tid tager ét trin?* CPU-clocken (16 MHz) deles først med prescaleren N, så ét trin varer N / f_cpu:
+
+| N | ét trin @ 16 MHz |
+|---|---|
+| 1 | 0,0625 µs |
+| 8 | 0,5 µs |
+| 64 | **4 µs** |
+| 256 | 16 µs |
+| 1024 | 64 µs |
+
+*2. Hvor mange trin er der til overflow?* Fra x til overflow er der 256 − x trin (8 bit) eller 65536 − x (16 bit). Tjek med x = 0: 0, 1, …, 255 er 256 trin.
+
+*3. Gang dem sammen:* tid = antal trin · tid pr. trin, altså T = (256 − x) · N / f_cpu. Det er hele delay-formlen. Alle andre formler i Normal mode er den samme formel vendt om.
+
+**Sådan vælger du prescaler [ny]:** regn antal trin = T · f_cpu / N for N = 1, 8, 64, … og tag den **første**, der giver højst 256 trin (65536 for 16 bit). Den mindste prescaler, der passer, giver den fineste opløsning. Eksempel: 1 ms på Timer 0:
+
+| N | trin = 0,001 · 16 000 000 / N | passer i 8 bit? |
+|---|---|---|
+| 1 | 16 000 | nej |
+| 8 | 2 000 | nej |
+| 64 | **250** | **ja** → x = 256 − 250 = 6 |
+
 **Vend den om for at finde x:**
 ```
 antal_trin = T_delay · f_cpu / N
@@ -70,6 +104,14 @@ x = (MAX+1) − antal_trin
 ```
 - Største delay (x = 0), 16 MHz, prescaler 1024: Timer 0/2 = **16,384 ms**, Timer 1 = **4,194 s**.
 - Overflow-frekvens uden forindlæsning: `f_cpu / (N · (MAX+1))`.
+
+**Overflow-frekvensen forklaret [ny]:** kører timeren bare rundt fra 0, tager én omgang (MAX+1) · N / f_cpu. Antal omgange pr. sekund er det omvendte. Eksempel: 16 MHz / (1024 · 256) ≈ **61 overflows pr. sekund** = én hver 16,384 ms. Det er også det **længste** delay, Timer 0 kan lave. Med forindlæsning x bliver det f_cpu / (N · (256 − x)), som i Timer 0-eksemplet i §6: 2 MHz / 200 = 10 kHz.
+
+**Huskeliste [ny]**
+1. Ét trin = N / f_cpu
+2. Antal trin = T · f_cpu / N (højst 256 eller 65536)
+3. Startværdi x = 256 − antal trin (eller 65536 − antal trin)
+4. Overflow-frekvens = f_cpu / (N · (256 − x)), med x = 0 hvis der ikke forindlæses
 
 ## 6. Delay-metoden i 5 trin (fra slides)
 ```c
