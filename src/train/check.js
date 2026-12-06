@@ -1,6 +1,6 @@
 // Checks a typed answer against a field of a generated exercise.
 // Field: { id, label, type, expected, unit?, tol? }
-//   int      whole number (decimal, 0x…, 0b…, $…, may be negative), exact
+//   int      whole number (decimal, 0x…, 0b…, $…, may be negative), exact (or ± tol if given)
 //   bin      must be written in binary (0b… or only 0/1), exact
 //   hex      must be written in hex (0x…, $… or hex digits), exact
 //   quantity number with unit; without a unit the field's unit is assumed; relative tolerance (default 1 %)
@@ -45,6 +45,7 @@
       value = parseInteger(raw);
       if (value == null) return { ok: false, error: 'Skriv et helt tal (decimal, 0x… eller 0b…).' };
       if (t === 'flag' && value !== 0 && value !== 1) return { ok: false, error: 'Et flag er 0 eller 1.' };
+      if (field.tol) return { ok: Math.abs(value - field.expected) <= field.tol, value };
       return { ok: value === field.expected, value };
     }
     if (t === 'bin') {

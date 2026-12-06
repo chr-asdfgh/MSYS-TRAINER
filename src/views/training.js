@@ -15,6 +15,7 @@
     };
     add('Assembly: cyklusser og løkketid', 'Tæl cyklusser i assemblykode, fra lige kode til indlejrede løkker, tid og baglæns.', TRAIN.asm && TRAIN.asm.LEVELS);
     add('AVR C: timing og typer', 'Tid og frekvens ud fra C-timerkode, hvor mange gange en løkke kører, og hvad der sker ved overløb.', TRAIN.c && TRAIN.c.KINDS);
+    add('Timere: antal trin først', 'Normal, CTC, prescaler og PWM med metoden fra noterne (L13 §5b): regn antal trin, og oversæt så til TCNT, OCR, tid eller frekvens.', TRAIN.timer && TRAIN.timer.KINDS);
     add('Stack: PUSH, POP, CALL og RET', 'SP, hvad der ligger hvor i RAM, returadresser og typiske stack-fejl. Brug Stack-visualiseren til at se det trin for trin.', TRAIN.stack && TRAIN.stack.KINDS);
     add('Talsystemer og bits', 'Binær, hex, decimal, 2-komplement, addition med flag, BCD og bitoperationer.', TRAIN.num && TRAIN.num.KINDS);
     return out;

@@ -378,6 +378,14 @@ async function main() {
       }
       return { kinds: kinds.length, problems };`);
     check(allKinds.problems.length === 0, `alle ${allKinds.kinds} opgavetyper: det rigtige svar godkendes (15 opgaver hver)`, allKinds.problems.slice(0, 5));
+    check(allKinds.kinds >= 7 && (await evaluate("return APP.training.groups().some(g => g.title.startsWith('Timere') && g.kinds.length === 7)")), 'træning: gruppen "Timere: antal trin først" med 7 opgavetyper');
+    for (const [kind, seed] of [['tnorm', '5'], ['tctcback', '3']]) {
+      await evaluate(`APP.training.drill(document.getElementById('main'), { kind: '${kind}', seed: '${seed}' }); const i = document.querySelector('[data-field]'); i.value = '1'; i.dispatchEvent(new Event('input')); document.querySelector('[data-act=check]').click();`);
+      await sleep(50);
+      await shot('timer-drill-' + kind);
+    }
+    check(await evaluate("return document.querySelector('.result-banner.bad') !== null && [...document.querySelectorAll('.steps li')].some(li => li.textContent.includes('antal trin'))"), 'timer-opgave: løsningen viser "antal trin"-metoden');
+    await evaluate("APP.store.trainingMistakes().forEach(m => APP.store.recordTraining(m.kind, m.seed, true)); APP.refreshChrome();");
     await evaluate(typeAnswer + " APP.training.drill(document.getElementById('main'), { kind: 'stack3', seed: '7' }); const ex = APP.training.current.stack3.ex; document.querySelectorAll('[data-field]').forEach(inp => { inp.value = toInput(ex.fields.find(x => x.id === inp.dataset.field)); inp.dispatchEvent(new Event('input')); }); document.querySelector('[data-act=check]').click();");
     await sleep(50);
     await shot('stack-drill');

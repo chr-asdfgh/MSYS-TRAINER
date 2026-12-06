@@ -15,6 +15,14 @@ test('int: decimal, hex, binary and negative', () => {
   assert.ok(checkField(f, '').empty);
 });
 
+test('int with tol accepts ± tol (OCR from a duty that falls between two values)', () => {
+  const f = { type: 'int', expected: 512, tol: 1 };
+  assert.ok(checkField(f, '511').ok);
+  assert.ok(checkField(f, '513').ok);
+  assert.ok(!checkField(f, '510').ok);
+  assert.ok(!checkField({ type: 'int', expected: 512 }, '511').ok, 'no tol = exact');
+});
+
 test('bin and hex require their own notation', () => {
   assert.ok(checkField({ type: 'bin', expected: 20 }, '0b0001 0100').ok);
   assert.ok(checkField({ type: 'bin', expected: 20 }, '10100').ok);
