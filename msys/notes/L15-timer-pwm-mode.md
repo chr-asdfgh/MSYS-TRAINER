@@ -26,6 +26,19 @@ Duty = OCRn / TOP  (eller 1 − OCRn/TOP)
 ```
 **Hvorfor halv frekvens?** Én periode kræver både op- og nedtælling, dvs. dobbelt så mange trin.
 
+**Sådan løser du quizzerne: regn antal trin først [ny]** (samme metode som L13 §5b)
+1. **Antal trin pr. periode:** Fast PWM = `TOP + 1`. Phase Correct = `2 · (TOP + 1)` (op og ned). TOP finder du i mode-tabellen i §3: 8 bit = 255, 9 bit = 511, 10 bit = 1023.
+2. **Frekvens** = `f_cpu / (N · antal trin)`. **Duty** = `OCR / TOP` (inverting: `1 − OCR / TOP`). Baglæns: `OCR = duty · TOP`.
+
+| Opgave | Skridt 1: antal trin | Skridt 2: svar |
+|---|---|---|
+| Timer 0, Fast PWM, TOP 255, 16 MHz, N = 64. Frekvens? | 255 + 1 = **256** | 16 000 000 / (64 · 256) = **976,6 Hz** |
+| Samme, men Phase Correct? | 2 · 256 = **512** | 16 000 000 / (64 · 512) ≈ **488 Hz** |
+| Timer 1, Fast PWM 10 bit, 16 MHz, N = 8. Frekvens? | 1023 + 1 = **1024** | 16 000 000 / (8 · 1024) ≈ **1953 Hz** |
+| Timer 1, Phase Correct 10 bit, 3,6864 MHz, N = 256. Frekvens? | 2 · 1024 = **2048** | 3 686 400 / (256 · 2048) ≈ **7 Hz** |
+| TOP 255, non-inverting, OCR0A = 64. Duty? | – | 64 / 255 ≈ **25 %** (inverting: 75 %) |
+| 10 bit (TOP 1023), 50 % duty. OCR1A? | – | 0,5 · 1023 ≈ **512** |
+
 > ⚠ **Afvigelse mellem slides og databog:** Databogen skriver phase-correct som `f_cpu / (N · 2 · TOP)` (uden +1), og fast PWM-duty som `(OCR+1)/(TOP+1)`. Slides bruger formlerne ovenfor. Forskellen er under 0,5 % ved store TOP (fx 255/1023), men mærkbar ved små TOP. **Brug slidens formler til eksamen**, og vælg det svar, der ligger nærmest. Svarmulighederne er normalt langt fra hinanden.
 
 ## 3. Mode-tabeller (kan slås op, men forstå mønstret)

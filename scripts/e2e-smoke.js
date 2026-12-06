@@ -465,6 +465,8 @@ async function main() {
       ['L08', ['SBRC/SBRS', 'SBRS R17,5'], 'L08: SBRC/SBRS med LDS UCSR0A'],
       ['L09', ['Signed eller unsigned branch', 'BRGE', 'S = N ⊕ V = 1'], 'L09 §7: signed/unsigned branches'],
       ['L14', ['Vent på match uden interrupt', 'TIFR0  = 1<<OCF0A'], 'L14: OCF0A-polling'],
+      ['L14', ['regn antal trin først', 'Toggle eller ej?', '30,5 Hz'], 'L14: quiz-metode (antal trin først)'],
+      ['L15', ['regn antal trin først', '976,6 Hz', '1953 Hz'], 'L15: quiz-metode (antal trin først)'],
       ['L16', ['ISR i assembly', 'OVF0addr', 'RETI                ; IKKE RET'], 'L16: ISR i assembly med vektortabel'],
       ['L17-18', ['U2X: dobbelt hastighed', '117 647', 'Samme venten i assembly'], 'L17-18: U2X og SBRS-venten'],
     ]) {
@@ -474,8 +476,8 @@ async function main() {
     await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('U2X')) || [...document.querySelectorAll('#main strong')].find(x => x.textContent.includes('U2X')); h.scrollIntoView();");
     await shot('l17-u2x');
     await go('#/lektion/L13/noter');
-    check(await evaluate("const t = document.getElementById('main').textContent; return ['Billedet: et ur, der tikker', 'Formlen bygget op trin for trin', 'Sådan vælger du prescaler', '61 overflows pr. sekund', 'Huskeliste'].every(n => t.includes(n))"), 'L13: timer-forklaring fra bunden (ur, trin, prescaler, huskeliste)');
-    await evaluate("[...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('Delay-formlen')).scrollIntoView();");
+    check(await evaluate("const t = document.getElementById('main').textContent; return ['Billedet: et ur, der tikker', 'Formlen bygget op trin for trin', 'Sådan vælger du prescaler', '61 overflows pr. sekund', 'regn antal trin først', '34 286'].every(n => t.includes(n))"), 'L13: timer-forklaring fra bunden (ur, trin, prescaler, huskeliste)');
+    await evaluate("[...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('regn antal trin')).scrollIntoView();");
     await shot('l13-formula');
     await go('#/lektion/L16/noter');
     await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('ISR i assembly')); h.scrollIntoView();");

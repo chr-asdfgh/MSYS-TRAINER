@@ -107,11 +107,42 @@ x = (MAX+1) − antal_trin
 
 **Overflow-frekvensen forklaret [ny]:** kører timeren bare rundt fra 0, tager én omgang (MAX+1) · N / f_cpu. Antal omgange pr. sekund er det omvendte. Eksempel: 16 MHz / (1024 · 256) ≈ **61 overflows pr. sekund** = én hver 16,384 ms. Det er også det **længste** delay, Timer 0 kan lave. Med forindlæsning x bliver det f_cpu / (N · (256 − x)), som i Timer 0-eksemplet i §6: 2 MHz / 200 = 10 kHz.
 
-**Huskeliste [ny]**
-1. Ét trin = N / f_cpu
-2. Antal trin = T · f_cpu / N (højst 256 eller 65536)
-3. Startværdi x = 256 − antal trin (eller 65536 − antal trin)
-4. Overflow-frekvens = f_cpu / (N · (256 − x)), med x = 0 hvis der ikke forindlæses
+## 5b. Sådan løser du quizzerne: regn antal trin først [ny]
+Du behøver ikke vende formlerne om. **Alle timer-opgaver går gennem ét mellemtal: antal trin** (hvor mange gange timeren tæller, før der sker noget). Regn det først, og oversæt det så til det, der spørges om.
+
+**Vej 1: tid eller frekvens er givet → find registeret**
+
+*Skridt 1: find antal trin*
+| Givet | antal trin = |
+|---|---|
+| en tid T | `T · f_cpu / N` |
+| en frekvens f (overflow/match pr. sekund) | `f_cpu / (N · f)` |
+| en frekvens på et toggle-ben (CTC, L14) | `f_cpu / (2 · N · f)` |
+
+*Skridt 2: oversæt til registeret*
+| Mode | register = |
+|---|---|
+| Normal, 8 bit | `TCNT = 256 − antal trin` |
+| Normal, 16 bit | `TCNT = 65536 − antal trin` |
+| CTC (L14) | `OCR = antal trin − 1` |
+
+**Vej 2: registeret er givet → find tid eller frekvens.** Samme to skridt baglæns:
+1. Register → antal trin: `256 − TCNT`, `65536 − TCNT` eller `OCR + 1`
+2. Antal trin → svar: tid = `antal trin · N / f_cpu`, frekvens = `f_cpu / (N · antal trin)` (toggle-ben: del frekvensen med 2 til sidst)
+
+**Hvis du alligevel vil vende en formel:** når `a = b / c`, gælder også `c = b / a`. Svaret og tallet under brøkstregen bytter plads. Tjek med tal: 6 = 12 / 2, så er 2 = 12 / 6. Derfor er `f = f_cpu / (N · trin)` det samme som `trin = f_cpu / (N · f)`.
+
+**Quizzerne regnet med metoden:**
+| Opgave | Skridt 1: antal trin | Skridt 2: svar |
+|---|---|---|
+| Timer 0, 16 MHz, N = 64, 1 ms delay. TCNT0? | 0,001 · 16 000 000 / 64 = **250** | 256 − 250 = **6** |
+| Timer 1, 16 MHz, N = 256, 0,5 s delay. TCNT1? | 0,5 · 16 000 000 / 256 = **31 250** | 65536 − 31 250 = **34 286** |
+| Timer 1, 16 MHz, N = 256, 1 s delay. TCNT1? | 1 · 16 000 000 / 256 = **62 500** | 65536 − 62 500 = **3036** |
+| Timer 0, 16 MHz, N = 8, overflow 10 000 gange/s. TCNT0? | 16 000 000 / (8 · 10 000) = **200** | 256 − 200 = **56** |
+| Timer 0, 3,6864 MHz, N = 64, ingen forindlæsning. Overflow-frekvens? | 256 − 0 = **256** (vej 2) | 3 686 400 / (64 · 256) = **225 Hz** |
+| Timer 1, 16 MHz, længste tid mellem overflows? | 65536 − 0 = **65 536**, N = 1024 | 65 536 · 1024 / 16 000 000 = **4,194 s** |
+
+**Hvilken prescaler?** Spørges der om den mindste prescaler, så regn antal trin for N = 1, 8, 64, 256, 1024 og tag den første, hvor antal trin er højst 256 (8 bit) eller 65536 (16 bit). Eksempel: 2 s på Timer 1 ved 16 MHz: N = 256 giver 125 000 (for mange), N = 1024 giver **31 250** ✓.
 
 ## 6. Delay-metoden i 5 trin (fra slides)
 ```c

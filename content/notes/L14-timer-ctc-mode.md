@@ -30,6 +30,21 @@ OCRn  = f_cpu / (2 · N · f_ben) − 1
 
 **Eksempel [ny]:** 1 kHz firkant på OC0A, 16 MHz, prescaler 64: OCR0A = 16 000 000 / (2·64·1000) − 1 = 125 − 1 = **124** (ikke 125).
 
+**Sådan løser du quizzerne: regn antal trin først [ny]** (samme metode som L13 §5b)
+1. **Antal trin** mellem to matches = `OCR + 1`. Er en frekvens givet, så er antal trin = `f_cpu / (N · f)` for match/interrupt og `f_cpu / (2 · N · f)` for et toggle-ben.
+2. **Oversæt:** `OCR = antal trin − 1`. Baglæns: frekvens = `f_cpu / (N · antal trin)`, og del med 2, hvis det er benet, der spørges om.
+
+| Opgave | Skridt 1: antal trin | Skridt 2: svar |
+|---|---|---|
+| 4 MHz, N = 8, 1000 Hz på OC1A (toggle). OCR1A? | 4 000 000 / (2 · 8 · 1000) = **250** | 250 − 1 = **249** |
+| 16 MHz, N = 8, 440 Hz på OC1A (toggle). OCR1A? | 16 000 000 / (2 · 8 · 440) = 2272,7 ≈ **2273** | 2273 − 1 = **2272** |
+| 3,6864 MHz, N = 1024, OCR0A = 199, toggle. Frekvens på benet? | 199 + 1 = **200** | 3 686 400 / (1024 · 200) = 18 Hz, del med 2 = **9 Hz** |
+| 16 MHz, N = 64, OCR0A = 249. Hvor ofte kommer ISR'en? | 249 + 1 = **250** | 16 000 000 / (64 · 250) = **1000 Hz** (ingen deling med 2: det er matches, ikke benet) |
+| Laveste frekvens på OC0A (toggle), 16 MHz? | største: OCR 255 → **256**, N = 1024 | 16 000 000 / (1024 · 256) = 61 Hz, del med 2 = **30,5 Hz** |
+| Mindste prescaler for 440 Hz på OC0A (toggle), 16 MHz? | N = 64: 16 000 000 / (2 · 64 · 440) ≈ 284 (> 256, for mange). N = 256: ≈ **71** ✓ | prescaler **256** |
+
+**Toggle eller ej?** Spørger opgaven om frekvensen på *benet* med toggle, er der faktor 2. Spørger den om matches, interrupts eller "hvor ofte", er der ingen faktor 2.
+
 ## 3. Opsætning pr. timer (mode-bits)
 
 | Timer | CTC-mode | Hvor sættes bits | TOP |
