@@ -116,8 +116,8 @@
     return fig(
       'Appens opbygning',
       `<div class="mn-app">
-        <div class="mn-top"><b>MSYS Trainer</b><span>${badge(1)}Lektioner · Træning · Lommeregnere · Opslag</span><span>${badge(2)}Fejl <i class="mn-red">3</i></span><span>${badge(3)}⬇ Eksportér ⬆ Importér</span><span>${badge(4)}☀ tema</span></div>
-        <div class="mn-side">${badge(5)}<b>▾ Manual</b><b>▾ Lektioner</b><span>L02 Talsystemer</span><span>L07 Stacken</span><span>…</span><b>▸ Træning</b><b>▸ Lommeregnere</b></div>
+        <div class="mn-top"><b>MSYS Trainer</b><span>${badge(1)}Lektioner · Træning · Simulering · Lommeregnere · Opslag</span><span>${badge(2)}Fejl <i class="mn-red">3</i></span><span>${badge(3)}⬇ Eksportér ⬆ Importér</span><span>${badge(4)}☀ tema</span></div>
+        <div class="mn-side">${badge(5)}<b>▾ Manual</b><b>▾ Lektioner</b><span>L02 Talsystemer</span><span>L07 Stacken</span><span>…</span><b>▸ Træning</b><b>▸ Simulering</b><b>▸ Lommeregnere</b></div>
         <div class="mn-main">${badge(6)}Noter, øvelser, opgaver og lommeregnere vises her.</div>
       </div>`
     );
@@ -196,7 +196,8 @@ LOOP:   NOP
       slug: 'traening',
       title: 'Træning',
       body: () => `
-        <p class="lead">Under <a href="#/traening">Træning</a> laver appen nye opgaver hver gang, i niveauer fra let til svær: cyklusser og løkketid i assembly, AVR C (timere, løkker, typer), stacken og talsystemer.</p>
+        <p class="lead">Under <a href="#/traening">Træning</a> laver appen nye opgaver hver gang, i niveauer fra let til svær: cyklusser og løkketid i assembly, AVR C (timere, løkker, typer), timere med metoden "antal trin først", stacken og talsystemer.</p>
+        <p>Timer-opgaverne (Normal og CTC) har knappen <strong>Se det i simulatoren</strong>, der åbner timer-simulatoren med opgavens egne tal.</p>
         <ul>
           <li>Skriv svaret og tryk <kbd>Enter</kbd> eller <strong>Tjek svar</strong>. Derefter får du hele løsningen trin for trin.</li>
           <li>Forkerte opgaver kommer på <strong>Fejl</strong>-listen og kan tages om med de samme tal.</li>
@@ -218,9 +219,11 @@ LOOP:   NOP
     },
     {
       slug: 'stak',
-      title: 'Kodesimulering (stack)',
+      title: 'Simulering',
       body: () => `
-        <p class="lead"><a href="#/simulering/stak">Stack-visualiseren</a> (under Simulering) kører assembly én instruktion ad gangen og viser, hvad der sker med SP og stacken i RAM. Vælg et af de 10 eksempler, eller skriv din egen kode.</p>
+        <p class="lead">Under <a href="#/simulering">Simulering</a> går du kode igennem trin for trin og ser registrene ændre sig. Der er fire simulatorer: <strong>Stack</strong>, <strong>Timer: Normal mode</strong>, <strong>Timer: CTC mode</strong> og <strong>ADC</strong>.</p>
+        <h2>Stack</h2>
+        <p><a href="#/simulering/stak">Stack-simulatoren</a> kører assembly én instruktion ad gangen og viser, hvad der sker med SP og stacken i RAM. Vælg et af de 10 eksempler, eller skriv din egen kode.</p>
         ${visualiserFigure()}
         ${legend([
           '<strong>Næste ▶</strong> og <strong>◀ Tilbage</strong> går ét trin frem eller tilbage. Piletasterne → ← gør det samme, og <kbd>Home</kbd>/<kbd>End</kbd> springer til start eller slut.',
@@ -247,7 +250,7 @@ LOOP:   NOP
           <li><code>INT ISR</code> er ikke en rigtig instruktion. Den viser, hvor et interrupt rammer: PC gemmes på stacken, I slås fra, og den hopper til ISR.</li>
           <li>Fra en stack-opgave i Træning åbner knappen <strong>Gå koden igennem i Stack-visualiseren</strong> opgavens egen kode.</li>
         </ul>
-        <h2>Når simulatoren stopper med en fejl</h2>
+        <h2>Når stack-simulatoren stopper med en fejl</h2>
         <table class="data mn-table">
           <tr><th>Besked</th><th>Betyder</th></tr>
           <tr><td>SP er ikke sat op</td><td>PUSH eller CALL før SPH og SPL er skrevet. Sæt SP til RAMEND først.</td></tr>
@@ -255,7 +258,18 @@ LOOP:   NOP
           <tr><td>RET læser bytes, der aldrig er skrevet</td><td>Returadressen er tilfældig, typisk fordi en PUSH mangler sin POP.</td></tr>
           <tr><td>Ingen instruktion på den adresse</td><td>RET eller et hop gik til en forkert adresse. Programmet "kører vildt".</td></tr>
           <tr><td>Stack overflow</td><td>SP er kommet under SRAM (0x0200). Det sker typisk ved uendelig rekursion.</td></tr>
-        </table>`,
+        </table>
+        <h2>Timer: Normal og CTC</h2>
+        <p>Koden er C-koden fra noterne: delay-metoden i 5 trin (L13) og CTC med toggle og compare-interrupt (L14). Vælg et eksempel, eller åbn <strong>Egne værdier</strong> og vælg timer, f_cpu, prescaler og TCNT eller OCR.</p>
+        <table class="data mn-table">
+          <tr><th>Knap</th><th>Gør</th></tr>
+          <tr><td>Næste ▶</td><td>Kører næste linje. Venter CPU'en på flaget, hopper den til næste overflow eller match.</td></tr>
+          <tr><td>+1 trin / +10 trin</td><td>Lader timeren tælle 1 eller 10 trin, så du kan se TCNT gå op.</td></tr>
+          <tr><td>▶ Afspil</td><td>Tæller af sig selv, så ét delay eller ét match tager ca. 2 sekunder.</td></tr>
+        </table>
+        <p><strong>Regnestykket</strong> viser "antal trin først" med tallene, og hvor mange trin der er talt indtil nu. <strong>Grafen</strong> viser TCNT over tid som en savtand, og i CTC også firkantsignalet på OC-benet. Fejl-eksemplerne viser, hvad der sker, hvis flaget ikke nulstilles, eller DDR ikke er sat.</p>
+        <h2>ADC</h2>
+        <p>Manuel start fra L19. Under konverteringen viser <strong>Næste</strong> successiv approksimation én bit ad gangen: bit 9 (512) prøves først, og bitten beholdes, hvis tallet ikke bliver for stort. Skalaen nedenunder viser de tal, der stadig er mulige. Regnestykket bruger formlen fra forelæsningen (V_in · 1023 / V_ref), og der vises ADC-clock og antal clocks (25 første gang, derefter 13).</p>`,
     },
     {
       slug: 'lommeregnere',
