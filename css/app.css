@@ -534,3 +534,53 @@ svg.fg .fg-arrowhead { fill: var(--text); }
 .mn-side { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; background: var(--panel); border-right: 1px solid var(--border); }
 .mn-side span { padding-left: 14px; color: var(--muted); }
 .mn-main { padding: 12px; background: var(--bg); color: var(--muted); }
+
+/* ---------- Simulering (timer + ADC) ---------- */
+.sim-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 16px; }
+@media (max-width: 1100px) { .sim-grid { grid-template-columns: 1fr; } }
+.sim-grid .panel { margin: 0; overflow-x: auto; }
+#sim-calc .steps { columns: 2 340px; column-gap: 28px; }
+#sim-calc .steps li { break-inside: avoid; }
+.sim-regs td:nth-child(3) { white-space: nowrap; font-size: 0.8em; }
+.sim-cmt { color: var(--muted); font-family: var(--mono); font-size: 0.85em; white-space: nowrap; }
+.sv-table tr.sim-noexec code { color: var(--muted); text-decoration: line-through; }
+.sim-settings summary { cursor: pointer; }
+.sim-form { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; margin-top: 10px; }
+.sim-form label { display: flex; flex-direction: column; gap: 3px; font-size: 0.9em; }
+.sim-form label.sim-check { flex-direction: row; align-items: center; gap: 6px; }
+.sim-form input[type='number'], .sim-form select { padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); min-width: 110px; font: inherit; }
+.sim-sep { width: 12px; }
+.sim-regs td:nth-child(2) { font-family: var(--mono); white-space: nowrap; }
+.sim-flag { display: inline-block; min-width: 1.6em; text-align: center; padding: 0 4px; border-radius: 4px; background: var(--panel-2); font-weight: 600; }
+.sim-flag.on { background: var(--warn); color: var(--panel); }
+.sim-progress { height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; margin: 8px 0 4px; }
+.sim-progress div { height: 100%; background: var(--accent); }
+.sim-svg { width: 100%; height: auto; display: block; margin-top: 6px; }
+.sim-axis { stroke: var(--muted); stroke-width: 1; }
+.sim-top { stroke: var(--warn); stroke-width: 1; stroke-dasharray: 5 4; }
+.sim-line { fill: none; stroke: var(--accent); stroke-width: 2; }
+.sim-ev { stroke: var(--warn); stroke-width: 1; stroke-dasharray: 2 3; }
+.sim-evt { fill: var(--warn); font-size: 11px; font-family: var(--sans); }
+.sim-ax { fill: var(--muted); font-size: 11px; font-family: var(--sans); }
+.sim-now { fill: var(--warn); stroke: var(--panel); stroke-width: 2; }
+.sim-pin { fill: none; stroke: var(--info); stroke-width: 2; }
+.sim-pin.dead { stroke: var(--muted); stroke-dasharray: 4 4; }
+.sim-reg { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.sim-reg > span:first-child { width: 58px; font-family: var(--mono); font-weight: 600; font-size: 0.9em; }
+.sim-bits { display: inline-flex; gap: 2px; }
+.sim-bit { display: inline-flex; flex-direction: column; align-items: center; width: 40px; border: 1px solid var(--border); border-radius: 4px; padding: 1px 0; background: var(--panel); }
+.sim-bit b { font-family: var(--mono); font-size: 0.95em; }
+.sim-bit i { font-style: normal; font-size: 0.62em; color: var(--muted); }
+.sim-bit.one { background: var(--accent-soft); }
+.sim-bit.lit { outline: 2px solid var(--warn); outline-offset: -2px; }
+.sim-sar { display: flex; gap: 4px; flex-wrap: wrap; margin: 8px 0; }
+.sim-sarbit { display: inline-flex; flex-direction: column; align-items: center; width: 56px; border: 1px solid var(--border); border-radius: 6px; padding: 4px 0; background: var(--panel-2); }
+.sim-sarbit b { font-family: var(--mono); font-size: 1.25em; }
+.sim-sarbit i { font-style: normal; font-size: 0.7em; color: var(--muted); }
+.sim-sarbit.set { background: var(--accent-soft); }
+.sim-sarbit.now { outline: 2px solid var(--warn); }
+.sim-sarbit.now.drop b { color: var(--bad); }
+.sim-int { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+.sim-vin { stroke: var(--info); stroke-width: 3; }
+.sim-trial { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 4 3; }
+.sim-grid .sv-table code { white-space: pre; }

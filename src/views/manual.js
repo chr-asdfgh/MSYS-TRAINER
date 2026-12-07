@@ -220,7 +220,7 @@ LOOP:   NOP
       slug: 'stak',
       title: 'Kodesimulering (stack)',
       body: () => `
-        <p class="lead"><a href="#/stak">Stack-visualiseren</a> (under Træning) kører assembly én instruktion ad gangen og viser, hvad der sker med SP og stacken i RAM. Vælg et af de 10 eksempler, eller skriv din egen kode.</p>
+        <p class="lead"><a href="#/simulering/stak">Stack-visualiseren</a> (under Simulering) kører assembly én instruktion ad gangen og viser, hvad der sker med SP og stacken i RAM. Vælg et af de 10 eksempler, eller skriv din egen kode.</p>
         ${visualiserFigure()}
         ${legend([
           '<strong>Næste ▶</strong> og <strong>◀ Tilbage</strong> går ét trin frem eller tilbage. Piletasterne → ← gør det samme, og <kbd>Home</kbd>/<kbd>End</kbd> springer til start eller slut.',

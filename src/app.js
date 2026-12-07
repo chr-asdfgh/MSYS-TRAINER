@@ -29,6 +29,7 @@
         <nav class="topnav">
           <a href="#/" data-nav="home">Lektioner</a>
           <a href="#/traening" data-nav="train">Træning</a>
+          <a href="#/simulering" data-nav="sim">Simulering</a>
           <a href="#/lommeregnere" data-nav="calc">Lommeregnere</a>
           <a href="#/opslag" data-nav="ref">Opslag</a>
           <a href="#/fejl" data-nav="fejl">Fejl <span class="count-badge hidden" id="mistake-count"></span></a>
@@ -56,7 +57,8 @@
     side.innerHTML =
       (manualLinks ? sideGroup('manual', 'Manual', manualLinks) : '') +
       sideGroup('lessons', 'Lektioner', lessonLinks) +
-      sideGroup('train', 'Træning', `<a href="#/stak" data-train="stak">Stack-visualiser</a>${trainLinks}`) +
+      sideGroup('train', 'Træning', trainLinks) +
+      sideGroup('sim', 'Simulering', APP.simView.PAGES.map((p) => `<a href="#/simulering/${p.slug}" data-sim="${p.slug}">${esc(p.title)}</a>`).join('')) +
       sideGroup('calc', 'Lommeregnere', calcLinks);
     side.addEventListener('click', (e) => {
       const head = e.target.closest('.side-head');
@@ -113,12 +115,13 @@
   }
   APP.refreshChrome = refreshChrome;
 
-  function setActive(nav, lessonId, calcSlug, trainKind, manualSlug) {
+  function setActive(nav, lessonId, calcSlug, trainKind, manualSlug, simSlug) {
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
     document.querySelectorAll('[data-lesson]').forEach((a) => a.classList.toggle('active', a.dataset.lesson === lessonId));
     document.querySelectorAll('[data-calc]').forEach((a) => a.classList.toggle('active', a.dataset.calc === calcSlug));
     document.querySelectorAll('[data-train]').forEach((a) => a.classList.toggle('active', a.dataset.train === trainKind));
     document.querySelectorAll('[data-manual]').forEach((a) => a.classList.toggle('active', a.dataset.manual === manualSlug));
+    document.querySelectorAll('[data-sim]').forEach((a) => a.classList.toggle('active', a.dataset.sim === simSlug));
     // The group holding the active page is shown even if collapsed (the remembered choice is kept).
     document.querySelectorAll('.side-group').forEach((grp) => grp.classList.toggle('force-open', grp.classList.contains('collapsed') && !!grp.querySelector('.side-links a.active')));
   }
@@ -150,8 +153,11 @@
       if (parts[1]) APP.training.drill(main, { kind: parts[1], seed: parts[2] });
       else APP.training.index(main);
     } else if (parts[0] === 'stak') {
-      setActive('train', null, null, 'stak');
-      APP.stackView.page(main);
+      location.replace('#/simulering/stak'); // old address of the Stack simulator
+    } else if (parts[0] === 'simulering') {
+      setActive('sim', null, null, null, null, parts[1]);
+      if (parts[1]) APP.simView.page(main, parts[1]);
+      else APP.simView.index(main);
     } else if (parts[0] === 'lommeregnere') {
       setActive('calc');
       calculators.index(main);

@@ -192,7 +192,7 @@ SUB:    PUSH R16
     if (state.code == null) state.code = ex.code;
     if (!state.result) runCode();
     main.innerHTML = `
-      <div class="badges"><a href="#/traening" class="small">← Træning</a><span class="badge">Stack</span></div>
+      <div class="badges"><a href="#/simulering" class="small">← Simulering</a><span class="badge">Stack</span></div>
       <h1>Stack-visualiser</h1>
       <p class="lead">Gå kode igennem én instruktion ad gangen, og se hvad der sker med SP og stacken i RAM. Vælg et eksempel, eller skriv din egen kode.</p>
       <div class="actions" style="margin-top:0" role="group" aria-label="Eksempler">${EXAMPLES.map(

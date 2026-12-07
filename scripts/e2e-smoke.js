@@ -392,7 +392,7 @@ async function main() {
     check(await evaluate("return document.querySelector('.stack-fig .is-sp') !== null"), 'stack-opgave: løsningen viser billede af stacken med SP');
     await evaluate("document.querySelector('[data-act=visualise]').click();");
     await sleep(150);
-    check(await evaluate("return location.hash === '#/stak' && document.getElementById('sv-intro').textContent.includes('træningsopgave')"), 'stack-opgave: koden kan åbnes i visualiseren');
+    check(await evaluate("return location.hash === '#/simulering/stak' && document.getElementById('sv-intro').textContent.includes('træningsopgave')"), 'stack-opgave: koden kan åbnes i visualiseren');
 
     console.log('Reference (REF)');
     await go('#/');
@@ -500,6 +500,8 @@ async function main() {
 
     console.log('Stack-visualiser');
     await go('#/stak');
+    await sleep(150);
+    check(await evaluate("return location.hash === '#/simulering/stak'"), 'gammel adresse #/stak sender videre til Simulering → Stack');
     check(await evaluate("return !!document.querySelector('.stack-fig') && document.querySelectorAll('[data-ex]').length >= 8"), 'stack-visualiser vises med eksempler');
     await evaluate("document.querySelector('[data-ex=\"pushpop\"]').click();");
     await evaluate("document.querySelector('[data-go=\"last\"]').click();");
@@ -512,6 +514,42 @@ async function main() {
     check(await evaluate("return document.querySelectorAll('.stack-fig .sf-row.used').length === 3"), '3-byte-tilstand: 3 bytes returadresse');
     await evaluate("document.querySelector('input[name=\"sv-ret\"][value=\"2\"]').click(); document.querySelector('[data-ex=\"bug-push\"]').click(); document.querySelector('[data-go=\"last\"]').click();");
     check(await evaluate("return document.querySelector('.sv-step.bad') !== null"), 'fejl-eksemplet (PUSH uden POP) ender med en fejl');
+
+    console.log('Simulering: timer og ADC');
+    await go('#/simulering');
+    check(await evaluate("return document.querySelectorAll('main .card').length === 4 && [...document.querySelectorAll('[data-group=sim] .side-links a')].length === 4"), 'Simulering: oversigt med 4 simulatorer, og egen gruppe i sidemenuen');
+    await go('#/simulering/normal');
+    const clickN = (sel, k) => evaluate(`for (let i = 0; i < ${k}; i++) document.querySelector('${sel}').click();`);
+    await clickN('[data-go=next]', 4);
+    await clickN('[data-tick="10"]', 3);
+    check(await evaluate("return APP.simView.state.normal.sim.snap().regs.tcnt === 36 &&document.getElementById('sim-calc').innerText.includes('30 af 250')"), 'Normal: +10 trin tre gange → TCNT0 = 36, 30 af 250 trin');
+    await shot('sim-normal-counting');
+    await clickN('[data-go=next]', 1);
+    check(await evaluate("return document.getElementById('sim-desc').innerText.includes('Overflow') && document.querySelector('#sim-regs .sim-flag.on') !== null"), 'Normal: Næste hopper til overflow, TOV0 lyser');
+    await evaluate("document.querySelector('[data-ex=nbug]').click();");
+    await clickN('[data-go=next]', 12);
+    check(await evaluate("return document.getElementById('sim-calc').innerText.includes('Delay 2: 0 trin')"), 'Normal: glemt flag giver delay 2 = 0 trin');
+    await shot('sim-normal-bug');
+    await go('#/simulering/ctc');
+    await clickN('[data-go=next]', 11);
+    check(await evaluate("const t = document.getElementById('sim-calc').innerText; return t.includes('Matches: 4') && t.includes('ISR kaldt: 4') && document.querySelector('#sim-graph .sim-pin') !== null"), 'CTC: 4 matches, ISR 4 gange og firkantsignal på benet');
+    await shot('sim-ctc');
+    await go('#/simulering/adc');
+    await clickN('[data-go=next]', 6);
+    check(await evaluate("return document.querySelectorAll('.sim-sarbit.set').length === 1 && document.querySelector('.sim-sarbit.now.drop') !== null"), 'ADC: successiv approksimation viser bit for bit');
+    await shot('sim-adc-sar');
+    await evaluate("document.querySelector('[data-go=last]').click();");
+    check(await evaluate("const t = document.getElementById('sim-regs').innerText; return t.includes('x = 512') && document.getElementById('sim-calc').innerText.includes('Konvertering 2: 13 clocks')"), 'ADC: 2,5 V → 512, anden konvertering 13 clocks');
+    await evaluate("document.querySelector('[data-ex=abug]').click();");
+    check(await evaluate("return document.querySelector('#sim-calc .callout.warn') !== null"), 'ADC: advarsel ved ADC-clock over 200 kHz');
+    await go('#/traening/tnorm/5');
+    await evaluate("document.querySelector('[data-field]').value = '0'; document.querySelector('[data-field]').dispatchEvent(new Event('input')); document.querySelector('[data-act=check]').click();");
+    await sleep(50);
+    const want = await evaluate("return APP.training.current.tnorm.ex.sim.tcnt");
+    await evaluate("document.querySelector('[data-act=simulate]').click();");
+    await sleep(150);
+    check(await evaluate(`return location.hash === '#/simulering/normal' && document.getElementById('sim-code').innerText.includes('= ${want};')`), 'træningsopgave → "Se det i simulatoren" åbner opgavens tal');
+    await evaluate("APP.store.trainingMistakes().forEach(m => APP.store.recordTraining(m.kind, m.seed, true)); APP.refreshChrome();");
     await go('#/opslag');
 
     console.log('Formler og prescaler-tabel');

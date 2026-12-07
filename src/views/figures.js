@@ -80,7 +80,7 @@
   const INIT = 'LDI R16,HIGH(RAMEND)\nOUT SPH,R16\nLDI R16,LOW(RAMEND)\nOUT SPL,R16\n';
   function stackPush() {
     const html = stackSnap(INIT + 'LDI R20,0x10\nLDI R21,0x20\nLDI R22,0x30\nPUSH R20\nPUSH R21\nPUSH R22\n', (r) => r.trace[r.trace.length - 1]);
-    return figure('Stacken efter PUSH R20, PUSH R21, PUSH R22', html + '<a class="btn small" href="#/stak">Gå det igennem trin for trin i Stack-visualiseren →</a>', 'Første PUSH lander på RAMEND. SP peger på næste ledige plads.');
+    return figure('Stacken efter PUSH R20, PUSH R21, PUSH R22', html + '<a class="btn small" href="#/simulering/stak">Gå det igennem trin for trin i Stack-visualiseren →</a>', 'Første PUSH lander på RAMEND. SP peger på næste ledige plads.');
   }
   function stackCall() {
     const html = stackSnap(INIT + 'CALL SUB\nHERE: RJMP HERE\nSUB: NOP\nRET\n', (r) => r.trace.find((x) => x.idx === 4));

@@ -43,7 +43,7 @@
     main.innerHTML =
       `<h1>Træning</h1>
       <p class="lead">Nye, tilfældige opgaver hver gang. Skriv dit svar, og få hele mellemregningen bagefter. Forkerte opgaver kommer på fejllisten og kan tages om.</p>
-      <div class="grid"><a class="card" href="#/stak"><h3>Stack-visualiser</h3><span class="small muted">Gå PUSH, POP, CALL, RET og interrupts igennem trin for trin, og se SP og stacken i RAM ændre sig.</span></a></div>` +
+      <p class="small">Vil du se det ske trin for trin? Prøv <a href="#/simulering">Simulering</a>: Stack, Timer (Normal og CTC) og ADC.</p>` +
       groups()
         .map(
           (gr) => `<h2>${esc(gr.title)}</h2><p class="muted">${esc(gr.desc)}</p>
@@ -100,8 +100,9 @@
         <div class="result-banner ${ok ? 'ok' : 'bad'}">${ok ? '✓ Rigtigt!' : '✗ Ikke rigtigt'}</div>
         ${ex.annotated ? `<div class="panel"><strong>Koden med cyklusser pr. linje</strong><pre class="code"><code>${md.codeHtml(ex.annotated)}</code></pre></div>` : ''}
         <div class="panel"><strong>Løsning trin for trin</strong><ol class="steps">${ex.solution.map((s) => `<li>${ex.plainSolution ? md.renderInline(s) : APP.math.step(s)}</li>`).join('')}</ol></div>
-        ${ex.figures && APP.stackFig ? `<div class="panel">${ex.figures.map((f) => APP.stackFig(f.snap, { title: f.title })).join('')}<div class="actions"><a class="btn" href="#/stak" data-act="visualise">Gå koden igennem i Stack-visualiseren →</a></div></div>` : ''}
+        ${ex.figures && APP.stackFig ? `<div class="panel">${ex.figures.map((f) => APP.stackFig(f.snap, { title: f.title })).join('')}<div class="actions"><a class="btn" href="#/simulering/stak" data-act="visualise">Gå koden igennem i Stack-visualiseren →</a></div></div>` : ''}
         ${(ex.notes || []).map((n) => `<div class="callout info">ℹ ${md.renderInline(n)}</div>`).join('')}
+        ${ex.sim && APP.simView ? `<div class="actions"><a class="btn" href="#/simulering/${ex.sim.mode}" data-act="simulate">Se det i simulatoren (${ex.sim.mode === 'normal' ? 'Normal mode' : 'CTC'}) →</a></div>` : ''}
         <div class="actions">
           <a class="btn primary" href="#/traening/${def.kind}" data-act="next">Næste opgave →</a>
           ${next ? `<a class="btn" href="#/traening/${next.kind}">Sværere: ${esc(next.title)}</a>` : ''}
@@ -173,6 +174,8 @@
         sv.result = null;
       });
     }
+    const simBtn = main.querySelector('[data-act="simulate"]');
+    if (simBtn) simBtn.addEventListener('click', () => APP.simView.preset(ex.sim));
     const nextBtn = main.querySelector('[data-act="next"]');
     if (nextBtn) {
       nextBtn.focus({ preventScroll: true });
