@@ -221,7 +221,7 @@ LOOP:   NOP
       slug: 'stak',
       title: 'Simulering',
       body: () => `
-        <p class="lead">Under <a href="#/simulering">Simulering</a> går du kode igennem trin for trin og ser registrene ændre sig. Der er fire simulatorer: <strong>Stack</strong>, <strong>Timer: Normal mode</strong>, <strong>Timer: CTC mode</strong> og <strong>ADC</strong>.</p>
+        <p class="lead">Under <a href="#/simulering">Simulering</a> går du kode igennem trin for trin og ser registrene ændre sig. Der er syv simulatorer: <strong>Stack</strong>, <strong>Timer: Normal mode</strong>, <strong>Timer: CTC mode</strong>, <strong>ADC</strong>, <strong>PWM</strong>, <strong>UART</strong> og <strong>Interrupt</strong>. Piletasterne → ← går frem og tilbage i dem alle.</p>
         <h2>Stack</h2>
         <p><a href="#/simulering/stak">Stack-simulatoren</a> kører assembly én instruktion ad gangen og viser, hvad der sker med SP og stacken i RAM. Vælg et af de 10 eksempler, eller skriv din egen kode.</p>
         ${visualiserFigure()}
@@ -269,7 +269,13 @@ LOOP:   NOP
         </table>
         <p><strong>Regnestykket</strong> viser "antal trin først" med tallene, og hvor mange trin der er talt indtil nu. <strong>Grafen</strong> viser TCNT over tid som en savtand, og i CTC også firkantsignalet på OC-benet. Fejl-eksemplerne viser, hvad der sker, hvis flaget ikke nulstilles, eller DDR ikke er sat.</p>
         <h2>ADC</h2>
-        <p>Manuel start fra L19. Under konverteringen viser <strong>Næste</strong> successiv approksimation én bit ad gangen: bit 9 (512) prøves først, og bitten beholdes, hvis tallet ikke bliver for stort. Skalaen nedenunder viser de tal, der stadig er mulige. Regnestykket bruger formlen fra forelæsningen (V_in · 1023 / V_ref), og der vises ADC-clock og antal clocks (25 første gang, derefter 13).</p>`,
+        <p>Manuel start fra L19. Under konverteringen viser <strong>Næste</strong> successiv approksimation én bit ad gangen: bit 9 (512) prøves først, og bitten beholdes, hvis tallet ikke bliver for stort. Skalaen nedenunder viser de tal, der stadig er mulige. Regnestykket bruger formlen fra forelæsningen (V_in · 1023 / V_ref), og der vises ADC-clock og antal clocks (25 første gang, derefter 13).</p>
+        <h2>PWM</h2>
+        <p>Fast PWM og Phase Correct fra L15. <strong>Næste</strong> hopper til næste hændelse: compare match, TOP eller BOTTOM. Træk i <strong>OCR-skyderen</strong> og se, at duty cycle ændres, mens frekvensen står stille. Grafen viser TCNT med OCR-linjen og benet nedenunder, så du kan se, at benet skifter præcis, hvor TCNT krydser OCR.</p>
+        <h2>UART</h2>
+        <p>Send-koden fra L17-18. <strong>Næste</strong> kører én linje, eller sender én bit på TX-linjen, når tegnet er på vej ud. Registrene viser UDR0, skifteregistret og flagene UDRE0, TXC0 og RXC0. Prikkerne på grafen er, hvor modtageren sampler. Med eksemplet <em>modtager på 4800 baud</em> ser du, hvorfor begge sider skal have samme baud rate.</p>
+        <h2>Interrupt</h2>
+        <p>INT0 fra L16 i C eller assembly. Kør opsætningen med <strong>Næste</strong>, og tryk så på knappen <strong>Tryk på knappen (PD0)</strong>. Derefter går Næste gennem sekvensen fra slide 403: PC på stacken, vektoren, ISR'en og RETI. Sekvensen og stacken vises ved siden af koden. Eksemplerne viser de fire ISC-indstillinger, prioritet mellem to interrupts og fejlene <em>sei() glemt</em>, <em>EIMSK glemt</em> og <em>RET i stedet for RETI</em>.</p>`,
     },
     {
       slug: 'lommeregnere',
