@@ -584,3 +584,18 @@ svg.fg .fg-arrowhead { fill: var(--text); }
 .sim-vin { stroke: var(--info); stroke-width: 3; }
 .sim-trial { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 4 3; }
 .sim-grid .sv-table code { white-space: pre; }
+.sim-line.ghost { stroke-opacity: 0.25; stroke-dasharray: 3 3; }
+.sim-ocr { stroke: var(--info); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.sim-cursor { stroke: var(--warn); stroke-width: 1; stroke-opacity: 0.7; }
+.sim-slider label { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sim-slider input[type='range'] { flex: 1; min-width: 240px; accent-color: var(--accent); }
+.sim-scroll { overflow-x: auto; }
+.sim-framebox { fill: var(--accent-soft); fill-opacity: 0.35; stroke: var(--border); }
+.sim-frame { fill: var(--accent); font-weight: 600; }
+.sim-bitv { fill: var(--text); font-size: 11px; font-family: var(--mono); }
+.sim-sample { fill: var(--warn); stroke: var(--panel); stroke-width: 1.5; }
+.sim-evt.bad { fill: var(--bad); font-weight: 600; }
+.sim-events { margin-top: 0; }
+.sim-seq { margin: 8px 0; padding-left: 22px; }
+.sim-seq li { padding: 3px 6px; border-radius: 5px; color: var(--muted); }
+.sim-seq li.on { background: var(--warn-soft); color: var(--text); font-weight: 600; }

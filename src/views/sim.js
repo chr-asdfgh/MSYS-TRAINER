@@ -71,6 +71,7 @@
     if (slug === 'stak') return APP.stackView.page(main);
     if (slug === 'normal' || slug === 'ctc') return timerPage(main, slug);
     if (slug === 'adc') return adcPage(main);
+    if (EXTRA[slug]) return EXTRA[slug].page(main);
     return index(main);
   }
 
@@ -83,17 +84,23 @@
     return `<div class="actions" style="margin-top:0" role="group" aria-label="Eksempler">${list.map((e) => `<button class="btn small ${e.id === cur ? 'primary' : ''}" data-ex="${e.id}">${esc(e.title)}</button>`).join('')}</div>`;
   }
 
-  function codePanel(lines, cur, nxt) {
+  function codePanel(lines, cur, nxt, cmt) {
+    cmt = cmt || '//';
+    // assembly with labels: a 10-character label column
+    const hasLabels = lines.some((l) => l.label);
+    const ind = (k) => (hasLabels && k > 0 ? ' '.repeat(10) + '    '.repeat(k - 1) : '    '.repeat(k));
     return `<table class="sv-table"><tbody>${lines
       .map((l, i) => {
-        const txt = l.code ? '    '.repeat(l.indent) + l.code : '';
-        return `<tr class="${i === cur ? 'done-now' : ''} ${i === nxt ? 'next-up' : ''} ${l.forgotten ? 'sim-noexec' : ''}"><td class="sv-instr"><code>${esc(txt)}</code>${l.comment ? ` <span class="sim-cmt">// ${esc(l.comment)}</span>` : ''}</td><td class="sv-mark">${i === cur ? '✓' : i === nxt ? '▶' : ''}</td></tr>`;
+        const txt = l.label ? `${(l.label + ':').padEnd(10)}${l.code}` : l.code ? ind(l.indent) + l.code : '';
+        return `<tr class="${i === cur ? 'done-now' : ''} ${i === nxt ? 'next-up' : ''} ${l.forgotten ? 'sim-noexec' : ''}"><td class="sv-instr"><code>${esc(txt)}</code>${l.comment ? ` <span class="sim-cmt">${cmt} ${esc(l.comment)}</span>` : ''}</td><td class="sv-mark">${i === cur ? '✓' : i === nxt ? '▶' : ''}</td></tr>`;
       })
       .join('')}</tbody></table>`;
   }
 
   // ---------- timer pages ----------
+  const EXTRA = {}; // more simulators (views/sim2.js): slug → { page(main), go(main, where), stop() }
   function stopPlay() {
+    Object.values(EXTRA).forEach((x) => x.stop && x.stop());
     for (const k of ['normal', 'ctc']) {
       if (state[k].playing) clearInterval(state[k].playing);
       state[k].playing = null;
@@ -239,6 +246,7 @@
       e.preventDefault();
       const mode = m.dataset.sim;
       if (mode === 'adc') adcGo(m, map[e.key]);
+      else if (EXTRA[mode]) EXTRA[mode].go(m, map[e.key]);
       else if (mode) timerGo(m, mode, map[e.key]);
     });
   }
@@ -524,5 +532,5 @@
       <p class="small muted">Det skraverede område er de tal, der stadig er mulige (${lo}–${hi}).</p>`;
   }
 
-  APP.simView = { PAGES, EXAMPLES, state, index, page, preset };
+  APP.simView = { PAGES, EXAMPLES, state, index, page, preset, EXTRA, stopPlay, helpers: { header, exampleButtons, codePanel, regRow, bindKeys, step, FCPU, PRESC, bin8 } };
 })(this);
