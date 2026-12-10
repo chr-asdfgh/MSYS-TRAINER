@@ -119,6 +119,7 @@
       badge.textContent = String(n);
       badge.classList.toggle('hidden', n === 0);
     }
+    fitTopbar(); // the badge changes the width of the menu
   }
   APP.refreshChrome = refreshChrome;
 
@@ -131,6 +132,21 @@
     document.querySelectorAll('[data-sim]').forEach((a) => a.classList.toggle('active', a.dataset.sim === simSlug));
     // The group holding the active page is shown even if collapsed (the remembered choice is kept).
     document.querySelectorAll('.side-group').forEach((grp) => grp.classList.toggle('force-open', grp.classList.contains('collapsed') && !!grp.querySelector('.side-links a.active')));
+  }
+
+  // Top bar: if the menu does not fit on one line, the tool buttons first lose their text (icons only);
+  // only if that is not enough does the menu wrap. --topbar-h follows the real height (sidebar, sticky bars).
+  function fitTopbar() {
+    const bar = document.querySelector('.topbar');
+    const nav = bar && bar.querySelector('.topnav');
+    if (!nav) return;
+    const oneLine = () => {
+      const tops = [...nav.children].map((a) => a.offsetTop);
+      return Math.max(...tops) === Math.min(...tops);
+    };
+    bar.classList.remove('compact');
+    if (!oneLine()) bar.classList.add('compact');
+    document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
   }
 
   // #/lektion/L13/noter/3 opens the notes at section "3." (after the router has scrolled to the top)
@@ -217,11 +233,9 @@
   function start() {
     buildChrome();
     if (APP.regLinks) APP.regLinks.observe();
-    const bar = document.querySelector('.topbar');
-    const setBarH = () => document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
-    setBarH();
-    if (g.ResizeObserver) new ResizeObserver(setBarH).observe(bar);
-    else g.addEventListener('resize', setBarH);
+    fitTopbar();
+    g.addEventListener('resize', fitTopbar);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTopbar);
     g.addEventListener('hashchange', () => {
       route();
       g.scrollTo(0, 0);

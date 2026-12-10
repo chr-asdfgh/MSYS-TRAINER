@@ -73,8 +73,9 @@ code, pre, kbd, .mono { font-family: var(--mono); }
   padding: 6px 12px; min-height: 52px;
 }
 .topbar-tools { display: flex; gap: 2px; flex: none; margin-left: auto; }
-/* not much room: the tool buttons show only their icon (the name is in the tooltip) */
-@media (max-width: 1250px) { .topbar-tools .tlabel { display: none; } .topbar-tools .tbtn { padding: 8px 10px; } }
+/* not room for the menu on one line: the tool buttons show only their icon (name in the tooltip). Set by fitTopbar() in app.js */
+.topbar.compact .topbar-tools .tlabel { display: none; }
+.topbar.compact .topbar-tools .tbtn { padding: 8px 10px; }
 .brand { font-weight: 700; font-size: 18px; margin-right: 16px; color: var(--top-text); text-decoration: none; white-space: nowrap; }
 .brand { display: inline-flex; align-items: center; gap: 8px; }
 .brand-logo { width: 32px; height: 32px; flex: none; }

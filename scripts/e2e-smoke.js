@@ -498,9 +498,14 @@ async function main() {
     await sleep(150);
     check(await evaluate("const nav = document.querySelector('.topnav'); const bar = document.querySelector('.topbar'); const links = [...document.querySelectorAll('.topnav a, .topbar .tbtn')]; const sb = document.querySelector('.sidebar'); return nav.scrollWidth <= nav.clientWidth + 1 && links.every(l => { const r = l.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= bar.getBoundingClientRect().bottom + 1; }) && bar.offsetHeight > 52 && getComputedStyle(sb).top === bar.offsetHeight + 'px' && document.documentElement.scrollWidth <= document.documentElement.clientWidth && new Set([...document.querySelectorAll('.topbar-tools .tbtn')].map(b => Math.round(b.getBoundingClientRect().top))).size === 1"), 'Smal skærm: topmenuen bryder over på to linjer, ingen scrollbar (heller ikke på siden), sidemenuen under den');
     await shotView('topbar-narrow');
+    // about 1280 px (a laptop at 150 % Windows scaling, 100 % zoom): icons only, the menu stays on one line
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 700, deviceScaleFactor: 1, mobile: false });
+    await sleep(200);
+    check(await evaluate("const bar = document.querySelector('.topbar'); const tops = [...document.querySelectorAll('.topnav a, .topbar-tools .tbtn')].map(b => Math.round(b.getBoundingClientRect().top)); return bar.classList.contains('compact') && new Set(tops).size === 1 && bar.offsetHeight <= 54"), '1280 px: menuen på én linje, knapperne kun som ikoner');
+    await shotView('topbar-1280');
     await send('Emulation.setDeviceMetricsOverride', { width: 1500, height: 700, deviceScaleFactor: 1, mobile: false });
     await sleep(150);
-    check(await evaluate("const bar = document.querySelector('.topbar'); const tops = [...document.querySelectorAll('.topnav a, .topbar-tools .tbtn')].map(b => Math.round(b.getBoundingClientRect().top)); return bar.offsetHeight <= 54 && new Set(tops).size === 1 && document.getElementById('theme-btn').innerText.includes('tema')"), 'Bred skærm: hele topbjælken på én linje med tekst på knapperne');
+    check(await evaluate("const bar = document.querySelector('.topbar'); const tops = [...document.querySelectorAll('.topnav a, .topbar-tools .tbtn')].map(b => Math.round(b.getBoundingClientRect().top)); return bar.offsetHeight <= 54 && new Set(tops).size === 1 && !bar.classList.contains('compact') && document.getElementById('theme-btn').innerText.includes('tema')"), 'Bred skærm: hele topbjælken på én linje med tekst på knapperne');
     await shotView('topbar-wide');
     await send('Emulation.clearDeviceMetricsOverride', {});
     await sleep(150);
