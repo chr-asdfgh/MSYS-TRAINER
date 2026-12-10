@@ -27,37 +27,61 @@ TTL/CMOS: 0–5 V. **RS232:** logisk 0 = +3…+25 V, logisk 1 = −3…−25 V �
 | 3 | PJ1 | PJ0 |
 
 ## 5. Registre (n = 0..3)
+Hvert register har en bittabel som i databogen og på slide 470–472 **[ny]**. Bit 7 står til venstre, ligesom første ciffer efter `0b`. "–" er en ubrugt bit.
 
-**Bittabeller [ny]** (som i databogen og på slide 470–472). Bit 7 står til venstre, ligesom første ciffer efter `0b`. "–" er en ubrugt bit.
+- **UDRn**: data. Fysisk to registre: skriv = send, læs = modtaget tegn.
+- **UBRRn** (UBRRHn:UBRRLn): baud rate (se §6).
 
+### UCSRnA: status
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | UCSRnA | RXCn | TXCn | UDREn | FEn | DORn | UPEn | U2Xn | MPCMn |
 | Efter reset | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 
+- **RXCn** (bit 7) = 1: nyt tegn modtaget
+- **TXCn** (bit 6) = 1: send færdig
+- **UDREn** (bit 5) = 1: klar til at skrive nyt tegn. Er 1 efter reset, fordi UDR er tom **[ny]**.
+- FEn (bit 4): framing error · DORn (bit 3): data overrun · UPEn (bit 2): paritetsfejl (slides kalder den PEn)
+
+### UCSRnB: tænd sender og modtager
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | UCSRnB | RXCIEn | TXCIEn | UDRIEn | RXENn | TXENn | UCSZn2 | RXB8n | TXB8n |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
+- **RXENn** (bit 4) = 1: enable modtager · **TXENn** (bit 3) = 1: enable sender
+- **RXCIEn** (bit 7): RX-interrupt · TXCIEn (bit 6) · UDRIEn (bit 5): se §8
+- UCSZn2 (bit 2): den øverste databit-bit, se UCSRnC
+
+### UCSRnC: frameformat
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | UCSRnC | UMSELn1 | UMSELn0 | UPMn1 | UPMn0 | USBSn | UCSZn1 | UCSZn0 | UCPOLn |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 |
 
-**UCSZ er delt over to registre [ny]:** UCSZn1:0 ligger i **UCSRnC bit 2:1**, men UCSZn2 ligger i **UCSRnB bit 2**. Ved 5–8 databit er UCSZn2 = 0 (som efter reset), så kun UCSRnC skal sættes. Kun 9 databit kræver UCSZn2 = 1.
+- UMSELn1:0 = 00: asynkron
+- UPMn1:0: paritet. 00 = ingen, 10 = even, 11 = odd
+- USBSn: 0 = 1 stopbit, 1 = 2 stopbit
+- UCSZn: antal databit, se tabellen herunder
 
-**Sådan læses et register med tabellen [ny]:**
-- `UCSR0C = 0b00000110`: bit 7:6 UMSEL = 00 (asynkron) · bit 5:4 UPM = 00 (ingen paritet) · bit 3 USBS = 0 (1 stopbit) · bit 2:1 UCSZ = 11 (8 databit) · bit 0 UCPOL = 0. Altså **8N1**, og det er også værdien efter reset.
-- `UCSR0B = (1<<RXEN0) | (1<<TXEN0)` = `0b00011000`: bit 4 (RXEN0) og bit 3 (TXEN0).
-- `UDRE0` er bit 5 i UCSR0A, så `(1<<UDRE0)` = `0b00100000` (som i slide-quizzen s. 475). UDREn er 1 efter reset, fordi UDR er tom.
+**Databit (UCSZn2:0).** UCSZ er delt over to registre **[ny]**: UCSZn2 ligger i **UCSRnB bit 2**, UCSZn1:0 i **UCSRnC bit 2:1**.
 
-- **UDRn**: data (fysisk to registre: skriv = send, læs = modtaget tegn)
-- **UCSRnA** (status): **RXCn (bit 7)** nyt tegn modtaget · **TXCn (6)** send færdig · **UDREn (5)** klar til at skrive nyt tegn · FEn (4) framing error · DORn (3) data overrun · PEn (2) paritetsfejl
-- **UCSRnB**: RXENn (bit 4) enable modtager · TXENn (bit 3) enable sender · **RXCIEn (7)** RX-interrupt · TXCIEn (6) · UDRIEn (5)
-- **UCSRnC**: UMSELn1:0 = 00 asynkron · UPMn1:0 paritet (00 ingen, 10 even, 11 odd) · USBSn (0 = 1 stopbit, 1 = 2) · UCSZn1:0 databit
-- UCSZn2:0: 000 = 5-bit, 001 = 6, 010 = 7, **011 = 8-bit**, 111 = 9-bit
-- **UBRRn** (UBRRHn:UBRRLn): baud rate
+| Databit | UCSZn2 (UCSRnB) | UCSZn1:0 (UCSRnC) |
+|---|---|---|
+| 5 | 0 | 00 |
+| 6 | 0 | 01 |
+| 7 | 0 | 10 |
+| **8** | **0** | **11** |
+| 9 | 1 | 11 |
+
+Ved 5–8 databit er UCSZn2 = 0 (som efter reset), så kun UCSRnC skal sættes.
+
+### Eksempler: læs værdien med tabellen [ny]
+| Kode | Bit | Betyder |
+|---|---|---|
+| `UCSR0B = (1<<RXEN0) \| (1<<TXEN0);` = `0b00011000` | bit 4 og bit 3 | modtager og sender tændt |
+| `UCSR0C = 0b00000110;` | UMSEL 00 · UPM 00 · USBS 0 · UCSZ 11 · UCPOL 0 | asynkron, ingen paritet, 1 stopbit, 8 databit = **8N1** (= værdien efter reset) |
+| `(1<<UDRE0)` = `0b00100000` | bit 5 i UCSR0A | den maske, slide-quizzen s. 475 bruger |
 
 ## 6. Baud rate
 ```
