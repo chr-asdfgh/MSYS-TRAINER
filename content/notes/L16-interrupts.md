@@ -61,7 +61,20 @@ Bittabellerne er som i databogen **[ny]**. Bit 7 står til venstre, ligesom før
 | EICRB | ISC71 | ISC70 | ISC61 | ISC60 | ISC51 | ISC50 | ISC41 | ISC40 |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-To bit pr. interrupt, ISCn1:ISCn0. EICRA har INT3..INT0 (INT0 = bit 1:0, INT1 = bit 3:2, INT2 = 5:4, INT3 = 7:6). EICRB har INT7..INT4 (INT4 = bit 1:0, INT5 = 3:2, INT6 = 5:4, INT7 = 7:6).
+Hvert interrupt INTn har **to bit**, ISCn1 og ISCn0 (n = interruptets nummer). INT0–INT3 ligger i EICRA, INT4–INT7 i EICRB **[ny]**:
+
+| Interrupt | Register | Bit | Bitnavne |
+|---|---|---|---|
+| INT0 | EICRA | 1:0 | ISC01, ISC00 |
+| INT1 | EICRA | 3:2 | ISC11, ISC10 |
+| INT2 | EICRA | 5:4 | ISC21, ISC20 |
+| INT3 | EICRA | 7:6 | ISC31, ISC30 |
+| INT4 | EICRB | 1:0 | ISC41, ISC40 |
+| INT5 | EICRB | 3:2 | ISC51, ISC50 |
+| INT6 | EICRB | 5:4 | ISC61, ISC60 |
+| INT7 | EICRB | 7:6 | ISC71, ISC70 |
+
+De to bit vælger, hvad der udløser interruptet:
 
 | ISCn1 ISCn0 | Udløser ved |
 |---|---|

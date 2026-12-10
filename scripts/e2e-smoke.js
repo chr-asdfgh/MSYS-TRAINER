@@ -559,6 +559,8 @@ async function main() {
     await go('#/lektion/L16/noter');
     await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('ISR i assembly')); h.scrollIntoView();");
     await shot('l16-asm-isr');
+    check(await evaluate("const t = [...document.querySelectorAll('#main table')].find(x => x.rows[0].cells[0].textContent === 'Interrupt'); if (!t) return false; t.scrollIntoView(); const r = [...t.rows].find(tr => tr.cells[0].textContent === 'INT5'); return t.rows.length === 9 && r.cells[1].textContent === 'EICRB' && r.cells[2].textContent === '3:2'"), 'L16: tabel over ISC-bit pr. interrupt (INT5 = EICRB bit 3:2)');
+    await shot('l16-isc-table');
 
     await go('#/formler');
     for (const id of ['ctc-pin', 'ctc-match', 'pwm-fast', 'pwm-phase', 'duty-non', 'duty-inv']) {
