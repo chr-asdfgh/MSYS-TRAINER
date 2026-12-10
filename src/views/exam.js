@@ -51,7 +51,7 @@
         list.length
           ? `<h2>Tidligere forsøg</h2><div class="md"><table><thead><tr><th>Dato</th><th>Sæt</th><th>Svar (dengang)</th><th>Point</th><th>Procent</th><th>Tid</th><th></th></tr></thead><tbody>${list
               .map((r) => `<tr><td>${esc(new Date(r.at).toLocaleString('da-DK'))}</td><td>${esc(setTitle(r.set || 'f23'))}</td><td>${esc((MODES[r.mode || 'slut'] || MODES.slut).title)}</td><td>${r.score} / ${r.max}</td><td>${Math.round((r.score / r.max) * 100)} %</td><td>${fmtTime(r.seconds)}</td><td><a href="#/eksamen" data-retake="${r.set || 'f23'}/${r.seed}">Tag samme sæt igen</a></td></tr>`)
-              .join('')}</tbody></table></div>`
+              .join('')}</tbody></table></div><div class="actions"><button class="btn" id="exam-clear" type="button">Ryd tidligere forsøg</button></div>`
           : ''
       }`;
     const start = main.querySelector('#exam-start');
@@ -66,6 +66,13 @@
     };
     start.dataset.seed = TRAIN.rng.newSeed();
     main.querySelectorAll('.exam-choices input').forEach((i) => i.addEventListener('change', update));
+    const clear = main.querySelector('#exam-clear');
+    if (clear)
+      clear.addEventListener('click', () => {
+        if (!g.confirm(`Slet alle ${list.length} tidligere forsøg? Det kan ikke fortrydes.`)) return;
+        store.set('examResults', []);
+        index(main);
+      });
     update();
   }
 

@@ -519,6 +519,12 @@ async function main() {
     await sleep(100);
     check(await evaluate("return document.querySelector('.exam-score').textContent.includes('216 / 216')"), 'Prøveeksamen 2026: alle rigtige giver 216/216');
     await shotEach('t26-q', '#q-1, #q-10, #q-17, #q-22');
+    await go('#/eksamen');
+    await evaluate("window.__c = window.confirm; window.confirm = () => false; document.getElementById('exam-clear').click();");
+    check(await evaluate("return document.querySelectorAll('[data-retake]').length > 0 && (APP.store.get('examResults') || []).length > 0"), 'Prøveeksamen: "Ryd tidligere forsøg" sletter intet, hvis man fortryder');
+    await shot('exam-clear-button');
+    await evaluate("window.confirm = () => true; document.getElementById('exam-clear').click(); window.confirm = window.__c;");
+    check(await evaluate("return document.querySelector('[data-retake]') === null && document.getElementById('exam-clear') === null && (APP.store.get('examResults') || []).length === 0 && document.getElementById('exam-start') !== null"), 'Prøveeksamen: "Ryd tidligere forsøg" sletter listen efter bekræftelse');
     await go('#/opslag');
     check(await evaluate("const r = [...document.querySelectorAll('#registre tbody tr')].find(tr => tr.cells[0].textContent === 'ADMUX'); return !!r && r.cells[1].textContent === 'ADC Multiplexer Selection Register' && document.querySelectorAll('#bitnavne tbody tr').length >= 25"), 'Opslag: registernavne (ADMUX = ADC Multiplexer Selection Register) og bitnavne');
     await evaluate("const i = document.getElementById('ref-search'); i.value = 'ucsz'; i.dispatchEvent(new Event('input'));");
