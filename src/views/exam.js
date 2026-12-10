@@ -1,5 +1,5 @@
 // "Prøveeksamen": 22 exam-like multiple-choice questions with new numbers every time.
-// Choices on the start page (remembered): which set (F23, test exam 2026, or both mixed) and
+// Choices on the start page (remembered): which set (F23, test exam 2026, generated, or mixed) and
 // when the answers are shown (after hand-in, like the real exam, or straight after each answer).
 (function (g) {
   'use strict';
@@ -34,7 +34,9 @@
         <div class="exam-choices">
           ${radio('set', 'f23', p.set === 'f23', 'Som eksamen F23', `22 spørgsmål, ${setPoints(TRAIN.exam.SETS.f23)}`)}
           ${radio('set', 't26', p.set === 't26', 'Som testeksamen 2026', `22 spørgsmål, ${setPoints(TRAIN.exam.SETS.t26)}`)}
-          ${radio('set', 'mix', p.set === 'mix', 'Blandet', '22 spørgsmål trukket fra begge sæt')}
+          ${radio('set', 'gen', p.set === 'gen', 'Genererede spørgsmål', `22 nye spørgsmål om emner, eksamenssættene ikke dækker (AI-genereret ud fra noterne), ${setPoints(TRAIN.exam.SETS.gen)}`)}
+          ${radio('set', 'mix', p.set === 'mix', 'Blandet (F23 + 2026)', '22 spørgsmål fra de to eksamenslignende sæt, uden genererede')}
+          ${radio('set', 'mixall', p.set === 'mixall', 'Blandet (alle tre)', '22 spørgsmål fra F23, 2026 og genererede spørgsmål')}
         </div>
         <h3>Svar</h3>
         <div class="exam-choices">
@@ -43,6 +45,7 @@
         <ul class="small muted">
           <li>Emner: timere (Normal, CTC, PWM), ADC, UART, interrupts, stack, porte, assembly-cyklusser, flag, talformater og C ↔ assembly.</li>
           <li>Spørgsmålene er skrevet til appen og ligner eksamen. De er ikke kopier af de rigtige sæt.</li>
+          <li>Genererede spørgsmål er lavet af AI ud fra noterne og kan indeholde fejl. Giv besked, hvis et svar ser forkert ud.</li>
           <li>Lommeregneren (nederst til højre) kan bruges undervejs.</li>
         </ul>
         <div class="actions"><a class="btn primary" id="exam-start" href="#/eksamen">Start prøveeksamen →</a></div>

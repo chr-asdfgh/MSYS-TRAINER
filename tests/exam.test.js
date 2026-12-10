@@ -175,3 +175,141 @@ test('mixed set: 22 different question types from both sets, deterministic per s
   }
   assert.ok(fromF23 > 200 && fromT26 > 200, `${fromF23} / ${fromT26}`);
 });
+
+test('set "Genererede spørgsmål": 22 new question types, valid options, deterministic', () => {
+  const old = new Set(E.QUESTIONS.concat(E.QUESTIONS_T26).map((q) => q.id));
+  assert.strictEqual(E.QUESTIONS_GEN.length, 22);
+  assert.ok(E.QUESTIONS_GEN.every((q) => !old.has(q.id)));
+  for (let seed = 1; seed <= SEEDS; seed++) {
+    const ex = E.makeExam(seed, 'gen');
+    assert.strictEqual(ex.set, 'gen');
+    assert.strictEqual(ex.setTitle, 'Genererede spørgsmål');
+    assert.strictEqual(ex.questions.length, 22);
+    assert.strictEqual(ex.maxPoints, E.QUESTIONS_GEN.reduce((s, q) => s + q.points, 0));
+    for (const q of ex.questions) {
+      const where = `gen seed ${seed} ${q.id}`;
+      assert.ok(q.prompt && q.solution.length >= 1 && q.link && q.link.href.startsWith('#/'), where);
+      assert.strictEqual(q.options.length, 4, where);
+      assert.strictEqual(new Set(q.options.map((o) => o.text)).size, 4, `${where}: ${q.options.map((o) => o.text)}`);
+      assert.strictEqual(q.options.filter((o) => o.ok).length, 1, where);
+      for (const o of q.options) if (!o.ok) assert.ok(o.why, `${where}: missing why for ${o.text}`);
+    }
+    assert.strictEqual(JSON.stringify(E.makeExam(seed, 'gen')), JSON.stringify(ex));
+  }
+});
+
+test('"Genererede spørgsmål": answers recomputed from the notes', () => {
+  const P = [0, 1, 8, 64, 256, 1024];
+  const P2 = [0, 1, 8, 32, 64, 128, 256, 1024];
+  const sec = (x) => F.si(x, 's', { maxSig: 3 });
+  const bits = (s) => parseInt(s.match(/0b([01]{8})/)[1], 2);
+  for (let seed = 1; seed <= SEEDS; seed++) {
+    const q = Object.fromEntries(E.makeExam(seed, 'gen').questions.map((x) => [x.id, x]));
+    const m = (id) => q[id].meta;
+    const ok = (id) => correct(q[id]).text;
+    // Fast PWM: f = f_cpu / (N · 256), N from the CS bits in the code
+    const cs = parseInt(q['g-fastpwm'].code.match(/TCCR0B = 0b00000([01]{3})/)[1], 2);
+    assert.ok(Math.abs(num(ok('g-fastpwm')) / (m('g-fastpwm').fcpu / (P[cs] * 256)) - 1) < 0.01, `seed ${seed}`);
+    // Timer 2: its own prescaler list
+    const c2 = parseInt(q['g-timer2'].code.match(/CS22:20 = ([01]{3})/)[1], 2);
+    const x2 = Number(q['g-timer2'].code.match(/TCNT2 {2}= (\d+)/)[1]);
+    assert.strictEqual(ok('g-timer2'), sec(((256 - x2) * P2[c2]) / m('g-timer2').fcpu));
+    // smallest prescaler: fits, and the next smaller one does not
+    const g3 = m('g-presc');
+    const N3 = Number(ok('g-presc').split('=')[1]);
+    const max = g3.timer === 0 ? 256 : 65536;
+    assert.ok((g3.T * 16e6) / N3 <= max);
+    const smaller = [1, 8, 64, 256, 1024].filter((n) => n < N3);
+    assert.ok(smaller.every((n) => (g3.T * 16e6) / n > max));
+    // overflows per second
+    const g4 = m('g-ovf');
+    assert.ok(Math.abs(num(ok('g-ovf')) / (g4.fcpu / (g4.N * g4.top1)) - 1) < 0.01);
+    // UBRR = round(f_cpu / (16 or 8 · baud) − 1)
+    const g5 = m('g-ubrr');
+    assert.strictEqual(num(ok('g-ubrr')), Math.round(g5.fcpu / (g5.div * g5.baud) - 1));
+    // baud error with the rounded UBRR
+    const g6 = m('g-bauderr');
+    const err = (g6.fcpu / (16 * (g6.ubrr + 1)) / g6.baud - 1) * 100;
+    assert.ok(Math.abs(Number(ok('g-bauderr').replace('−', '-').replace(',', '.').replace(/[ %+]/g, '')) - err) < 0.051, `seed ${seed}`);
+    // inverting PWM: (255 − OCR) / 255
+    const ocr = Number(q['g-invpwm'].code.match(/OCR0A {2}= (\d+)/)[1]);
+    assert.ok(Math.abs(num(ok('g-invpwm')) - ((255 - ocr) / 255) * 100) < 0.051);
+    // UCSR0C bits
+    const fr = m('g-frame');
+    const v8 = bits(ok('g-frame'));
+    assert.strictEqual((v8 >> 1) & 3, fr.data - 5);
+    assert.strictEqual((v8 >> 3) & 1, fr.stop - 1);
+    assert.strictEqual((v8 >> 4) & 3, { N: 0, E: 2, O: 3 }[fr.par]);
+    assert.strictEqual(v8 >> 6, 0);
+    // ADMUX
+    const ad = m('g-admux');
+    const v9 = bits(ok('g-admux'));
+    assert.deepStrictEqual([v9 >> 6, (v9 >> 5) & 1, v9 & 31], [ad.ref, ad.adlar, ad.ch]);
+    // ADC backwards with the lecture formula
+    const g10 = m('g-adcback');
+    const v10 = ok('g-adcback');
+    assert.ok(Math.abs((num(v10) * (v10.includes('mV') ? 1e-3 : 1)) / ((g10.x * g10.vref) / 1023) - 1) < 0.01, v10);
+    // ADLAR = 1: ADCH = N >> 2
+    const g11 = m('g-adlar');
+    assert.strictEqual(Number(ok('g-adlar')), Math.round((g11.vin * 1023) / 5) >> 2);
+    // ADC time: 25 clocks first, 13 after
+    const g12 = m('g-adctime');
+    assert.ok([25, 13].includes(g12.clocks) || (g12.clocks - 25) % 13 === 0);
+    assert.strictEqual(ok('g-adctime'), sec(g12.clocks / g12.fadc));
+    // CP/SUB flags
+    const g13 = m('g-cpflags');
+    assert.strictEqual(ok('g-cpflags'), `Z = ${g13.a === g13.b ? 1 : 0} og C = ${g13.a < g13.b ? 1 : 0}`);
+    // BRLO unsigned, BRLT signed
+    const g14 = m('g-branch');
+    const s8 = (v) => (v > 127 ? v - 256 : v);
+    assert.strictEqual(ok('g-branch'), `BRLO ${g14.a < g14.b ? 'hopper' : 'hopper ikke'}, BRLT ${s8(g14.a) < s8(g14.b) ? 'hopper' : 'hopper ikke'}`);
+    // return address: CALL + 2, RCALL + 1
+    const g15 = m('g-retaddr');
+    assert.strictEqual(parseInt(ok('g-retaddr'), 16), g15.A + (g15.op === 'CALL' ? 2 : 1));
+    // SP: run the code
+    let sp = 0x21ff;
+    for (const line of q['g-sp'].code.split('\n')) {
+      if (/\bCALL\b/.test(line)) sp -= 2;
+      if (/\bPUSH\b/.test(line)) sp -= 1;
+      if (/\bPOP\b/.test(line)) sp += 1;
+    }
+    assert.strictEqual(parseInt(ok('g-sp'), 16), sp);
+    // interrupt cycles: 4 + 3 + body + 4 (PUSH/POP 2, the rest 1)
+    const body = q['g-latency'].code.split('\n').filter((l) => !/RETI/.test(l)).reduce((s2, l) => s2 + (/PUSH|POP/.test(l) ? 2 : 1), 0);
+    assert.strictEqual(Number(ok('g-latency')), 4 + 3 + body + 4);
+    // EICRB: two bits per interrupt
+    const g18 = m('g-eicrb');
+    assert.strictEqual(bits(ok('g-eicrb')), g18.code << (2 * (g18.n - 4)));
+    // TIMSK and ISR name
+    const g19 = m('g-timsk');
+    const b19 = { OVF: `TOIE${g19.n}`, COMPA: `OCIE${g19.n}A`, COMPB: `OCIE${g19.n}B` }[g19.ev];
+    assert.strictEqual(ok('g-timsk'), `TIMSK${g19.n} |= (1<<${b19});  ISR(TIMER${g19.n}_${g19.ev}_vect)`);
+    // volatile
+    assert.match(ok('g-volatile'), /volatile/);
+    // bit expression: evaluate the C expression
+    const xv = bits(q['g-bitexpr'].code);
+    const expr = q['g-bitexpr'].code.split('\n')[1].replace(/^uint8_t y = /, '').replace(/;$/, '').replace(/\bx\b/g, String(xv));
+    assert.strictEqual(bits(ok('g-bitexpr')), Function(`return (${expr}) & 0xff`)(), `seed ${seed}: ${expr}`);
+    // pull-up inputs: ~DDR & PORT
+    const [ddr, port] = q['g-pullup'].code.split('\n').map(bits);
+    assert.strictEqual(bits(ok('g-pullup')), ~ddr & port & 0xff);
+  }
+});
+
+test('two mixed sets: "mix" only F23 + 2026, "mixall" from all three', () => {
+  const genIds = new Set(E.QUESTIONS_GEN.map((q) => q.id));
+  let genInAll = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const mix = E.makeExam(seed, 'mix');
+    assert.ok(mix.questions.every((q) => !genIds.has(q.id)), `seed ${seed}: mix has generated questions`);
+    const all = E.makeExam(seed, 'mixall');
+    assert.strictEqual(all.set, 'mixall');
+    assert.strictEqual(all.questions.length, 22);
+    assert.strictEqual(new Set(all.questions.map((q) => q.id)).size, 22);
+    assert.ok(!(all.questions.some((q) => q.id === 'uart-poll') && all.questions.some((q) => q.id === 't-uart-poll')));
+    genInAll += all.questions.filter((q) => genIds.has(q.id)).length;
+    assert.strictEqual(JSON.stringify(E.makeExam(seed, 'mixall')), JSON.stringify(all));
+  }
+  // about a third of the pool is generated
+  assert.ok(genInAll > 300 && genInAll < 600, String(genInAll));
+});

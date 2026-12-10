@@ -1066,21 +1066,565 @@
     ['t-adc-x', 'ADC: værdi fra kode', 11, t22],
   ].map(([id, title, points, make]) => ({ id, title, points, make }));
 
+  // =====================================================================================
+  // Set 3: "Genererede spørgsmål": question types written for the app (AI-generated from the
+  // notes) on topics the two exam sets do not cover. New numbers each time.
+  // =====================================================================================
+  const T0N = [0, 1, 8, 64, 256, 1024]; // CS code → prescaler, Timer 0/1/3/4/5 (6, 7 = external clock)
+  const T2N = [0, 1, 8, 32, 64, 128, 256, 1024]; // CS code → prescaler, Timer 2
+  const cs3 = (c) => c.toString(2).padStart(3, '0');
+  const sig = (x) => F.num(x, { maxSig: 3 });
+  const sec = (x) => F.si(x, 's', { maxSig: 3 });
+  const pct1 = (x) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(1).replace('.', ',')} %`;
+
+  // 1. Fast PWM frequency from the registers
+  function g1(rng) {
+    const fcpu = rng.pick([8e6, 16e6]);
+    const c = rng.int(1, 5);
+    const N = T0N[c];
+    const f = fcpu / (N * 256);
+    const o = (x) => ({ text: `Cirka ${sig(x)} Hz` });
+    const wrongT2 = T2N[c] !== N ? Object.assign(o(fcpu / (T2N[c] * 256)), { why: `/${T2N[c]} er Timer 2's prescaler for CS = ${cs3(c)}. Timer 0 har /${N}.` }) : null;
+    return {
+      prompt: `Timer 0 sættes op med koden herunder. CPU-clocken er **${hz(fcpu)}**. Hvad er PWM-frekvensen på OC0A?`,
+      code: `TCCR0A = 0b10000011;   // COM0A = 10, WGM01:00 = 11\nTCCR0B = 0b00000${cs3(c)};   // WGM02 = 0, CS02:00 = ${cs3(c)}`,
+      options: mc(rng, o(f), [
+        Object.assign(o(f / 2), { why: 'Det er Phase Correct-formlen (faktor 2). WGM = 011 er Fast PWM.' }),
+        wrongT2,
+        Object.assign(o(fcpu / 256), { why: 'Prescaleren er glemt.' }),
+      ], [Object.assign(o(fcpu / (N * 65536)), { why: 'Timer 0 er 8 bit: TOP + 1 = 256, ikke 65536.' }), Object.assign(o(fcpu / (N * 255)), { why: 'Formlen bruger TOP + 1 = 256, ikke 255.' })]),
+      solution: ['WGM02:00 = 011: Fast PWM med TOP = 0xFF = 255', `CS02:00 = ${cs3(c)} → N = ${N}`, `f = f_cpu / (N · (TOP + 1)) = ${hz(fcpu)} / (${N} · 256) = ${hz(f)}`],
+      meta: { fcpu, N, f },
+      link: { href: '#/lektion/L15/noter', label: 'L15 PWM' },
+    };
+  }
+
+  // 2. Timer 2 has its own prescaler list
+  function g2(rng) {
+    const fcpu = rng.pick([8e6, 16e6]);
+    const c = rng.int(3, 5);
+    const N = T2N[c];
+    let x = rng.int(6, 250);
+    if (x === 128) x = 100; // 128 would make "x steps" and "256 − x steps" the same
+    const t = ((256 - x) * N) / fcpu;
+    return {
+      prompt: `Timer 2 kører i **Normal mode**. CPU-clocken er **${hz(fcpu)}**. Hvor lang tid går der, fra timeren startes, til TOV2 sættes?`,
+      code: `TCNT2  = ${x};\nTCCR2A = 0;\nTCCR2B = 0b00000${cs3(c)};   // CS22:20 = ${cs3(c)}`,
+      options: mc(rng, { text: sec(t) }, [
+        { text: sec(((256 - x) * T0N[c]) / fcpu), why: `/${T0N[c]} er Timer 0's prescaler for CS = ${cs3(c)}. Timer 2 har sin egen tabel: ${cs3(c)} = /${N}.` },
+        { text: sec((x * N) / fcpu), why: `Timeren tæller fra ${x} op til 256, så antal trin er 256 − ${x}, ikke ${x}.` },
+        { text: sec(((255 - x) * N) / fcpu), why: 'Overflow sker ved skiftet 255 → 0, så antal trin er 256 − TCNT2.' },
+      ], [{ text: sec((256 * N) / fcpu), why: `Timeren starter fra TCNT2 = ${x}, ikke fra 0.` }, { text: sec(((256 - x) * N * 2) / fcpu), why: 'Der er ingen faktor 2 i Normal mode.' }]),
+      solution: [`Timer 2: CS22:20 = ${cs3(c)} → N = ${N} (Timer 2-kolonnen i CS-tabellen)`, `Antal trin: 256 − ${x} = ${256 - x}`, `t = ${256 - x} · ${N} / ${hz(fcpu)} = ${sec(t)}`],
+      meta: { fcpu, N, x, t },
+      link: { href: '#/lektion/L13/noter', label: 'L13 prescaler-tabel' },
+    };
+  }
+
+  // 3. smallest prescaler that fits
+  function g3(rng) {
+    const fcpu = 16e6;
+    let timer, T, max, fit;
+    do {
+      timer = rng.pick([0, 1]);
+      max = timer === 0 ? 256 : 65536;
+      T = rng.pick(timer === 0 ? [0.2e-3, 0.5e-3, 1e-3, 2e-3, 4e-3, 5e-3, 10e-3, 15e-3] : [5e-3, 10e-3, 20e-3, 50e-3, 100e-3, 250e-3, 500e-3, 1, 2, 4]);
+      fit = [1, 8, 64, 256, 1024].find((N) => (T * fcpu) / N <= max);
+    } while (!fit);
+    const steps = (N) => (T * fcpu) / N;
+    const others = rng.shuffle([1, 8, 64, 256, 1024].filter((N) => N !== fit));
+    return {
+      prompt: `Timer ${timer} (${timer === 0 ? 8 : 16} bit) skal lave et delay på **${sec(T)}** med ét overflow. CPU-clocken er **16 MHz**. Hvilken prescaler er den **mindste**, der kan bruges?`,
+      options: mc(rng, { text: `N = ${fit}` }, others.map((N) => ({ text: `N = ${N}`, why: N < fit ? `${sec(T)} · 16 MHz / ${N} = ${sig(steps(N))} trin: mere end ${max}, så timeren når ikke.` : `Det virker (${sig(steps(N))} trin), men /${fit} er mindre og giver finere opløsning.` }))),
+      solution: [`Antal trin = t · f_cpu / N, og det skal være højst ${max}`].concat([1, 8, 64, 256, 1024].map((N) => `N = ${N}: ${sig(steps(N))} trin${N === fit ? ' ✓ første der passer' : steps(N) > max ? ' (for mange)' : ''}`)),
+      meta: { timer, T, fit },
+      link: { href: '#/lektion/L13/noter', label: 'L13 Sådan vælger du prescaler' },
+    };
+  }
+
+  // 4. number of overflows in one second
+  function g4(rng) {
+    const fcpu = rng.pick([8e6, 16e6]);
+    const timer = rng.pick([0, 0, 1]);
+    const N = rng.pick(timer === 0 ? [8, 64, 256, 1024] : [8, 64]);
+    const top1 = timer === 0 ? 256 : 65536;
+    const n = fcpu / (N * top1);
+    const o = (x) => ({ text: `Cirka ${sig(x)}` });
+    return {
+      prompt: `Timer ${timer} kører i **Normal mode** fra 0 uden at blive forindlæst. CPU-clocken er **${hz(fcpu)}**, og prescaleren er **${N}**. Hvor mange overflows kommer der pr. sekund?`,
+      options: mc(rng, o(n), [
+        Object.assign(o(fcpu / (N * (timer === 0 ? 65536 : 256))), { why: `Timer ${timer} er ${timer === 0 ? 8 : 16} bit, så der er ${top1} trin pr. overflow.` }),
+        Object.assign(o(fcpu / top1), { why: 'Prescaleren er glemt.' }),
+        Object.assign(o(((top1 * N) / fcpu) * 1000), { why: 'Det er tiden for ét overflow i ms, ikke antal pr. sekund.' }),
+      ], [Object.assign(o(n / 2), { why: 'Faktor 2 hører til Phase Correct PWM, ikke Normal mode.' })]),
+      solution: [`Ét overflow: ${top1} trin · ${N} / ${hz(fcpu)} = ${sec((top1 * N) / fcpu)}`, `Overflows pr. sekund: f_cpu / (N · ${top1}) = ${sig(n)}`],
+      meta: { fcpu, N, top1, n },
+      link: { href: '#/lektion/L13/noter', label: 'L13 overflow-frekvens' },
+    };
+  }
+
+  // 5. UBRR from the baud rate (sometimes with U2X)
+  function g5(rng) {
+    let fcpu, baud, u2x, div, ubrr;
+    do {
+      fcpu = rng.pick([8e6, 16e6, 3.6864e6]);
+      baud = rng.pick([2400, 4800, 9600, 19200, 38400]);
+      u2x = rng.chance(0.3);
+      div = u2x ? 8 : 16;
+      ubrr = Math.round(fcpu / (div * baud) - 1);
+    } while (ubrr < 3);
+    const t = (v) => ({ text: `UBRR0 = ${v};`, code: true });
+    return {
+      prompt: `USART0 skal køre **${baud} baud** med **U2X0 = ${u2x ? 1 : 0}**. CPU-clocken er **${hz(fcpu)}**. Hvad skal der stå i UBRR0?`,
+      options: mc(rng, t(ubrr), [
+        Object.assign(t(Math.round(fcpu / (div * baud))), { why: 'Husk − 1 i formlen.' }),
+        Object.assign(t(Math.round(fcpu / ((u2x ? 16 : 8) * baud) - 1)), { why: u2x ? 'Med U2X = 1 er faktoren 8, ikke 16.' : 'Faktoren 8 gælder kun med U2X = 1. Her er U2X = 0, så det er 16.' }),
+        Object.assign(t(Math.round(fcpu / baud - 1)), { why: `Faktoren ${div} er glemt.` }),
+      ], [Object.assign(t(ubrr + 1), { why: 'Afrundet forkert.' })]),
+      solution: [`U2X = ${u2x ? 1 : 0} → UBRR = f_cpu / (${div} · baud) − 1`, `${hz(fcpu)} / (${div} · ${baud}) − 1 = ${sig(fcpu / (div * baud) - 1)} → ${ubrr}`],
+      meta: { fcpu, baud, div, ubrr },
+      link: { href: '#/lektion/L17-18/noter', label: 'L17-18 baud rate' },
+    };
+  }
+
+  // 6. baud error
+  function g6(rng) {
+    let fcpu, baud, ubrr, real, err;
+    do {
+      fcpu = rng.pick([8e6, 16e6]);
+      baud = rng.pick([9600, 14400, 19200, 38400, 57600, 115200]);
+      ubrr = Math.round(fcpu / (16 * baud) - 1);
+      real = fcpu / (16 * (ubrr + 1));
+      err = (real / baud - 1) * 100;
+    } while (ubrr < 1 || Math.abs(err) < 0.1);
+    const errNo1 = (fcpu / (16 * ubrr) / baud - 1) * 100;
+    return {
+      prompt: `USART0 skal køre **${baud} baud** ved **${hz(fcpu)}** (U2X0 = 0). UBRR0 sættes til **${ubrr}**. Hvor stor er baud-fejlen?`,
+      options: mc(rng, { text: pct1(err) }, [
+        { text: pct1(-err), why: `Fortegnet er vendt: den rigtige baud er ${sig(real)}, som er ${real > baud ? 'højere' : 'lavere'} end ${baud}.` },
+        { text: pct1(errNo1), why: 'Formlen er baud = f_cpu / (16 · (UBRR + 1)). + 1 er glemt.' },
+        { text: pct1((fcpu / (8 * (ubrr + 1)) / baud - 1) * 100), why: 'Faktoren 8 gælder kun med U2X = 1.' },
+      ], [{ text: pct1(0), why: 'UBRR er rundet af, så den rigtige baud rammer ikke præcist.' }]),
+      solution: [`Rigtig baud = f_cpu / (16 · (UBRR + 1)) = ${hz(fcpu)} / (16 · ${ubrr + 1}) = ${sig(real)} baud`, `Fejl = (${sig(real)} / ${baud} − 1) · 100 % = ${pct1(err)}`],
+      meta: { fcpu, baud, ubrr, err },
+      link: { href: '#/lektion/L17-18/noter', label: 'L17-18 baud rate' },
+    };
+  }
+
+  // 7. inverting PWM duty cycle
+  function g7(rng) {
+    const ocr = rng.int(20, 235);
+    const inv = (255 - ocr) / 255;
+    const o = (x) => ({ text: `${(x * 100).toFixed(1).replace('.', ',')} %` });
+    return {
+      prompt: 'Timer 0 kører Fast PWM med **inverterende** udgang på OC0A. Hvor stor er duty cycle (andelen af tiden, hvor benet er højt)?',
+      code: `TCCR0A = 0b11000011;   // COM0A1:0 = 11 (inverterende), WGM01:00 = 11\nTCCR0B = 0b00000011;   // /64\nOCR0A  = ${ocr};`,
+      options: mc(rng, o(inv), [
+        Object.assign(o(ocr / 255), { why: 'Det er duty cycle for ikke-inverterende (COM = 10). COM = 11 vender signalet.' }),
+        Object.assign(o((255 - ocr) / 256), { why: 'TOP er 255 i Fast PWM 8 bit, så formlen er (TOP − OCR) / TOP.' }),
+        Object.assign(o(1 - ocr / 128), { why: 'TOP er 255, ikke 128.' }),
+      ], [Object.assign(o(ocr / 256), { why: 'Ikke-inverterende og forkert TOP.' })]),
+      solution: ['COM0A1:0 = 11: inverterende. Benet går lavt ved match og højt ved BOTTOM', `Duty = (TOP − OCR) / TOP = (255 − ${ocr}) / 255 = ${(inv * 100).toFixed(1).replace('.', ',')} %`],
+      meta: { ocr, inv },
+      link: { href: '#/lektion/L15/noter', label: 'L15 PWM' },
+    };
+  }
+
+  // 8. UCSRnC for a frame like 7E2
+  function g8(rng) {
+    const data = rng.int(5, 8);
+    const par = rng.pick(['N', 'E', 'O']);
+    const stop = rng.pick([1, 2]);
+    const upm = { N: 0, E: 2, O: 3 }[par];
+    const ucsz = data - 5;
+    const val = (upm << 4) | ((stop - 1) << 3) | (ucsz << 1);
+    const name = { N: 'ingen paritet', E: 'even paritet', O: 'odd paritet' }[par];
+    const t = (v) => ({ text: `UCSR0C = ${bin(v)};`, code: true });
+    return {
+      prompt: `USART0 skal sende rammer med **${data} databit, ${name} og ${stop} stopbit** (${data}${par}${stop}), asynkront. Hvad skal der stå i UCSR0C?`,
+      options: mc(rng, t(val), [
+        Object.assign(t((upm << 4) | ((stop - 1) << 3) | ucsz), { why: 'UCSZ01:00 ligger i bit 2:1, ikke bit 1:0. Bit 0 er UCPOL.' }),
+        Object.assign(t((({ N: 2, E: 3, O: 2 })[par] << 4) | ((stop - 1) << 3) | (ucsz << 1)), { why: 'UPM01:00: 00 = ingen, 10 = even, 11 = odd.' }),
+        Object.assign(t((upm << 4) | ((2 - stop) << 3) | (ucsz << 1)), { why: 'USBS0 (bit 3): 0 = 1 stopbit, 1 = 2 stopbit.' }),
+      ], [Object.assign(t((upm << 4) | ((stop - 1) << 3) | (((data - 4) & 3) << 1)), { why: 'UCSZ: 5 databit = 00, 6 = 01, 7 = 10, 8 = 11.' })]),
+      solution: ['UCSR0C: UMSEL01:00 (bit 7:6) · UPM01:00 (bit 5:4) · USBS0 (bit 3) · UCSZ01:00 (bit 2:1) · UCPOL0 (bit 0)', `Asynkron: UMSEL = 00. ${name}: UPM = ${upm.toString(2).padStart(2, '0')}. ${stop} stopbit: USBS = ${stop - 1}. ${data} databit: UCSZ = ${ucsz.toString(2).padStart(2, '0')}`, `UCSR0C = ${bin(val)}`],
+      meta: { data, par, stop, val },
+      link: { href: '#/lektion/L17-18/noter', label: 'L17-18 UCSRnC' },
+    };
+  }
+
+  // 9. ADMUX
+  const REFS = [
+    [0, 'AREF (ekstern)'],
+    [1, 'AVCC'],
+    [2, 'intern 1,1 V'],
+    [3, 'intern 2,56 V'],
+  ];
+  function g9(rng) {
+    const [ref, rname] = rng.pick(REFS.slice(1));
+    const ch = rng.int(1, 7);
+    const adlar = rng.int(0, 1);
+    const v = (r, a, c) => (r << 6) | (a << 5) | c;
+    const t = (x) => ({ text: `ADMUX = ${bin(x)};`, code: true });
+    const swapped = ((ref & 1) << 1) | (ref >> 1);
+    return {
+      prompt: `ADC'en skal måle på **ADC${ch}** med **${rname}** som reference, og resultatet skal være **${adlar ? 'venstrejusteret (8 bit i ADCH)' : 'højrejusteret'}**. Hvad skal der stå i ADMUX?`,
+      options: mc(rng, t(v(ref, adlar, ch)), [
+        Object.assign(t(v(ref, 1 - adlar, ch)), { why: `ADLAR (bit 5) skal være ${adlar}: ${adlar ? '1 = venstrejusteret' : '0 = højrejusteret'}.` }),
+        Object.assign(t(v(swapped !== ref ? swapped : 0, adlar, ch)), { why: 'REFS1:0: 00 = AREF, 01 = AVCC, 10 = 1,1 V, 11 = 2,56 V.' }),
+        Object.assign(t(v(ref, adlar, (1 << ch) & 0x1f)), { why: `MUX4:0 er kanalens nummer i binær (${ch} = ${ch.toString(2).padStart(5, '0')}), ikke en bitmaske.` }),
+      ], [Object.assign(t(v(ref, adlar, ch) ^ 0x1), { why: `Kanal ${ch} er ${ch.toString(2).padStart(5, '0')} i MUX4:0.` })]),
+      solution: ['ADMUX: REFS1:0 (bit 7:6) · ADLAR (bit 5) · MUX4:0 (bit 4:0)', `${rname}: REFS = ${ref.toString(2).padStart(2, '0')}. ADLAR = ${adlar}. ADC${ch}: MUX = ${ch.toString(2).padStart(5, '0')}`, `ADMUX = ${bin(v(ref, adlar, ch))}`],
+      meta: { ref, ch, adlar },
+      link: { href: '#/lektion/L19/noter', label: 'L19 ADMUX' },
+    };
+  }
+
+  // 10. ADC value → voltage
+  function g10(rng) {
+    const [vref, rname] = rng.pick([[5, 'AVCC = 5 V'], [2.56, 'den interne 2,56 V'], [1.1, 'den interne 1,1 V']]);
+    const x = rng.int(40, 1000);
+    const vin = (x * vref) / 1023;
+    const o = (v) => ({ text: F.si(v, 'V', { maxSig: 3 }) });
+    return {
+      prompt: `ADC'en bruger **${rname}** som reference og giver resultatet **${x}** (10 bit, ADLAR = 0). Hvilken spænding blev målt?`,
+      options: mc(rng, o(vin), [
+        Object.assign(o((x * (vref === 5 ? 2.56 : 5)) / 1023), { why: `Referencen er ${rname}.` }),
+        Object.assign(o((x * vref) / 255), { why: 'Resultatet er 10 bit (0–1023), ikke 8 bit.' }),
+        Object.assign(o((x / 1023) * vref * 2), { why: 'Der er ingen faktor 2.' }),
+      ], [Object.assign(o((x * 1023) / vref / 1000), { why: 'Formlen er vendt forkert: V_in = x · V_ref / 1023.' }), Object.assign(o(x / 1023), { why: 'V_ref er glemt.' })]),
+      solution: ['Forelæsningens formel: x = V_in · 1023 / V_ref', `Baglæns: V_in = x · V_ref / 1023 = ${x} · ${F.num(vref)} / 1023 = ${F.si(vin, 'V', { maxSig: 3 })}`],
+      meta: { vref, x, vin },
+      link: { href: '#/lektion/L19/noter', label: 'L19 ADC' },
+    };
+  }
+
+  // 11. ADLAR = 1, read only ADCH
+  function g11(rng) {
+    const vin = rng.int(5, 49) / 10;
+    const N = Math.round((vin * 1023) / 5);
+    const h = N >> 2;
+    return {
+      prompt: `ADC'en har **AVCC = 5 V** som reference og **ADLAR = 1**. Indgangen er **${F.num(vin)} V**. Programmet læser kun ADCH. Hvad står der i ADCH?`,
+      code: 'ADCSRA |= (1<<ADSC);\nwhile (ADCSRA & (1<<ADSC));\nuint8_t v = ADCH;',
+      options: mc(rng, { text: String(h) }, [
+        { text: String(N), why: `${N} er hele 10-bit resultatet. ADCH har kun plads til de 8 øverste bit.` },
+        { text: String(N & 0xff), why: 'Det er de nederste 8 bit (ADCL med ADLAR = 0).' },
+        { text: String(N >> 8), why: 'Det er ADCH med ADLAR = 0 (kun bit 9:8).' },
+      ], [{ text: String(h + 1), why: 'Skift 2 pladser til højre: 10-bit tallet divideret med 4, rundet ned.' }]),
+      solution: [`x = ${F.num(vin)} · 1023 / 5 = ${N} = ${N.toString(2).padStart(10, '0')}`, `ADLAR = 1: ADCH = bit 9:2 = ${N} >> 2 = ${h}`],
+      meta: { vin, N, h },
+      link: { href: '#/lektion/L19/noter', label: 'L19 Left adjust' },
+    };
+  }
+
+  // 12. ADC conversion time
+  function g12(rng) {
+    let fcpu, div, fadc;
+    do {
+      fcpu = rng.pick([8e6, 16e6, 4e6]);
+      div = rng.pick([32, 64, 128]);
+      fadc = fcpu / div;
+    } while (fadc < 50e3 || fadc > 200e3);
+    const kind = rng.pick(['first', 'normal', 'k']);
+    const k = rng.int(3, 10);
+    const clocks = kind === 'first' ? 25 : kind === 'normal' ? 13 : 25 + 13 * (k - 1);
+    const t = clocks / fadc;
+    const q = kind === 'first' ? 'den **første** konvertering efter ADEN' : kind === 'normal' ? 'en **almindelig** konvertering (ikke den første)' : `**${k} konverteringer i træk**, hvor den første er den første efter ADEN`;
+    const wrongClocks = kind === 'first' ? 13 : kind === 'normal' ? 25 : 13 * k;
+    return {
+      prompt: `CPU-clocken er **${hz(fcpu)}**, og ADC-prescaleren er **/${div}**. Hvor lang tid tager ${q}?`,
+      options: mc(rng, { text: sec(t) }, [
+        { text: sec(wrongClocks / fadc), why: 'Den første konvertering tager 25 ADC-clocks, de følgende 13.' },
+        { text: sec(clocks / fcpu), why: `Regnet med CPU-clocken. ADC-clocken er ${hz(fcpu)} / ${div} = ${hz(fadc)}.` },
+        { text: sec(((kind === 'k' ? 10 * k : 10) / fadc)), why: 'En konvertering tager ikke én clock pr. bit (10), men 13 (første: 25).' },
+      ], [{ text: sec((2 * clocks) / fadc), why: 'Der er ingen faktor 2.' }, { text: sec((clocks * div) / fadc), why: 'Prescaleren er regnet med to gange.' }]),
+      solution: [`f_ADC = ${hz(fcpu)} / ${div} = ${hz(fadc)}`, kind === 'k' ? `Clocks: 25 + 13 · ${k - 1} = ${clocks}` : `Clocks: ${clocks}`, `t = ${clocks} / ${hz(fadc)} = ${sec(t)}`],
+      meta: { fadc, clocks, t },
+      link: { href: '#/lektion/L19/noter', label: 'L19 Konverteringstid' },
+    };
+  }
+
+  // 13. flags after CP / SUB
+  function g13(rng) {
+    const kind = rng.pick(['lt', 'eq', 'gt']);
+    const a = rng.int(10, 240);
+    const b = kind === 'eq' ? a : kind === 'lt' ? rng.int(a + 1, 255) : rng.int(0, a - 1);
+    const op = rng.pick(['CP ', 'SUB']);
+    const Z = a === b ? 1 : 0;
+    const C = a < b ? 1 : 0;
+    const t = (z, c) => ({ text: `Z = ${z} og C = ${c}` });
+    const all = [[0, 1], [1, 1], [0, 0], [1, 0]].filter(([z, c]) => !(z === Z && c === C));
+    return {
+      prompt: 'Hvad er Zero-flaget (Z) og Carry-flaget (C) efter koden?',
+      code: `LDI  R20,${a}\nLDI  R21,${b}\n${op}  R20,R21`,
+      options: mc(rng, t(Z, C), all.map(([z, c]) => Object.assign(t(z, c), { why: `${a} − ${b}${a < b ? ` er negativt: der skal lånes, så C = 1` : a === b ? ' = 0, så Z = 1 og intet lån (C = 0)' : ` = ${a - b}: intet lån, så C = 0`}.` }))),
+      solution: [`${op.trim()} regner ${a} − ${b}${op === 'CP ' ? ' uden at gemme resultatet' : ''}`, `C = 1, hvis der skal lånes (R20 < R21 unsigned): C = ${C}`, `Z = 1, hvis resultatet er 0: Z = ${Z}`],
+      meta: { a, b, Z, C },
+      link: { href: '#/lektion/L09/noter', label: 'L09 Flag' },
+    };
+  }
+
+  // 14. signed or unsigned branch
+  function g14(rng) {
+    const hi = rng.int(0x81, 0xf0);
+    const lo = rng.int(0x05, 0x70);
+    const swap = rng.chance(0.5);
+    const a = swap ? lo : hi;
+    const b = swap ? hi : lo;
+    const s8 = (v) => (v > 127 ? v - 256 : v);
+    const sn = (v) => String(s8(v)).replace('-', '−');
+    const lt = a < b ? 1 : 0;
+    const slt = s8(a) < s8(b) ? 1 : 0;
+    const t = (u, s) => ({ text: `BRLO ${u ? 'hopper' : 'hopper ikke'}, BRLT ${s ? 'hopper' : 'hopper ikke'}` });
+    const all = [[1, 1], [1, 0], [0, 1], [0, 0]].filter(([u, s]) => !(u === lt && s === slt));
+    const why = `Unsigned: ${a} ${lt ? '<' : '≥'} ${b}, så BRLO ${lt ? 'hopper' : 'hopper ikke'}. Signed: ${sn(a)} ${slt ? '<' : '≥'} ${sn(b)}, så BRLT ${slt ? 'hopper' : 'hopper ikke'}.`;
+    return {
+      prompt: 'Begge branches står lige efter CP (i hver sit program). Hvad gør de?',
+      code: `LDI  R16,0x${a.toString(16).toUpperCase()}\nLDI  R17,0x${b.toString(16).toUpperCase()}\nCP   R16,R17\nBRLO MINDRE     ; eller BRLT MINDRE`,
+      options: mc(rng, t(lt, slt), all.map(([u, s]) => Object.assign(t(u, s), { why }))),
+      solution: ['BRLO (= BRCS) ser på C: unsigned sammenligning. BRLT ser på S = N ⊕ V: signed', `0x${a.toString(16).toUpperCase()} = ${a} unsigned = ${sn(a)} signed. 0x${b.toString(16).toUpperCase()} = ${b} unsigned = ${sn(b)} signed`, why],
+      meta: { a, b, lt, slt },
+      link: { href: '#/lektion/L09/noter', label: 'L09 signed/unsigned branches' },
+    };
+  }
+
+  // 15. return address after CALL / RCALL
+  function g15(rng) {
+    const op = rng.pick(['CALL', 'RCALL']);
+    const A = rng.int(0x40, 0x3f0) & ~1;
+    const size = op === 'CALL' ? 2 : 1;
+    const h = (v) => F.hex(v, 4);
+    return {
+      prompt: `Instruktionen **${op} SUB** ligger på ord-adresse **${h(A)}** i programhukommelsen. Hvilken returadresse lægger den på stacken?`,
+      options: mc(rng, { text: h(A + size) }, [
+        { text: h(A + (op === 'CALL' ? 1 : 2)), why: `${op} fylder ${size} ord${op === 'CALL' ? ' (adressen er 22 bit)' : ''}.` },
+        { text: h(A), why: 'Returadressen er adressen på den NÆSTE instruktion, ellers ville RET køre CALL igen.' },
+        { text: h((A + size) * 2), why: 'Det er byte-adressen. Programhukommelsen adresseres i ord (2 bytes).' },
+      ]),
+      solution: [`${op} fylder ${size} ord`, `Returadresse = ${h(A)} + ${size} = ${h(A + size)} (næste instruktion)`],
+      meta: { op, A, ret: A + size },
+      link: { href: '#/lektion/L07/noter', label: 'L07 Stacken' },
+    };
+  }
+
+  // 16. SP after CALL and PUSH
+  function g16(rng) {
+    const p = rng.int(1, 4);
+    const pops = rng.int(0, p - 1);
+    const regs = rng.shuffle([16, 17, 18, 19, 20, 21]).slice(0, p);
+    const sp = 0x21ff - 2 - p + pops;
+    const h = (v) => F.hex(v, 4);
+    const body = regs.map((r) => `      PUSH R${r}`).concat(regs.slice(p - pops).reverse().map((r) => `      POP  R${r}`));
+    return {
+      prompt: 'SP starter på RAMEND = 0x21FF. Hvad er SP, når programmet når linjen markeret med **◀**? (Regn med 2 bytes returadresse som på slides.)',
+      code: ['      LDI  R16,HIGH(RAMEND)', '      OUT  SPH,R16', '      LDI  R16,LOW(RAMEND)', '      OUT  SPL,R16', '      CALL SUB', '      ...', 'SUB:'].concat(body, ['      NOP          ; ◀']).join('\n'),
+      options: mc(rng, { text: h(sp) }, [
+        { text: h(sp + 2), why: 'CALL lægger returadressen (2 bytes) på stacken og tæller også SP ned.' },
+        { text: h(0x21ff - 2 - p), why: pops ? `Hver POP tæller SP én op igen (${pops} POP).` : 'Talt forkert.' },
+        { text: h(0x21ff + 2 + p - pops), why: 'Stacken vokser nedad: PUSH og CALL gør SP mindre.' },
+      ], [{ text: h(sp - 1), why: 'SP peger på næste ledige byte: 1 byte ned pr. PUSH, 2 pr. CALL.' }]),
+      solution: ['CALL: −2. PUSH: −1. POP: +1', `0x21FF − 2 − ${p}${pops ? ` + ${pops}` : ''} = ${h(sp)}`],
+      meta: { p, pops, sp },
+      link: { href: '#/simulering/stak', label: 'Stack-simulator' },
+    };
+  }
+
+  // 17. interrupt cycles (slide 403 sequence)
+  function g17(rng) {
+    const pool = [
+      ['PUSH R16', 2],
+      ['IN   R16,PINB', 1],
+      ['INC  R17', 1],
+      ['OUT  PORTC,R17', 1],
+      ['LDI  R18,0x0F', 1],
+      ['EOR  R16,R18', 1],
+    ];
+    const mid = rng.shuffle(pool.slice(1)).slice(0, rng.int(2, 4));
+    const body = [pool[0]].concat(mid, [['POP  R16', 2]]);
+    const k = body.reduce((s, x) => s + x[1], 0);
+    const total = 4 + 3 + k + 4;
+    const kAll1 = body.length;
+    return {
+      prompt: 'Den igangværende instruktion er færdig, og interruptet accepteres. Hvor mange clock-cyklusser går der, til hovedprogrammet fortsætter? Brug sekvensen fra slide 403 (PC på stacken: 4, hop til vektoren: 3, RETI: 4).',
+      code: ['ISR:  ' + body[0][0]].concat(body.slice(1).map((x) => '      ' + x[0]), ['      RETI']).join('\n'),
+      options: mc(rng, { text: String(total) }, [
+        { text: String(4 + 3 + k), why: 'RETI tager også 4 cyklusser.' },
+        { text: String(4 + 3 + kAll1 + 4), why: 'PUSH og POP tager 2 cyklusser hver.' },
+        { text: String(k + 4), why: 'Det tager 4 + 3 cyklusser at gemme PC og hoppe til vektoren.' },
+      ], [{ text: String(total + 1), why: 'Tæl efter: 4 + 3 + ISR-kroppen + 4.' }]),
+      solution: [`ISR-kroppen: ${body.map((x) => `${x[0].split(' ')[0]} ${x[1]}`).join(' + ')} = ${k} cyklusser`, `I alt: 4 (PC på stacken) + 3 (hop) + ${k} + 4 (RETI) = ${total}`],
+      meta: { k, total },
+      link: { href: '#/lektion/L16/noter', label: 'L16 Sekvensen' },
+    };
+  }
+
+  // 18. EICRB (INT4–INT7)
+  function g18(rng) {
+    const n = rng.int(4, 7);
+    const [code, name] = rng.pick([[1, 'enhver ændring'], [2, 'faldende kant'], [3, 'stigende kant']]);
+    const pos = 2 * (n - 4);
+    const t = (v) => ({ text: `EICRB = ${bin(v)};`, code: true });
+    const other = code === 2 ? 3 : 2;
+    return {
+      prompt: `**INT${n}** skal give interrupt ved **${name}**. Hvad skal der stå i EICRB?`,
+      options: mc(rng, t(code << pos), [
+        Object.assign(t(other << pos), { why: 'ISCn1:0: 00 = lavt niveau, 01 = enhver ændring, 10 = faldende, 11 = stigende.' }),
+        Object.assign(t(code << (n - 4)), { why: `Hvert interrupt har 2 bit. INT${n} bruger bit ${pos + 1}:${pos} i EICRB.` }),
+        Object.assign(t((code << (pos + 2)) & 0xff || code << ((pos + 6) % 8)), { why: `INT4 = bit 1:0, INT5 = 3:2, INT6 = 5:4, INT7 = 7:6. INT${n} er bit ${pos + 1}:${pos}.` }),
+      ], [Object.assign(t(((code & 1) << 1 | (code >> 1)) << pos), { why: 'ISCn1 er den høje bit, ISCn0 den lave.' }), Object.assign(t(1 << n), { why: 'Det er INT-bitten i EIMSK, ikke ISC-bittene i EICRB.' })]),
+      solution: [`INT${n} ligger i EICRB, bit ${pos + 1}:${pos} (ISC${n}1:ISC${n}0)`, `${name}: ISC${n}1:0 = ${code.toString(2).padStart(2, '0')}`, `EICRB = ${bin(code << pos)}`],
+      meta: { n, code, val: code << pos },
+      link: { href: '#/lektion/L16/noter', label: 'L16 EICRA og EICRB' },
+    };
+  }
+
+  // 19. TIMSK bit and ISR name
+  function g19(rng) {
+    const n = rng.int(0, 5);
+    const ev = rng.pick(['OVF', 'COMPA', 'COMPB']);
+    const bit = { OVF: `TOIE${n}`, COMPA: `OCIE${n}A`, COMPB: `OCIE${n}B` };
+    const name = { OVF: 'overflow', COMPA: 'compare match A', COMPB: 'compare match B' }[ev];
+    const t = (reg, b, vec) => ({ text: `${reg} |= (1<<${b});  ISR(TIMER${n}_${vec}_vect)`, code: true });
+    const otherEv = ev === 'OVF' ? 'COMPA' : 'OVF';
+    return {
+      prompt: `Timer ${n} skal give interrupt ved **${name}** (sei() er kaldt). Hvilken linje enabler det lokalt, og hvad hedder ISR'en?`,
+      options: mc(rng, t(`TIMSK${n}`, bit[ev], ev), [
+        Object.assign(t(`TIMSK${n}`, bit[ev], otherEv), { why: `${otherEv === 'OVF' ? 'OVF er overflow' : 'COMPA er compare match A'}. ISR-navnet skal passe til hændelsen.` }),
+        Object.assign(t(`TIFR${n}`, bit[ev], ev), { why: 'TIFR er flagene. Enable-bittene ligger i TIMSK.' }),
+        Object.assign(t(`TIMSK${n}`, bit[otherEv], ev), { why: `${bit[otherEv]} enabler ${otherEv === 'OVF' ? 'overflow' : 'compare match A'}, ikke ${name}.` }),
+      ]),
+      solution: [`Lokal enable: ${bit[ev]} i TIMSK${n}`, `ISR-navn: TIMER${n}_${ev}_vect`, 'Global enable: sei()'],
+      meta: { n, ev },
+      link: { href: '#/lektion/L16/noter', label: 'L16 Timer-interrupts' },
+    };
+  }
+
+  // 20. volatile
+  function g20(rng) {
+    const v = rng.pick(['count', 'flag', 'ticks', 'ready']);
+    const isFlag = v === 'flag' || v === 'ready';
+    return {
+      prompt: `Programmet bliver hængende i while-løkken, selv om ISR'en kører. Hvad er fejlen?`,
+      code: `${isFlag ? 'uint8_t' : 'uint16_t'} ${v} = 0;\n\nISR(INT0_vect) { ${isFlag ? `${v} = 1;` : `${v}++;`} }\n\nint main(void) {\n    // ... opsætning og sei()\n    while (${isFlag ? `${v} == 0` : `${v} < 10`}) { }\n    PORTB = 0xFF;\n}`,
+      options: mc(rng, { text: `${v} skal erklæres volatile, så main læser den fra RAM hver gang.` }, [
+        { text: `${v} skal erklæres const.`, why: 'const betyder, at værdien ikke må ændres. ISR\'en skal netop ændre den.' },
+        { text: `${v} skal erklæres static inde i main.`, why: 'Så kan ISR\'en ikke se variablen. Problemet er, at compileren antager, at den ikke ændrer sig.' },
+        { text: 'Der skal stå cli() før while-løkken.', why: 'cli() slår alle interrupts fra, så ISR\'en kører slet ikke.' },
+      ], [{ text: `${v} skal være en lokal variabel i main.`, why: 'ISR\'en skal kunne nå den, så den skal være global.' }]),
+      solution: ['Compileren ser, at main aldrig selv ændrer variablen, og kan derfor læse den én gang og gemme den i et register', 'volatile tvinger den til at læse variablen fra RAM hver gang', `Rettelse: volatile ${isFlag ? 'uint8_t' : 'uint16_t'} ${v} = 0;`],
+      meta: { v },
+      link: { href: '#/lektion/L16/noter', label: 'L16 Fælder' },
+    };
+  }
+
+  // 21. bit expressions in C
+  function g21(rng) {
+    let x = rng.int(1, 254);
+    const a = rng.int(1, 6);
+    const kind = rng.pick(['clr', 'test', 'not', 'shift']);
+    const W = (v, why) => ({ text: bin(v & 0xff), why });
+    let expr, val, how, wrongs;
+    if (kind === 'clr') {
+      x |= 1 << a; // the bit is set, so clearing it changes something
+      expr = `x & ~(1<<${a})`;
+      val = x & ~(1 << a);
+      how = `~(1<<${a}) = ${bin(~(1 << a))}, AND nulstiller bit ${a}`;
+      wrongs = [W(x | (1 << a), 'Det er OR med bitten: den sætter bitten.'), W(x ^ (1 << a), 'Det er EOR med bitten: den vender bitten.'), W(x & (1 << a), 'Uden ~ beholder AND kun bit ' + a + '.'), W(~x & ~(1 << a), '~ gælder kun (1<<' + a + '), ikke x.')];
+    } else if (kind === 'test') {
+      expr = `(x >> ${a}) & 1`;
+      val = (x >> a) & 1;
+      how = `x >> ${a} = ${bin(x >> a)}, & 1 giver bit ${a} af x`;
+      wrongs = [W(x >> a, '& 1 er glemt: uden den kommer de højere bit med.'), W(x & (1 << a), 'Det er bitten på sin plads. >> flytter den ned til bit 0.'), W(x & 1, 'Det er bit 0 af x, ikke bit ' + a + '.'), W(1 - val, `Bit ${a} i x er ${val}.`), W((x >> (a + 1)) & 1, `Det er bit ${a + 1}.`), W(1 << a, 'Det er masken (1<<' + a + '), ikke resultatet.'), W(x, 'Udtrykket giver kun én bit (0 eller 1).')];
+    } else if (kind === 'not') {
+      expr = '~x';
+      val = ~x;
+      how = 'Alle 8 bit vendes';
+      wrongs = [W(-x, '−x er 2-komplement (vend og læg 1 til). ~x vender kun.'), W(x, '~ ændrer x.'), W(~x & 0x7f, '~ vender alle 8 bit, også bit 7.'), W(x ^ 0x0f, '~ vender alle 8 bit, ikke kun de nederste 4.')];
+    } else {
+      expr = `(x << ${a}) | (1<<0)`;
+      val = (x << a) | 1;
+      how = `x << ${a} = ${bin((x << a) & 0xff)} (bit ud over bit 7 forsvinder), | 1 sætter bit 0`;
+      wrongs = [W(x << a, '| (1<<0) er glemt: bit 0 skal sættes.'), W((x >> a) | 1, '<< skifter til venstre, ikke højre.'), W(x | 1, 'Skiftet er glemt.'), W((x << (a - 1)) | 1, `Skiftet ${a - 1} pladser i stedet for ${a}.`), W((x << (a + 1)) | 1, `Skiftet ${a + 1} pladser i stedet for ${a}.`)];
+    }
+    val &= 0xff;
+    wrongs.push(W(val ^ 0x80, 'Tjek bit 7.'), W(val ^ 0x02, 'Tjek bit 1.'));
+    const t = (v) => ({ text: bin(v) });
+    return {
+      prompt: `Hvad er y efter koden? (y og x er \`uint8_t\`.)`,
+      code: `uint8_t x = ${bin(x)};\nuint8_t y = ${expr};`,
+      options: mc(rng, t(val), wrongs),
+      solution: [`x = ${bin(x)}`, how, `y = ${bin(val)}`],
+      meta: { x, a, kind, val },
+      link: { href: '#/lektion/L10/noter', label: 'L10 Bitoperationer' },
+    };
+  }
+
+  // 22. inputs with pull-up
+  function g22(rng) {
+    let ddr, port;
+    do {
+      ddr = rng.int(1, 254);
+      port = rng.int(1, 254);
+    } while ((~ddr & port & 0xff) === 0 || (ddr & port) === 0);
+    const want = ~ddr & port & 0xff;
+    const t = (v) => ({ text: bin(v) });
+    return {
+      prompt: 'Hvilke ben på port B er **indgange med intern pull-up**? (1 = ja, bit 7 til venstre.)',
+      code: `DDRB  = ${bin(ddr)};\nPORTB = ${bin(port)};`,
+      options: mc(rng, t(want), [
+        Object.assign(t(ddr & port), { why: 'Det er udgangene, der er sat høje. Indgang = DDR-bit 0.' }),
+        Object.assign(t(~ddr & 0xff), { why: 'Det er alle indgange. Pull-up kræver også PORT-bit = 1.' }),
+        Object.assign(t(port), { why: 'PORT = 1 er kun pull-up, når DDR-bitten er 0 (indgang).' }),
+      ], [Object.assign(t(~port & 0xff), { why: 'Indgang = DDR 0, pull-up = PORT 1.' }), Object.assign(t(~ddr & ~port & 0xff), { why: 'Det er indgange UDEN pull-up.' })]),
+      solution: ['Indgang: DDR-bit = 0. Pull-up: PORT-bit = 1 på en indgang', `~DDRB & PORTB = ${bin(~ddr & 0xff)} & ${bin(port)} = ${bin(want)}`],
+      meta: { ddr, port, want },
+      link: { href: '#/lektion/L08/noter', label: 'L08 Porte' },
+    };
+  }
+
+  const QUESTIONS_GEN = [
+    ['g-fastpwm', 'PWM: Fast PWM-frekvens fra registre', 10, g1],
+    ['g-timer2', 'Timer 2: egen prescaler-tabel', 10, g2],
+    ['g-presc', 'Timer: mindste prescaler der passer', 11, g3],
+    ['g-ovf', 'Timer: overflows pr. sekund', 10, g4],
+    ['g-ubrr', 'UART: UBRR ud fra baud', 10, g5],
+    ['g-bauderr', 'UART: baud-fejl', 10, g6],
+    ['g-invpwm', 'PWM: inverterende duty cycle', 10, g7],
+    ['g-frame', 'UART: UCSRnC for en ramme', 10, g8],
+    ['g-admux', 'ADC: ADMUX', 10, g9],
+    ['g-adcback', 'ADC: fra værdi til spænding', 10, g10],
+    ['g-adlar', 'ADC: ADLAR og ADCH', 10, g11],
+    ['g-adctime', 'ADC: konverteringstid', 10, g12],
+    ['g-cpflags', 'Flag efter CP/SUB', 9, g13],
+    ['g-branch', 'Signed eller unsigned branch', 10, g14],
+    ['g-retaddr', 'Returadresse efter CALL/RCALL', 9, g15],
+    ['g-sp', 'Stack: SP efter CALL og PUSH', 10, g16],
+    ['g-latency', 'Interrupt: cyklusser', 9, g17],
+    ['g-eicrb', 'Eksterne interrupts: EICRB', 10, g18],
+    ['g-timsk', 'Timer-interrupts: TIMSK og ISR-navn', 9, g19],
+    ['g-volatile', 'C: volatile', 8, g20],
+    ['g-bitexpr', 'C: bit-udtryk', 9, g21],
+    ['g-pullup', 'Porte: pull-up', 10, g22],
+  ].map(([id, title, points, make]) => ({ id, title, points, make }));
+
   const SETS = {
     f23: { id: 'f23', title: 'Som eksamen F23', questions: QUESTIONS },
     t26: { id: 't26', title: 'Som testeksamen 2026', questions: QUESTIONS_T26 },
-    // both sets mixed: 22 question types drawn from all of them (the shared UART polling type only once)
+    gen: { id: 'gen', title: 'Genererede spørgsmål', questions: QUESTIONS_GEN },
+    // mixed sets: 22 question types drawn from the pool (the shared UART polling type only once)
     mix: { id: 'mix', title: 'Blandet (F23 + testeksamen 2026)', questions: null },
+    mixall: { id: 'mixall', title: 'Blandet (alle tre sæt)', questions: null },
   };
 
-  function mixedQuestions(seed) {
-    const pool = QUESTIONS.concat(QUESTIONS_T26.filter((q) => q.make !== q20));
-    return R.makeRng((seed ^ 0x5eed) >>> 0).shuffle(pool).slice(0, 22);
+  function mixedQuestions(seed, withGen) {
+    const pool = QUESTIONS.concat(QUESTIONS_T26.filter((q) => q.make !== q20), withGen ? QUESTIONS_GEN : []);
+    return R.makeRng((seed ^ (withGen ? 0x6e11 : 0x5eed)) >>> 0).shuffle(pool).slice(0, 22);
   }
 
   function makeExam(seed, setId) {
     const set = SETS[setId] || SETS.f23;
-    const list = set.id === 'mix' ? mixedQuestions(seed) : set.questions;
+    const list = set.questions || mixedQuestions(seed, set.id === 'mixall');
     const questions = list.map((q, i) => {
       const rng = R.makeRng((seed * 31 + i * 7919) >>> 0);
       return Object.assign({ id: q.id, n: i + 1, title: q.title, points: q.points }, q.make(rng));
@@ -1088,7 +1632,7 @@
     return { seed, set: set.id, setTitle: set.title, questions, maxPoints: questions.reduce((s, q) => s + q.points, 0) };
   }
 
-  const api = { QUESTIONS, QUESTIONS_T26, SETS, makeExam };
+  const api = { QUESTIONS, QUESTIONS_T26, QUESTIONS_GEN, SETS, makeExam };
   if (isNode) module.exports = api;
   else (g.TRAIN = g.TRAIN || {}).exam = api;
 })(this);
