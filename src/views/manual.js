@@ -198,6 +198,8 @@ LOOP:   NOP
       body: () => `
         <p class="lead">Under <a href="#/traening">Træning</a> laver appen nye opgaver hver gang, i niveauer fra let til svær: cyklusser og løkketid i assembly, AVR C (timere, løkker, typer), timere med metoden "antal trin først", stacken og talsystemer.</p>
         <p>Timer-opgaverne (Normal og CTC) har knappen <strong>Se det i simulatoren</strong>, der åbner timer-simulatoren med opgavens egne tal.</p>
+        <h2>Prøveeksamen</h2>
+        <p><a href="#/eksamen">Prøveeksamen</a> i topmenuen giver 22 multiple choice-spørgsmål med samme emner og point som eksamen F23 (214 point), men med nye tal hver gang. Svar på alle, tryk <strong>Aflever</strong>, og se point, rigtige svar og løsningen under hvert spørgsmål. Numrene i bjælken øverst hopper til et spørgsmål. Dine tidligere resultater gemmes på oversigtssiden.</p>
         <ul>
           <li>Skriv svaret og tryk <kbd>Enter</kbd> eller <strong>Tjek svar</strong>. Derefter får du hele løsningen trin for trin.</li>
           <li>Forkerte opgaver kommer på <strong>Fejl</strong>-listen og kan tages om med de samme tal.</li>

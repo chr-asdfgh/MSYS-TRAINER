@@ -605,3 +605,19 @@ svg.fg .fg-arrowhead { fill: var(--text); }
 table.bittable th, table.bittable td { text-align: center; padding: 4px 2px; overflow-wrap: anywhere; }
 table.bittable th:first-child, table.bittable td:first-child { width: 112px; text-align: left; font-family: var(--sans); font-weight: 600; }
 table.bittable tr.reset td { color: var(--muted); }
+
+/* ---------- Prøveeksamen ---------- */
+.opt.chosen { border-color: var(--accent); background: var(--accent-soft); }
+.opt.chosen .letter { background: var(--accent); color: var(--accent-text); }
+.opt .exam-code { margin: 0; padding: 4px 8px; background: transparent; border: 0; font-size: 14px; }
+.exam-bar { position: sticky; top: 56px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 10px 16px; }
+.exam-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.exam-nav a { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid var(--border); font-size: 13px; text-decoration: none; color: var(--text); }
+.exam-nav a.done { background: var(--accent-soft); border-color: var(--accent); }
+.exam-nav a.ok { background: var(--ok-soft); border-color: var(--ok); }
+.exam-nav a.bad { background: var(--bad-soft); border-color: var(--bad); }
+.exam-q { scroll-margin-top: 130px; }
+.exam-q.is-ok { border-left: 4px solid var(--ok); }
+.exam-q.is-bad { border-left: 4px solid var(--bad); }
+.exam-head { margin-bottom: 4px; }
+.exam-after { margin-top: 10px; }

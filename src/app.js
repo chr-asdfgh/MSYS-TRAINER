@@ -30,6 +30,7 @@
           <a href="#/" data-nav="home">Lektioner</a>
           <a href="#/traening" data-nav="train">Træning</a>
           <a href="#/simulering" data-nav="sim">Simulering</a>
+          <a href="#/eksamen" data-nav="exam">Prøveeksamen</a>
           <a href="#/lommeregnere" data-nav="calc">Lommeregnere</a>
           <a href="#/opslag" data-nav="ref">Opslag</a>
           <a href="#/fejl" data-nav="fejl">Fejl <span class="count-badge hidden" id="mistake-count"></span></a>
@@ -154,6 +155,10 @@
       else APP.training.index(main);
     } else if (parts[0] === 'stak') {
       location.replace('#/simulering/stak'); // old address of the Stack simulator
+    } else if (parts[0] === 'eksamen') {
+      setActive('exam');
+      if (parts[1]) APP.examView.run(main, parts[1]);
+      else APP.examView.index(main);
     } else if (parts[0] === 'simulering') {
       setActive('sim', null, null, null, null, parts[1]);
       if (parts[1]) APP.simView.page(main, parts[1]);
@@ -181,7 +186,7 @@
       pages.notFound(main);
     }
     // calculator pop-up on exercise pages (drills, lesson exercises, mistake rounds)
-    const exercise = (parts[0] === 'traening' && !!parts[1]) || (parts[0] === 'lektion' && (parts[2] === 'ovelser' || parts[2] === 'fejl')) || parts[0] === 'ov';
+    const exercise = (parts[0] === 'traening' && !!parts[1]) || (parts[0] === 'lektion' && (parts[2] === 'ovelser' || parts[2] === 'fejl')) || parts[0] === 'ov' || (parts[0] === 'eksamen' && !!parts[1]);
     if (APP.calcPopup) APP.calcPopup.setAvailable(exercise);
     const label = main.querySelector('h1');
     document.title = (label ? label.textContent + ' · ' : '') + 'MSYS Trainer';
