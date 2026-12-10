@@ -629,3 +629,18 @@ table.bittable tr.reset td { color: var(--muted); }
 .exam-choice.on { border-color: var(--accent); background: var(--accent-soft); }
 .exam-choice input { margin-top: 4px; accent-color: var(--accent); }
 .exam-choice > span { display: flex; flex-direction: column; gap: 2px; }
+
+/* ---------- clickable register names + pop-up (views/reglinks.js) ---------- */
+.reglink { border-bottom: 1px dotted currentColor; cursor: pointer; }
+.reglink:hover, .reglink:focus-visible { color: var(--accent); border-bottom-style: solid; outline: none; }
+.reg-pop { position: fixed; z-index: 60; width: min(640px, calc(100vw - 16px)); max-height: 72vh; overflow: auto; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); padding: 0 14px 12px; }
+.reg-pop-head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 12px 0 8px; background: var(--panel); border-bottom: 1px solid var(--border); }
+.reg-pop-x { border: 0; background: none; color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.reg-pop-body { font-size: 14px; }
+.reg-pop-body table { font-size: 13px; margin: 8px 0; }
+.reg-pop-body p { margin: 8px 0; }
+.reg-pop table.bittable td.hl { background: var(--accent-soft); font-weight: 700; box-shadow: inset 0 0 0 2px var(--accent); }
+.reg-pop-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 14px; }
+.md h2, .md h3 { scroll-margin-top: 64px; }
+h2.flash, h3.flash { animation: sec-flash 1.8s ease-out; }
+@keyframes sec-flash { 0% { background: var(--accent-soft); } 100% { background: transparent; } }

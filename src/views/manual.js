@@ -317,6 +317,7 @@ LOOP:   NOP
       body: () => `
         <h2>Opslag</h2>
         <p><a href="#/opslag">Opslag</a> samler instruktioner med cyklusser, registre, timertabeller og formler. Skriv i søgefeltet, fx <em>BRNE</em>, så vises kun de rækker, der matcher.</p>
+        <p><strong>Klikbare registernavne:</strong> overalt i appen (noter, løsninger, træning og simulatorer) er register- og bitnavne som <code>TCCR0B</code>, <code>WGM02:00</code>, <code>ADMUX</code> og <code>UCSR0C</code> understreget med prikker. Klik på et, så åbner et vindue med registrets bittabel (de nævnte bit er fremhævet), hvad bittene gør, og links til det afsnit i lektionen, der forklarer det. <a href="#/opslag/timer-bits">Timer-bits</a> under Opslag har alle timertabellerne på én side.</p>
         <h2>Forbehold</h2>
         <p><a href="#/forbehold">Forbehold</a> er listen over kendte fejl og uklarheder i noter og spørgsmål. Selve indholdet er ikke rettet, så tjek listen, hvis et svar virker forkert.</p>
         <h2>Fejl</h2>

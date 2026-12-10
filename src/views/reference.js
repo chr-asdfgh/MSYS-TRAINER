@@ -181,6 +181,7 @@
     main.innerHTML = `
       <h1>Opslag: registre, timere, C og assembly</h1>
       <p class="lead">Tabeller, formler, variabeltyper, operatorer og instruktioner samlet ét sted. ${srcBadge('ref')} kommer fra reference-tabellen (timer-noten), ${srcBadge('noter')} står i dine noter, ${srcBadge('databog')} er fra databogen / instruction set manual, ${srcBadge('C')} er C-standarden / avr-gcc.</p>
+      <div class="callout info" id="ref-timerbits">Alle timer-bits på én side (TCCRnA/B, WGM-modes, CS-prescalere, COM, OC-ben, TIMSK/TIFR): <a href="#/opslag/timer-bits"><strong>Timer-bits →</strong></a> Du kan også klikke på et registernavn hvor som helst i appen, fx TCCR0B eller WGM02, og se dets bit.</div>
       <div class="actions" style="margin-top:0">${sections.map(([id, label]) => `<a class="btn small" href="#/opslag" data-jump="${id}">${esc(label)}</a>`).join('')}</div>
       <div class="field" style="max-width:420px"><label for="ref-search">Søg i tabellerne</label><input type="text" id="ref-search" placeholder="fx BRNE, uint16_t, &amp;&amp;, SBI" autocomplete="off" spellcheck="false"><div id="ref-count" class="muted small" aria-live="polite"></div></div>
       ${sections.map((s) => s[2]).join('')}`;
@@ -222,5 +223,12 @@
     });
   }
 
-  APP.reference = { page };
+  // "Timer-bits": all timer tables on one page (data/registers.js)
+  function timerBits(main) {
+    main.innerHTML = `<div class="badges"><a href="#/opslag" class="small">← Opslag</a><span class="badge">Timer-bits</span></div>
+      <h1>Timer-bits: mode, prescaler, COM og interrupts</h1>
+      <div class="md">${md.renderMarkdown(APP.registers.timerBitsPage())}</div>`;
+  }
+
+  APP.reference = { page, timerBits };
 })(this);

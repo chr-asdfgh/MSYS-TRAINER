@@ -86,6 +86,12 @@ async function main() {
     const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
     fs.writeFileSync(path.join(process.env.E2E_SHOTS, name + '.png'), Buffer.from(r.result.data, 'base64'));
   };
+  // Screenshot of what is on screen right now (fixed pop-ups show where the user sees them)
+  const shotView = async (name) => {
+    if (!process.env.E2E_SHOTS) return;
+    const r = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(process.env.E2E_SHOTS, name + '.png'), Buffer.from(r.result.data, 'base64'));
+  };
   // Screenshot of every element matching a selector (only with E2E_SHOTS)
   const shotEach = async (name, selector) => {
     if (!process.env.E2E_SHOTS) return;
@@ -508,6 +514,27 @@ async function main() {
     await sleep(100);
     check(await evaluate("const st = APP.examView.runs['gen/3131/slut']; return document.querySelector('.exam-score').textContent.includes(st.exam.maxPoints + ' / ' + st.exam.maxPoints)"), 'Genererede spørgsmål: alle rigtige giver fuldt point');
     await shotEach('gen-q', '#q-5, #q-14, #q-16, #q-17');
+    console.log('Klikbare registernavne');
+    check(await evaluate("const l = document.querySelector('#q-1 .reglink[data-reg=\"WGM02:00\"]'); if (!l) return false; l.scrollIntoView({ block: 'center' }); l.click(); const p = document.querySelector('.reg-pop'); return !!p && p.innerText.includes('TCCR0B') && p.querySelectorAll('table.bittable td.hl').length === 3 && p.innerText.includes('Fast PWM')"), 'Registernavn: WGM02:00 i løsningen åbner bittabel med WGM-bittene fremhævet');
+    await shotView('reg-pop-wgm');
+    check(await evaluate("return document.querySelectorAll('.exam-q button.opt .reglink').length === 0"), 'Registernavn: ikke klikbare inde i svarknapperne');
+    await evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));");
+    check(await evaluate("return document.querySelector('.reg-pop') === null"), 'Registernavn: Esc lukker vinduet');
+    await evaluate("const l = document.querySelector('#q-1 .reglink[data-reg=\"WGM02:00\"]'); l.scrollIntoView({ block: 'center' }); l.click(); [...document.querySelectorAll('.reg-pop-links a')].find(a => a.getAttribute('href') === '#/lektion/L15/noter/3').click();");
+    await sleep(250);
+    check(await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.startsWith('3.')); const r = h.getBoundingClientRect(); return location.hash === '#/lektion/L15/noter/3' && r.top >= 0 && r.top < 200 && document.querySelector('.reg-pop') === null"), 'Registernavn: link fra vinduet åbner L15 ved §3');
+    await shot('reg-l15-sec3');
+    await go('#/lektion/L13/noter');
+    check(await evaluate("return document.querySelectorAll('#main .reglink').length > 20 && document.querySelectorAll('#main table.bittable .reglink').length === 0 && !!document.querySelector('#main .reglink[data-reg=TCCR0B]')"), 'Registernavn: noterne har klikbare navne (ikke inde i bittabellerne)');
+    await go('#/opslag');
+    check(await evaluate("return !!document.querySelector('#ref-timerbits a[href=\"#/opslag/timer-bits\"]')"), 'Opslag: link til Timer-bits');
+    await go('#/opslag/timer-bits');
+    check(await evaluate("return document.querySelector('h1').textContent.includes('Timer-bits') && document.querySelectorAll('#main table.bittable').length >= 8 && document.body.innerText.includes('Fast PWM') && document.body.innerText.includes('/1024')"), 'Opslag → Timer-bits: alle timer-tabeller på én side');
+    await shot('timer-bits');
+    await go('#/simulering/ctc');
+    await evaluate("const l = document.querySelector('#sim-code .reglink[data-reg=TCCR0B]') || document.querySelector('#sim-regs .reglink'); l.scrollIntoView({ block: 'center' }); l.click();");
+    check(await evaluate("const p = document.querySelector('.reg-pop'); return !!p && p.querySelectorAll('table.bittable').length >= 1"), 'Registernavn: virker også i simulatoren');
+    await evaluate("document.body.click();");
     await go('#/eksamen/mixall/4040/straks');
     check(await evaluate("const st = APP.examView.runs['mixall/4040/straks']; return document.querySelectorAll('.exam-q').length === 22 && st.exam.questions.some(q => q.id.startsWith('g-')) && document.querySelector('h1').textContent.includes('alle tre')"), 'Prøveeksamen: Blandet (alle tre) har genererede spørgsmål med');
     await go('#/eksamen');

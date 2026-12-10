@@ -127,6 +127,18 @@
     document.querySelectorAll('.side-group').forEach((grp) => grp.classList.toggle('force-open', grp.classList.contains('collapsed') && !!grp.querySelector('.side-links a.active')));
   }
 
+  // #/lektion/L13/noter/3 opens the notes at section "3." (after the router has scrolled to the top)
+  function scrollToSection(main, sec) {
+    const hs = [...main.querySelectorAll('h2, h3')];
+    const h = hs.find((x) => x.textContent.trim().startsWith(sec + '.')) || hs.find((x) => x.textContent.toLowerCase().includes(sec.toLowerCase()));
+    if (!h) return;
+    setTimeout(() => {
+      h.scrollIntoView({ block: 'start' });
+      h.classList.add('flash');
+      setTimeout(() => h.classList.remove('flash'), 1800);
+    }, 0);
+  }
+
   // ---------- router ----------
   function route() {
     const hash = decodeURIComponent((location.hash || '#/').slice(1));
@@ -142,7 +154,10 @@
     } else if (parts[0] === 'lektion' && parts[1]) {
       setActive('home', parts[1]);
       if (parts[2] === 'fejl' && parts[3] === 'ov') location.hash = `#/lektion/${encodeURIComponent(parts[1])}/fejl`;
-      else pages.lesson(main, { id: parts[1], tab: parts[2] });
+      else {
+        pages.lesson(main, { id: parts[1], tab: parts[2] });
+        if (parts[3] && (parts[2] || 'noter') === 'noter') scrollToSection(main, parts[3]);
+      }
     } else if (parts[0] === 'fejl') {
       setActive('fejl');
       pages.mistakes(main);
@@ -177,7 +192,8 @@
       APP.formulaView.page(main, { id: parts[1] });
     } else if (parts[0] === 'opslag') {
       setActive('ref');
-      APP.reference.page(main);
+      if (parts[1] === 'timer-bits') APP.reference.timerBits(main);
+      else APP.reference.page(main);
     } else if (parts[0] === 'forbehold') {
       setActive('forbehold');
       pages.caveats(main);
@@ -194,6 +210,7 @@
 
   function start() {
     buildChrome();
+    if (APP.regLinks) APP.regLinks.observe();
     g.addEventListener('hashchange', () => {
       route();
       g.scrollTo(0, 0);
