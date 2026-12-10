@@ -69,6 +69,21 @@ Bittabellerne er som i databogen **[ny]**. Bit 7 står til venstre, ligesom før
 ### ADC-prescaler (ADPS2:0)
 Faktor 2, 2, 4, 8, 16, 32, 64, **128** for 000…111. **ADC-clocken skal være 50–200 kHz** for fuld 10-bit nøjagtighed. Ved 16 MHz: /64 = 250 kHz (for højt), **/128 = 125 kHz** ✓.
 
+Som tabel **[ny]** (ADPS2:0 = de 3 nederste bit i ADCSRA):
+
+| ADPS2:0 | Faktor | f_ADC ved 16 MHz | f_ADC ved 8 MHz |
+|---|---|---|---|
+| 000 | /2 | 8 MHz | 4 MHz |
+| 001 | /2 | 8 MHz | 4 MHz |
+| 010 | /4 | 4 MHz | 2 MHz |
+| 011 | /8 | 2 MHz | 1 MHz |
+| 100 | /16 | 1 MHz | 500 kHz |
+| 101 | /32 | 500 kHz | 250 kHz |
+| 110 | /64 | 250 kHz | **125 kHz ✓** |
+| 111 | **/128** | **125 kHz ✓** | **62,5 kHz ✓** |
+
+Vælg den prescaler, der giver 50–200 kHz: f_ADC = f_cpu / faktor.
+
 ### Konverteringstid
 Normal konvertering: **13 ADC-clockperioder** (første: 25; auto-triggered: 13,5). Quiz: 16 MHz / 128 = 125 kHz → 13 / 125 kHz = **104 µs**. Ved 200 kHz: 65 µs = 15 380 konverteringer/s.
 

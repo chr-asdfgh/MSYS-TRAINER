@@ -72,19 +72,21 @@ Bittabellerne er som i databogen **[ny]**. Bit 7 står til venstre, ligesom før
 
 **Normal mode = alle WGM-bits 0** → `TCCRnA = 0b00000000`.
 
-### Clock-valg (CSn2:0), Timer 0/1/3/4/5
-| CSn2 CSn1 CSn0 | Betydning |
-|---|---|
-| 000 | Ingen clock (stoppet) |
-| 001 | /1 |
-| 010 | /8 |
-| 011 | /64 |
-| 100 | /256 |
-| 101 | /1024 |
-| 110 | Ekstern clock på Tn-ben, faldende kant |
-| 111 | Ekstern clock på Tn-ben, stigende kant |
+### Clock-valg (CSn2:0)
+Timer 0, 1, 3, 4, 5 har samme koder. **Timer 2 har sin egen liste** fra kode 011 og op (32 og 128 findes kun her). Kolonnen med ét trin er **[ny]**.
 
-**Timer 2 (CS22:0):** 001=/1, 010=/8, 011=/32, 100=/64, 101=/128, 110=/256, 111=/1024.
+| CSn2:0 | Timer 0, 1, 3, 4, 5 | Timer 2 | Ét trin ved 16 MHz (Timer 0, 1, 3, 4, 5) |
+|---|---|---|---|
+| 000 | stoppet (ingen clock) | stoppet | – |
+| 001 | /1 | /1 | 62,5 ns |
+| 010 | /8 | /8 | 0,5 µs |
+| 011 | **/64** | **/32** | 4 µs |
+| 100 | **/256** | **/64** | 16 µs |
+| 101 | **/1024** | **/128** | 64 µs |
+| 110 | ekstern clock på Tn-ben, faldende kant | **/256** | – |
+| 111 | ekstern clock på Tn-ben, stigende kant | **/1024** | – |
+
+Eksempel: `TCCR0B = 0b00000011;` → CS = 011 → /64 på Timer 0, men `TCCR2B = 0b00000011;` → /32 på Timer 2.
 
 Eksterne clock-ben: T0=PD7 (= SW0 på shield, lav når trykket), T1=PD6, T3=PE6, T4=PH7, T5=PL2. Timer 2 har ikke.
 

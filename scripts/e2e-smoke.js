@@ -527,6 +527,14 @@ async function main() {
     await shot('opslag-registre');
     await go('#/lektion/L19/noter');
     check(await evaluate("const t = document.getElementById('main').textContent; return t.includes('ADC Multiplexer Selection Register') && t.includes('ADC Start Conversion')"), 'L19: registernavne forklaret');
+    for (const l of ["L13", "L14", "L15", "L16"]) {
+      await go("#/lektion/" + l + "/noter");
+      check(await evaluate("return [...document.querySelectorAll('#main table')].some(t => t.rows[0] && t.rows[0].textContent.includes('Timer 2') && t.textContent.includes('/1024') && t.textContent.includes('/128'))"), l + ": prescaler-tabel (CS) med Timer 2-kolonne");
+    }
+    await evaluate("[...document.querySelectorAll('#main table')].find(t => t.rows[0].textContent.includes('Timer 2')).scrollIntoView();");
+    await shot("l16-cs-table");
+    await go("#/lektion/L19/noter");
+    check(await evaluate("return [...document.querySelectorAll('#main table')].some(t => t.rows[0].textContent.includes('f_ADC ved 16 MHz'))"), "L19: ADPS-tabel med f_ADC");
     await go('#/lektion/L17-18/noter');
     check(await evaluate("const ts = [...document.querySelectorAll('#main table.bittable')]; const c = ts.find(t => t.textContent.includes('UCSRnC')); return ts.length === 3 && !!c && [...c.rows[1].cells].map(x => x.textContent).join(' ') === 'UCSRnC UMSELn1 UMSELn0 UPMn1 UPMn0 USBSn UCSZn1 UCSZn0 UCPOLn' && [...c.rows[2].cells].slice(1).map(x => x.textContent).join('') === '00000110'"), 'L17-18: bittabeller for UCSRnA/B/C (UCSZn1:0 i bit 2:1, reset 0b00000110)');
     await evaluate("document.querySelector('#main table.bittable').scrollIntoView();");

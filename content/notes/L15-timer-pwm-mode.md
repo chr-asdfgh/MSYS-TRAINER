@@ -66,6 +66,21 @@ Hvis TOP = OCRnA (mode 5/7), er OCnA-benet "optaget" til at definere TOP og kan 
 
 Mønster: **mode 1-3 phase correct, 5-7 fast, begge i 8/9/10 bit** (TOP = 2^bit − 1). 10 bit → TOP = 1023.
 
+**Prescaler (CSn2:0 = de 3 nederste bit i TCCRnB) [ny]:** samme tabel som L13 §3. Fra kode 011 og op har Timer 2 andre værdier.
+
+| CSn2:0 | Timer 0, 1, 3, 4, 5 | Timer 2 | Ét trin ved 16 MHz (Timer 0, 1, 3, 4, 5) |
+|---|---|---|---|
+| 000 | stoppet (ingen clock) | stoppet | – |
+| 001 | /1 | /1 | 62,5 ns |
+| 010 | /8 | /8 | 0,5 µs |
+| 011 | **/64** | **/32** | 4 µs |
+| 100 | **/256** | **/64** | 16 µs |
+| 101 | **/1024** | **/128** | 64 µs |
+| 110 | ekstern clock på Tn-ben, faldende kant | **/256** | – |
+| 111 | ekstern clock på Tn-ben, stigende kant | **/1024** | – |
+
+Eksempel: `TCCR0B = 0b00000011;` → WGM02 = 0 og CS = 011 → /64. Med Fast PWM 8 bit på Timer 0 giver det 16 MHz / (64 · 256) = 976,6 Hz. `TCCR1B = 0b00001010;` → WGM12 = 1 (mode 5–7 Fast PWM) og CS = 010 → /8.
+
 ## 4. Pin-styring i PWM (COMnx1:0)
 
 **Fast PWM:**

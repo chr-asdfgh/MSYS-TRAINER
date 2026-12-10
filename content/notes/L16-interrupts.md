@@ -100,6 +100,21 @@ Flaget nulstilles automatisk, når ISR'en kører. Vil du selv nulstille et flag 
 ## 6. Timer-interrupts
 Der er **ingen** fælles `TIMSK` på Mega2560, men én pr. timer.
 
+**Prescaler (CSn2:0 = de 3 nederste bit i TCCRnB) [ny]:** samme tabel som L13 §3. Fra kode 011 og op har Timer 2 andre værdier.
+
+| CSn2:0 | Timer 0, 1, 3, 4, 5 | Timer 2 | Ét trin ved 16 MHz (Timer 0, 1, 3, 4, 5) |
+|---|---|---|---|
+| 000 | stoppet (ingen clock) | stoppet | – |
+| 001 | /1 | /1 | 62,5 ns |
+| 010 | /8 | /8 | 0,5 µs |
+| 011 | **/64** | **/32** | 4 µs |
+| 100 | **/256** | **/64** | 16 µs |
+| 101 | **/1024** | **/128** | 64 µs |
+| 110 | ekstern clock på Tn-ben, faldende kant | **/256** | – |
+| 111 | ekstern clock på Tn-ben, stigende kant | **/1024** | – |
+
+Timeren skal have en clock, før der kommer interrupts: uden CS-bits (000) tæller den ikke. Eksempel: `TCCR1B = 0b00000100;` → /256: overflow hver 65536 · 256 / 16 MHz = 1,05 s.
+
 **Navnet [ny]:** **TIMSK** = *Timer Interrupt Mask Register* (lokal enable for timer-interrupts). **TOIE** = *Timer Overflow Interrupt Enable*, **OCIE** = *Output Compare Interrupt Enable*.
 
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |

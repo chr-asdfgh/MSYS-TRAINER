@@ -69,6 +69,22 @@ Slides understreger: i mode 12 styres TOP (og dermed frekvensen) af 16-bit-regis
 
 For Timer 0/2 ligger COMnA i bit 7:6 af `TCCRnA`, COMnB i bit 5:4. For Timer 1,3,4,5 ligger COMnA 7:6, COMnB 5:4, COMnC 3:2. Se bittabellerne for TCCRnA/B i L13 §3 og TIFRn i L13 §4 [ny].
 
+**Prescaler (CSn2:0 = de 3 nederste bit i TCCRnB) [ny]:** samme tabel som L13 §3. Fra kode 011 og op har Timer 2 andre værdier.
+
+| CSn2:0 | Timer 0, 1, 3, 4, 5 | Timer 2 | Ét trin ved 16 MHz (Timer 0, 1, 3, 4, 5) |
+|---|---|---|---|
+| 000 | stoppet (ingen clock) | stoppet | – |
+| 001 | /1 | /1 | 62,5 ns |
+| 010 | /8 | /8 | 0,5 µs |
+| 011 | **/64** | **/32** | 4 µs |
+| 100 | **/256** | **/64** | 16 µs |
+| 101 | **/1024** | **/128** | 64 µs |
+| 110 | ekstern clock på Tn-ben, faldende kant | **/256** | – |
+| 111 | ekstern clock på Tn-ben, stigende kant | **/1024** | – |
+
+Eksempel: `TCCR1B = 0b00001010;` → WGM12 = 1 (bit 3, CTC mode 4) og CS = 010 → /8. `TCCR0B = 0b00000011;` → WGM02 = 0 og CS = 011 → /64.
+
+
 **Eksempler:**
 ```c
 // Timer 0, CTC, toggle OC0A, prescaler 64
