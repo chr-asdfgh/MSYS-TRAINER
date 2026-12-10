@@ -502,6 +502,10 @@ async function main() {
     await shot('exam-index');
     await evaluate("document.querySelector('input[name=set][value=mix]').click(); document.querySelector('input[name=mode][value=straks]').click();");
     check(await evaluate("const h = document.getElementById('exam-start').getAttribute('href'); return /^#\\/eksamen\\/mix\\/\\d+\\/straks$/.test(h) && APP.store.get('examPrefs').set === 'mix'"), 'Prøveeksamen: valgene bestemmer linket og huskes');
+    check(await evaluate("const a = document.querySelector('[data-retake]'); return !!a && a.getAttribute('href').endsWith('/straks')"), 'Prøveeksamen: \"Tag samme sæt igen\" følger den valgte svartype');
+    await evaluate("document.querySelector('input[name=mode][value=slut]').click();");
+    check(await evaluate("return document.querySelector('[data-retake]').getAttribute('href').endsWith('/slut')"), 'Prøveeksamen: skift af svartype opdaterer \"Tag samme sæt igen\"');
+    await evaluate("document.querySelector('input[name=mode][value=straks]').click();");
     await go('#/eksamen/mix/909/straks');
     await evaluate("const st = APP.examView.runs['mix/909/straks']; const q = st.exam.questions[0]; document.querySelector('#q-1 button.opt[data-i=\"' + q.options.findIndex(o => !o.ok) + '\"]').click();");
     check(await evaluate("return document.querySelector('#q-1 .result-banner.bad') !== null && document.querySelector('#q-1 .why.wrong') !== null && document.querySelectorAll('#q-1 button.opt:disabled').length === 4 && document.querySelector('[data-jump=\"1\"]').classList.contains('bad')"), 'Prøveeksamen med det samme: forkert svar vises straks med forklaring og låses');
