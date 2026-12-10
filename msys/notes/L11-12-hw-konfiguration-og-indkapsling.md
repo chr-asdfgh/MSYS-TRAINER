@@ -6,6 +6,11 @@
 
 ### Reset, strøm og clock
 - **RESET**-ben: aktiv lav; nulstiller registre og genstarter programmet.
+- **Lige efter RESET [ny]:** programtælleren PC = 0x0000 (reset-vektoren), og I/O-registrene har kendte startværdier (databogens "Initial Value"). Det betyder bl.a.:
+  - DDRx = 0 → **alle ben er indgange**, PORTx = 0 → ingen pull-up
+  - TCCRnB = 0 → **alle timere står stille** (Normal mode, ingen clock)
+  - SREG = 0 → I = 0, **interrupts er slået fra**
+  - Programmet starter forfra, det fortsætter **ikke**, hvor det slap. SRAM og R0–R31 nulstilles ikke.
 - **Brown-out reset** er kun aktiv, hvis programmøren har enablet den (fuse). Den nulstiller chippen, når forsyningsspændingen falder for lavt.
 - **Clock-kilde** vælges med **fuses** via et programmeringsværktøj (AVRdude). Arduino Mega2560 er sat op til **ekstern krystal** (16 MHz), og det anbefales ikke at ændre det.
 - Strømforbrug stiger med frekvensen → sænk clock for at spare strøm.

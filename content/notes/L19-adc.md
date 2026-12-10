@@ -98,6 +98,21 @@ x = ADCW;
 (Her er prescaler-bits `111` = 128.)
 **Automatisk:** ADATE = 1 + trigger-kilde (fx Timer 1 overflow, ADTS = 110). **Interrupt:** ADIE = 1 + `sei()` + `ISR(ADC_vect)`. ADIF sættes efter hver konvertering og nulstilles automatisk i ISR.
 
+**Trigger-kilde (ADTS2:0 i ADCSRB) [ny]:** bruges kun, når ADATE = 1 i ADCSRA. Med ADATE = 0 starter du hver konvertering selv med ADSC.
+
+| ADTS2:0 | Start af hver konvertering |
+|---|---|
+| 000 | Free running: starter igen efter hver konvertering |
+| 001 | Analog comparator |
+| 010 | Eksternt interrupt INT0 |
+| 011 | Timer 0 compare match A |
+| **100** | **Timer 0 overflow** |
+| 101 | Timer 1 compare match B |
+| **110** | **Timer 1 overflow** |
+| 111 | Timer 1 capture event |
+
+Eksempel: `ADCSRA = 0b10100111;` (ADEN = 1, ADATE = 1, /128) og `ADCSRB = 0b00000110;` (ADTS = 110) → hver konvertering startes af Timer 1 overflow.
+
 ## 5. Eksempel: potentiometer
 Potentiometeret på shieldet sidder på ADC0 (PF0). LAB13: manuel start → aflæs; auto-start på Timer 1 overflow med interrupt; simpel regulering (sammenlign potentiometer og kondensator-spænding).
 

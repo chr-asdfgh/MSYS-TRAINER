@@ -88,7 +88,7 @@ Bit n enabler INTn. `EIMSK |= 0b00001100;` enabler INT2 og INT3.
 | EIFR | INTF7 | INTF6 | INTF5 | INTF4 | INTF3 | INTF2 | INTF1 | INTF0 |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Flaget nulstilles automatisk, når ISR'en kører.
+Flaget nulstilles automatisk, når ISR'en kører. Vil du selv nulstille et flag (fx før du enabler interruptet), så **skriv 1** til bitten **[ny]**: `EIFR = 0b00010000;` nulstiller INTF4. Forkert: `EIFR = 0` gør ingenting (at skrive 0 til et flag ændrer det ikke). `EIFR &= ~(1<<4)` skriver 0 til INTF4 (ingen virkning) og 1 tilbage til alle andre flag, der er sat, så de nulstilles ved et uheld. `EIFR = 1` rammer INTF0. Samme regel som TOV i TIFRn (L13 §4).
 
 ### Eksempler
 - INT0 på faldende kant: ISC01:00 = 10 i bit 1:0 → `EICRA = 0b00000010` **[ny]**.
