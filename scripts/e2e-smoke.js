@@ -561,6 +561,8 @@ async function main() {
     await shot('l16-asm-isr');
     check(await evaluate("const t = [...document.querySelectorAll('#main table')].find(x => x.rows[0].cells[0].textContent === 'Interrupt'); if (!t) return false; t.scrollIntoView(); const r = [...t.rows].find(tr => tr.cells[0].textContent === 'INT5'); return t.rows.length === 9 && r.cells[1].textContent === 'EICRB' && r.cells[2].textContent === '3:2'"), 'L16: tabel over ISC-bit pr. interrupt (INT5 = EICRB bit 3:2)');
     await shot('l16-isc-table');
+    check(await evaluate("const t = [...document.querySelectorAll('#main table')].find(x => x.rows[0].cells[1] && x.rows[0].cells[1].textContent === 'Enable-bit (TIMSKn)'); if (!t) return false; t.scrollIntoView(); const r = t.rows[2]; return t.rows.length === 6 && r.cells[1].textContent === 'OCIEnA' && r.cells[2].textContent === 'OCFnA' && r.cells[4].textContent === 'TIMERn_COMPA_vect'"), 'L16: tabel TIMSKn-bit ↔ TIFRn-flag ↔ ISR-navn');
+    await shot('l16-timsk-table');
 
     await go('#/formler');
     for (const id of ['ctc-pin', 'ctc-match', 'pwm-fast', 'pwm-phase', 'duty-non', 'duty-inv']) {

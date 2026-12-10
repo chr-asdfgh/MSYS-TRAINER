@@ -140,11 +140,19 @@ Timeren skal have en clock, før der kommer interrupts: uden CS-bits (000) tæll
 | TIMSKn (n = 1, 3, 4, 5) | – | – | ICIEn | – | OCIEnC | OCIEnB | OCIEnA | TOIEn |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-- **TOIEn** (bit 0): overflow · **OCIEnA** (bit 1) · OCIEnB (bit 2) · OCIEnC (bit 3, Timer 1,3,4,5)
-- Enable-bit og flag ligger på samme plads: TOIEn (TIMSKn bit 0) hører til TOVn (TIFRn bit 0), OCIEnA (bit 1) til OCFnA (bit 1) **[ny]**.
-- Timer-flag nulstilles automatisk, når ISR'en kører (ingen manuel nulstilling).
+Hvert enable-bit i TIMSKn hører til flaget på **samme bitplads** i TIFRn **[ny]**:
 
-Slide-quiz (s. 437): Timer 1 overflow-interrupt: `TIMSK1 |= 0b00000001; sei();`.
+| Bit | Enable-bit (TIMSKn) | Flag (TIFRn) | Interrupt ved | ISR-navn | Timere |
+|---|---|---|---|---|---|
+| 0 | **TOIEn** | TOVn | overflow | `TIMERn_OVF_vect` | alle |
+| 1 | **OCIEnA** | OCFnA | compare match A | `TIMERn_COMPA_vect` | alle |
+| 2 | OCIEnB | OCFnB | compare match B | `TIMERn_COMPB_vect` | alle |
+| 3 | OCIEnC | OCFnC | compare match C | `TIMERn_COMPC_vect` | 1, 3, 4, 5 |
+| 5 | ICIEn | ICFn | input capture (ikke pensum) | `TIMERn_CAPT_vect` | 1, 3, 4, 5 |
+
+Flaget nulstilles automatisk, når ISR'en kører. Du skal ikke selv nulstille det.
+
+**Slide-quiz (s. 437):** Timer 1 overflow-interrupt: `TIMSK1 |= 0b00000001; sei();` (bit 0 = TOIE1 og global enable).
 
 ## 7. Prioritet
 Ved samtidige anmodninger vinder **laveste vektor-nummer** (højeste prioritet): RESET → INT0 … INT7 → PCINT → WDT → Timer2 → Timer1 → Timer0 → SPI → USART0 … → ADC → … → USART3 TX (lavest). Sorteringen er den samme som i vektortabellen.
