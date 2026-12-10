@@ -40,7 +40,7 @@ Nye, tilfældige opgaver hver gang. Bagefter vises hele mellemregningen.
 - Talsystemer: binær, hex, 2-komplement, carry- og overflow-flag, BCD og bitoperationer
 
 ### Prøveeksamen
-22 multiple choice-spørgsmål med samme emner og point som eksamen F23 (214 point), men med nye tal hver gang. Efter aflevering ser du point, rigtige svar og løsningen til hvert spørgsmål. Spørgsmålene er skrevet til appen og er ikke kopier af det rigtige eksamenssæt.
+22 multiple choice-spørgsmål med samme emner og point som eksamen F23 (214 point) eller testeksamen 2026 (216 point), men med nye tal hver gang. Efter aflevering ser du point, rigtige svar og løsningen til hvert spørgsmål. Spørgsmålene er skrevet til appen og er ikke kopier af det rigtige eksamenssæt.
 
 ### Simulering
 Gå koden igennem trin for trin, og se registrene ændre sig.

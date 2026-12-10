@@ -488,7 +488,7 @@ async function main() {
     check(await evaluate("return document.querySelector('#exam-start') !== null && document.querySelector('[data-nav=exam]') !== null"), 'Prøveeksamen: oversigt med startknap og punkt i topmenuen');
     await go('#/eksamen/4242');
     check(await evaluate("return document.querySelectorAll('.exam-q').length === 22 && document.querySelectorAll('.exam-q button.opt').length === 88"), 'Prøveeksamen: 22 spørgsmål med 4 svarmuligheder');
-    await evaluate("const st = APP.examView.runs[4242]; st.exam.questions.forEach((q, i) => { const k = i === 0 ? q.options.findIndex(o => !o.ok) : q.options.findIndex(o => o.ok); document.querySelector('#q-' + q.n + ' button.opt[data-i=\"' + k + '\"]').click(); });");
+    await evaluate("const st = APP.examView.runs['f23/4242']; st.exam.questions.forEach((q, i) => { const k = i === 0 ? q.options.findIndex(o => !o.ok) : q.options.findIndex(o => o.ok); document.querySelector('#q-' + q.n + ' button.opt[data-i=\"' + k + '\"]').click(); });");
     check(await evaluate("return document.getElementById('exam-count').textContent === '22' && document.querySelectorAll('.exam-nav a.done').length === 22"), 'Prøveeksamen: valg registreres (22 af 22 besvaret)');
     await shot('exam-answering');
     await evaluate("document.getElementById('exam-submit').click();");
@@ -497,6 +497,14 @@ async function main() {
     check(await evaluate("return (APP.store.get('examResults') || [])[0].score === 204"), 'Prøveeksamen: resultatet gemmes');
     await shot('exam-result');
     await shotEach('exam-q', '#q-1, #q-6, #q-16');
+    await go('#/eksamen');
+    check(await evaluate("return document.querySelectorAll('[data-set]').length === 2 && document.body.innerText.includes('Som testeksamen 2026 (216 point)')"), 'Prøveeksamen: valg mellem sæt F23 og testeksamen 2026');
+    await go('#/eksamen/t26/777');
+    check(await evaluate("return document.querySelectorAll('.exam-q').length === 22 && document.querySelector('h1').textContent.includes('testeksamen 2026')"), 'Prøveeksamen: sæt som testeksamen 2026 vises');
+    await evaluate("const st = APP.examView.runs['t26/777']; st.exam.questions.forEach(q => { const k = q.options.findIndex(o => o.ok); document.querySelector('#q-' + q.n + ' button.opt[data-i=\"' + k + '\"]').click(); }); document.getElementById('exam-submit').click();");
+    await sleep(100);
+    check(await evaluate("return document.querySelector('.exam-score').textContent.includes('216 / 216')"), 'Prøveeksamen 2026: alle rigtige giver 216/216');
+    await shotEach('t26-q', '#q-1, #q-10, #q-17, #q-22');
     await go('#/opslag');
     check(await evaluate("const r = [...document.querySelectorAll('#registre tbody tr')].find(tr => tr.cells[0].textContent === 'ADMUX'); return !!r && r.cells[1].textContent === 'ADC Multiplexer Selection Register' && document.querySelectorAll('#bitnavne tbody tr').length >= 25"), 'Opslag: registernavne (ADMUX = ADC Multiplexer Selection Register) og bitnavne');
     await evaluate("const i = document.getElementById('ref-search'); i.value = 'ucsz'; i.dispatchEvent(new Event('input'));");

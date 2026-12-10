@@ -21,6 +21,8 @@ z = x + (10 * y);
 **Fix: type cast på det, der skal udvides *før* gangen:** `z = x + (10 * (unsigned long)y);` → 645 000.
 Cast *efter* beregningen (`(unsigned long)(10*y)`) hjælper ikke: tabet er allerede sket.
 
+**Hvad er type casting? [ny]** `(type)variabel` konverterer *midlertidigt* værdien til den type, **programmøren skriver i parentesen**. Selve variablen ændrer ikke type. Den gælder kun i det udtryk, hvor castet står.
+
 ## 4. Porte i C
 ```c
 #include <avr/io.h>

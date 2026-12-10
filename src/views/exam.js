@@ -18,19 +18,19 @@
     const list = results();
     main.innerHTML = `
       <h1>Prøveeksamen</h1>
-      <p class="lead">22 multiple choice-spørgsmål med <strong>samme emner og point som eksamen F23</strong> (214 point i alt), men med nye tal hver gang. Svar på alle, aflever, og se point, rigtige svar og forklaringer.</p>
+      <p class="lead">22 multiple choice-spørgsmål med samme emner og point som et rigtigt eksamenssæt, men med nye tal hver gang. Svar på alle, aflever, og se point, rigtige svar og forklaringer.</p>
       <div class="panel">
         <ul class="small">
           <li>Emner: timere (Normal, CTC, PWM), ADC, UART, interrupts, stack, porte, assembly-cyklusser, flag, 2-komplement og C → assembly.</li>
           <li>Spørgsmålene er skrevet til appen og ligner eksamen. De er ikke kopier af det rigtige eksamenssæt.</li>
           <li>Lommeregneren (nederst til højre) kan bruges undervejs.</li>
         </ul>
-        <div class="actions"><a class="btn primary" href="#/eksamen/${TRAIN.rng.newSeed()}" id="exam-start">Start ny prøveeksamen →</a></div>
+        <div class="actions">${Object.values(TRAIN.exam.SETS).map((s, i) => `<a class="btn ${i ? '' : 'primary'}" href="#/eksamen/${s.id}/${TRAIN.rng.newSeed()}" data-set="${s.id}" ${i ? '' : 'id="exam-start"'}>${esc(s.title)} (${s.questions.reduce((a, q) => a + q.points, 0)} point) →</a>`).join('')}</div>
       </div>
       ${
         list.length
-          ? `<h2>Tidligere forsøg</h2><div class="md"><table><thead><tr><th>Dato</th><th>Point</th><th>Procent</th><th>Tid</th><th></th></tr></thead><tbody>${list
-              .map((r) => `<tr><td>${esc(new Date(r.at).toLocaleString('da-DK'))}</td><td>${r.score} / ${r.max}</td><td>${Math.round((r.score / r.max) * 100)} %</td><td>${fmtTime(r.seconds)}</td><td><a href="#/eksamen/${r.seed}">Tag samme sæt igen</a></td></tr>`)
+          ? `<h2>Tidligere forsøg</h2><div class="md"><table><thead><tr><th>Dato</th><th>Sæt</th><th>Point</th><th>Procent</th><th>Tid</th><th></th></tr></thead><tbody>${list
+              .map((r) => `<tr><td>${esc(new Date(r.at).toLocaleString('da-DK'))}</td><td>${esc((TRAIN.exam.SETS[r.set || 'f23'] || {}).title || '')}</td><td>${r.score} / ${r.max}</td><td>${Math.round((r.score / r.max) * 100)} %</td><td>${fmtTime(r.seconds)}</td><td><a href="#/eksamen/${r.set || 'f23'}/${r.seed}">Tag samme sæt igen</a></td></tr>`)
               .join('')}</tbody></table></div>`
           : ''
       }`;
@@ -41,12 +41,15 @@
     tick = null;
   }
 
-  function run(main, seedText) {
+  // #/eksamen/<set>/<seed>, or the older #/eksamen/<seed> (= set F23)
+  function run(main, a, b) {
     stopTick();
-    const seed = Number(seedText) >>> 0;
+    const setId = TRAIN.exam.SETS[a] ? a : 'f23';
+    const seed = Number(TRAIN.exam.SETS[a] ? b : a) >>> 0;
     if (!seed) return index(main);
-    if (!runs[seed] || runs[seed].submitted) runs[seed] = { exam: TRAIN.exam.makeExam(seed), answers: {}, started: Date.now(), submitted: false, seconds: 0 };
-    render(main, runs[seed]);
+    const key = setId + '/' + seed;
+    if (!runs[key] || runs[key].submitted) runs[key] = { exam: TRAIN.exam.makeExam(seed, setId), answers: {}, started: Date.now(), submitted: false, seconds: 0 };
+    render(main, runs[key]);
   }
 
   function optionHtml(q, i, o, st) {
@@ -85,8 +88,8 @@
     const answered = Object.keys(st.answers).length;
     const score = ex.questions.reduce((s, q) => s + (st.answers[q.id] != null && q.options[st.answers[q.id]].ok ? q.points : 0), 0);
     main.innerHTML = `
-      <div class="badges"><a href="#/eksamen" class="small">← Prøveeksamen</a><span class="badge">Sæt ${ex.seed}</span></div>
-      <h1>Prøveeksamen</h1>
+      <div class="badges"><a href="#/eksamen" class="small">← Prøveeksamen</a><span class="badge">${esc(ex.setTitle)} · sæt ${ex.seed}</span></div>
+      <h1>Prøveeksamen: ${esc(ex.setTitle.replace(/^Som /, 'som '))}</h1>
       <div class="exam-bar panel">
         <span><strong id="exam-time">${fmtTime(st.submitted ? st.seconds : (Date.now() - st.started) / 1000)}</strong> <span class="muted small">tid</span></span>
         <span><strong id="exam-count">${answered}</strong> af ${ex.questions.length} besvaret</span>
@@ -95,13 +98,13 @@
           .map((q) => {
             const a = st.answers[q.id];
             const cls = st.submitted ? (a != null && q.options[a].ok ? 'ok' : 'bad') : a != null ? 'done' : '';
-            return `<a href="#/eksamen/${ex.seed}" data-jump="${q.n}" class="${cls}">${q.n}</a>`;
+            return `<a href="#/eksamen/${ex.set}/${ex.seed}" data-jump="${q.n}" class="${cls}">${q.n}</a>`;
           })
           .join('')}</span>
       </div>
       ${st.submitted ? `<div class="result-banner ${score / ex.maxPoints >= 0.5 ? 'ok' : 'bad'}">Du fik ${score} af ${ex.maxPoints} point (${Math.round((score / ex.maxPoints) * 100)} %). Rigtige svar er grønne. Under hvert spørgsmål står løsningen.</div>` : ''}
       ${ex.questions.map((q) => questionHtml(q, st)).join('')}
-      <div class="actions">${st.submitted ? `<a class="btn primary" href="#/eksamen/${TRAIN.rng.newSeed()}">Ny prøveeksamen →</a><a class="btn" href="#/eksamen">Oversigt</a>` : '<button class="btn primary" id="exam-submit2">Aflever</button>'}</div>`;
+      <div class="actions">${st.submitted ? `<a class="btn primary" href="#/eksamen/${ex.set}/${TRAIN.rng.newSeed()}">Nyt sæt (${esc(ex.setTitle.replace(/^Som /, 'som '))}) →</a><a class="btn" href="#/eksamen">Oversigt</a>` : '<button class="btn primary" id="exam-submit2">Aflever</button>'}</div>`;
 
     main.querySelectorAll('button.opt').forEach((b) =>
       b.addEventListener('click', () => {
@@ -126,7 +129,7 @@
       st.submitted = true;
       st.seconds = Math.round((Date.now() - st.started) / 1000);
       const sc = ex.questions.reduce((s, q) => s + (st.answers[q.id] != null && q.options[st.answers[q.id]].ok ? q.points : 0), 0);
-      store.set('examResults', [{ seed: ex.seed, at: Date.now(), score: sc, max: ex.maxPoints, seconds: st.seconds }].concat(results()).slice(0, 20));
+      store.set('examResults', [{ set: ex.set, seed: ex.seed, at: Date.now(), score: sc, max: ex.maxPoints, seconds: st.seconds }].concat(results()).slice(0, 20));
       stopTick();
       render(main, st);
       g.scrollTo(0, 0);

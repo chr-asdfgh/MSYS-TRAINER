@@ -93,3 +93,64 @@ test('the assembly/stack questions behave as the code says', () => {
     assert.ok(correct(q.priority).text.toLowerCase().startsWith(q.priority.meta.first.toLowerCase().slice(0, 8)));
   }
 });
+
+test('set "Som testeksamen 2026": 22 questions, 216 points, valid options', () => {
+  for (let seed = 1; seed <= SEEDS; seed++) {
+    const ex = E.makeExam(seed, 't26');
+    assert.strictEqual(ex.set, 't26');
+    assert.strictEqual(ex.questions.length, 22);
+    assert.strictEqual(ex.maxPoints, 216);
+    for (const q of ex.questions) {
+      const where = `t26 seed ${seed} ${q.id}`;
+      assert.strictEqual(q.options.length, 4, where);
+      assert.strictEqual(new Set(q.options.map((o) => o.text)).size, 4, `${where}: ${q.options.map((o) => o.text)}`);
+      assert.strictEqual(q.options.filter((o) => o.ok).length, 1, where);
+      for (const o of q.options) if (!o.ok) assert.ok(o.why, `${where}: missing why`);
+    }
+  }
+});
+
+test('"Som testeksamen 2026": answers recomputed', () => {
+  const ones = (v) => v.toString(2).split('').filter((c) => c === '1').length;
+  for (let seed = 1; seed <= SEEDS; seed++) {
+    const q = Object.fromEntries(E.makeExam(seed, 't26').questions.map((x) => [x.id, x]));
+    const m = (id) => q[id].meta;
+    // format
+    const v = parseInt(q['t-format'].prompt.match(/0b([01]{8})/)[1], 2);
+    const n = m('t-format').n;
+    const expect = v === 128 + n ? 'Signed magnitude' : v === 255 - n ? '1-komplement' : '2-komplement';
+    assert.strictEqual(correct(q['t-format']).text, expect);
+    // cycles with NOP: A · (3B + 4)
+    assert.strictEqual(Number(correct(q['t-cycles']).text), m('t-cycles').A * (3 * m('t-cycles').B + 4));
+    // nested count = product
+    assert.strictEqual(num(correct(q['t-count']).text), m('t-count').counts.reduce((a, b) => a * b, 1));
+    // timer 0 delay
+    const d = m('t-t0delay');
+    assert.strictEqual(correct(q['t-t0delay']).text, F.si(((256 - d.x) * d.N) / d.fcpu, 's', { maxSig: 3 }));
+    // CTC frequency from registers
+    const c = m('t-ctc-f');
+    assert.ok(Math.abs(num(correct(q['t-ctc-f']).text) - 16e6 / (2 * c.N * (c.ocr + 1))) < 0.01);
+    // CTC OCR0A
+    const o = m('t-ctc-ocr');
+    assert.strictEqual(num(correct(q['t-ctc-ocr']).text.split('=')[1]), o.fcpu / (2 * o.N * o.f) - 1);
+    // duty → OCR within 1 % of the target
+    const p = m('t-duty-ocr');
+    const got = (p.inv ? 1 - p.ocr / 255 : p.ocr / 255) * 100;
+    assert.ok(Math.abs(got - p.d) < 1, `seed ${seed}: ${got} vs ${p.d}`);
+    // EICRA
+    const e = m('t-eicra');
+    assert.ok(correct(q['t-eicra']).text.includes(`INT${e.n} `));
+    // UART chars/s
+    const u = m('t-uart-rate');
+    assert.ok(Math.abs(num(correct(q['t-uart-rate']).text) - u.baud / u.bits) < 0.06);
+    // parity: the correct option really is a parity error
+    const pr = m('t-parity');
+    const total = ones(pr.bad) + pr.pb;
+    assert.strictEqual(total % 2 === 1, !pr.odd, `seed ${seed}`);
+    // ADC value (lecture formula)
+    const a = m('t-adc-x');
+    assert.strictEqual(Number(correct(q['t-adc-x']).text), Math.round((a.vin * 1023) / a.vref));
+    // illegal instruction uses R0–R15 with an immediate instruction
+    assert.match(correct(q['t-illegal']).text, /^(LDI|SUBI|ANDI|CPI|SER)\s+R([0-9]|1[0-5])\b/);
+  }
+});
