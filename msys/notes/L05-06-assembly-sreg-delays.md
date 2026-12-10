@@ -35,6 +35,7 @@ INC R20        ; 204   → svar 204
 - `.INCLUDE "m2560def.inc"` — henter navne som DDRB, SPH, SREG
 
 ## 4. Statusregister SREG (I T H S V N Z C)
+**Navnet [ny]:** SREG = *Status Register*. Flagene beskriver resultatet af den sidste ALU-instruktion.
 
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|

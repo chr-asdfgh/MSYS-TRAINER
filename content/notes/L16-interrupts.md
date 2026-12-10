@@ -47,6 +47,8 @@ Pins: INT0 = PD0, INT1 = PD1, INT2 = PD2, INT3 = PD3, INT4–7 = PE4–PE7.
 Bittabellerne er som i databogen **[ny]**. Bit 7 står til venstre, ligesom første ciffer efter `0b`. "–" er en ubrugt bit.
 
 ### EICRA og EICRB: hvornår udløses det?
+**Navnet [ny]:** **EICR** = *External Interrupt Control Register* (A: INT0–3, B: INT4–7). **ISC** = *Interrupt Sense Control*: hvad der "sanses" (kant eller niveau).
+
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | EICRA | ISC31 | ISC30 | ISC21 | ISC20 | ISC11 | ISC10 | ISC01 | ISC00 |
@@ -67,6 +69,8 @@ To bit pr. interrupt, ISCn1:ISCn0. EICRA har INT3..INT0 (INT0 = bit 1:0, INT1 = 
 | 11 | **stigende kant** |
 
 ### EIMSK: lokal enable
+**Navnet [ny]:** **EIMSK** = *External Interrupt Mask Register*. En "maske" bestemmer, hvilke interrupts der slippes igennem: 1 = tilladt.
+
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | EIMSK | INT7 | INT6 | INT5 | INT4 | INT3 | INT2 | INT1 | INT0 |
@@ -75,6 +79,8 @@ To bit pr. interrupt, ISCn1:ISCn0. EICRA har INT3..INT0 (INT0 = bit 1:0, INT1 = 
 Bit n enabler INTn. `EIMSK |= 0b00001100;` enabler INT2 og INT3.
 
 ### EIFR: flag
+**Navnet [ny]:** **EIFR** = *External Interrupt Flag Register*. INTF = *Interrupt Flag*.
+
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | EIFR | INTF7 | INTF6 | INTF5 | INTF4 | INTF3 | INTF2 | INTF1 | INTF0 |
@@ -91,6 +97,8 @@ Flaget nulstilles automatisk, når ISR'en kører.
 
 ## 6. Timer-interrupts
 Der er **ingen** fælles `TIMSK` på Mega2560, men én pr. timer.
+
+**Navnet [ny]:** **TIMSK** = *Timer Interrupt Mask Register* (lokal enable for timer-interrupts). **TOIE** = *Timer Overflow Interrupt Enable*, **OCIE** = *Output Compare Interrupt Enable*.
 
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|

@@ -435,7 +435,7 @@ async function main() {
 
     console.log('Opslag');
     await go('#/opslag');
-    check((await evaluate("return document.querySelectorAll('.ref-section').length")) === 17, 'opslag har 17 sektioner (9 fra reference-tabellen)');
+    check((await evaluate("return document.querySelectorAll('.ref-section').length")) === 19, 'opslag har 19 sektioner (9 fra reference-tabellen, + registre og bitnavne)');
     await evaluate("const s = document.getElementById('ref-search'); s.value = 'brne'; s.dispatchEvent(new Event('input'));");
     const visible = await evaluate("return [...document.querySelectorAll('tr[data-search]')].filter(tr => !tr.classList.contains('hidden')).map(tr => tr.textContent)");
     check(visible.length >= 1 && visible.every((t) => /BRNE/i.test(t)), 'søgning filtrerer rækker', visible);
@@ -443,7 +443,7 @@ async function main() {
     check(shownHeads.includes('Hop, kald og løkker') && !shownHeads.includes('Dataflytning') && !shownHeads.some((h) => /C-typer|SREG/.test(h)),'søgning skjuler sektioner og grupper uden match', shownHeads);
     check(/matcher/.test(await evaluate("return document.getElementById('ref-count').textContent")), 'søgning viser antal træffere');
     await evaluate("const s = document.getElementById('ref-search'); s.value = ''; s.dispatchEvent(new Event('input'));");
-    check((await evaluate("return [...document.querySelectorAll('.ref-section')].filter(s => s.offsetParent !== null).length")) === 17, 'tom søgning viser alle sektioner igen');
+    check((await evaluate("return [...document.querySelectorAll('.ref-section')].filter(s => s.offsetParent !== null).length")) === 19, 'tom søgning viser alle sektioner igen');
 
     console.log('Figurer i noterne');
     const FIG_EXPECT = { 'L03-04': 1, 'L05-06': 2, ASM: 2, L07: 2, L08: 1, L13: 1, L14: 1, L15: 1, L16: 1, 'L17-18': 1, L19: 2 };
@@ -483,6 +483,14 @@ async function main() {
     }
     await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('U2X')) || [...document.querySelectorAll('#main strong')].find(x => x.textContent.includes('U2X')); h.scrollIntoView();");
     await shot('l17-u2x');
+    await go('#/opslag');
+    check(await evaluate("const r = [...document.querySelectorAll('#registre tbody tr')].find(tr => tr.cells[0].textContent === 'ADMUX'); return !!r && r.cells[1].textContent === 'ADC Multiplexer Selection Register' && document.querySelectorAll('#bitnavne tbody tr').length >= 25"), 'Opslag: registernavne (ADMUX = ADC Multiplexer Selection Register) og bitnavne');
+    await evaluate("const i = document.getElementById('ref-search'); i.value = 'ucsz'; i.dispatchEvent(new Event('input'));");
+    check(await evaluate("return [...document.querySelectorAll('#bitnavne tbody tr')].some(tr => tr.offsetParent && tr.textContent.includes('Character Size'))"), 'Opslag: søgning "ucsz" finder Character Size');
+    await evaluate("const i = document.getElementById('ref-search'); i.value = ''; i.dispatchEvent(new Event('input')); document.getElementById('registre').scrollIntoView();");
+    await shot('opslag-registre');
+    await go('#/lektion/L19/noter');
+    check(await evaluate("const t = document.getElementById('main').textContent; return t.includes('ADC Multiplexer Selection Register') && t.includes('ADC Start Conversion')"), 'L19: registernavne forklaret');
     await go('#/lektion/L17-18/noter');
     check(await evaluate("const ts = [...document.querySelectorAll('#main table.bittable')]; const c = ts.find(t => t.textContent.includes('UCSRnC')); return ts.length === 3 && !!c && [...c.rows[1].cells].map(x => x.textContent).join(' ') === 'UCSRnC UMSELn1 UMSELn0 UPMn1 UPMn0 USBSn UCSZn1 UCSZn0 UCPOLn' && [...c.rows[2].cells].slice(1).map(x => x.textContent).join('') === '00000110'"), 'L17-18: bittabeller for UCSRnA/B/C (UCSZn1:0 i bit 2:1, reset 0b00000110)');
     await evaluate("document.querySelector('#main table.bittable').scrollIntoView();");

@@ -8,6 +8,8 @@ Hver port Px (A, B, C, …) har tre I/O-registre:
 - **PORTx** — hvis udgang: værdien på benet (1 = 5 V, 0 = 0 V). Hvis indgang: **1 slår intern pull-up til**
 - **PINx** — læser *altid* benets faktiske spænding (uanset retning)
 
+**Navnet [ny]:** x er portens bogstav (A–L). **DDR** = *Data Direction Register* (retning), **PORT** = *Port Data Register* (det du skriver ud), **PIN** = *Port Input Pins* (det du læser ind).
+
 | DDRx.n | PORTx.n | Ben |
 |---|---|---|
 | 0 | 0 | indgang, høj impedans (floating) |

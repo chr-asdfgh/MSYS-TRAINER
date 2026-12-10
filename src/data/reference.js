@@ -198,7 +198,75 @@
     ],
   };
 
-  const api = { prefixes, cTypes, cOperators, cIdioms, asmGroups, sreg, directives, io };
+  const registers = {
+    title: 'Registernavne: hvad står de for?',
+    head: ['Register', 'Står for', 'Bruges til', 'Lektion', 'Kilde'],
+    rows: [
+      ['DDRx', 'Data Direction Register', 'Retning pr. ben: 1 = udgang, 0 = indgang', 'L08', 'databog'],
+      ['PORTx', 'Port Data Register', 'Udgang: 0/1 på benet. Indgang: 1 = pull-up', 'L08', 'databog'],
+      ['PINx', 'Port Input Pins', 'Læs benenes spænding', 'L08', 'databog'],
+      ['SREG', 'Status Register', 'Flag fra ALU\'en (C, Z, N, V, S, H, T) og I (interrupts)', 'L05-06', 'databog'],
+      ['SPH:SPL (SP)', 'Stack Pointer High/Low', 'Peger på næste ledige plads på stacken', 'L07', 'databog'],
+      ['CLKPR', 'Clock Prescale Register', 'Deler CPU-clocken ned', 'L11-12', 'databog'],
+      ['TCCRnA/B', 'Timer/Counter Control Register A/B', 'Mode (WGM), prescaler (CS), OC-ben (COM)', 'L13–15', 'databog'],
+      ['TCNTn', 'Timer/Counter', 'Selve tælleren', 'L13', 'databog'],
+      ['OCRnA/B/C', 'Output Compare Register', 'Sammenlignes med TCNT: TOP i CTC, duty i PWM', 'L14–15', 'databog'],
+      ['ICRn', 'Input Capture Register', 'TOP i mode 12 og 14 (16-bit timere)', 'L14–15', 'databog'],
+      ['TIFRn', 'Timer Interrupt Flag Register', 'Flag: overflow (TOV), compare match (OCF)', 'L13–14', 'databog'],
+      ['TIMSKn', 'Timer Interrupt Mask Register', 'Lokal enable af timer-interrupts', 'L16', 'databog'],
+      ['EICRA/B', 'External Interrupt Control Register A/B', 'Kant eller niveau (ISC) for INT0–3 / INT4–7', 'L16', 'databog'],
+      ['EIMSK', 'External Interrupt Mask Register', 'Lokal enable af INT0–INT7', 'L16', 'databog'],
+      ['EIFR', 'External Interrupt Flag Register', 'Flag for INT0–INT7', 'L16', 'databog'],
+      ['UDRn', 'USART Data Register', 'Tegnet der sendes (skriv) eller er modtaget (læs)', 'L17-18', 'databog'],
+      ['UCSRnA', 'USART Control and Status Register A', 'Status-flag: RXC, TXC, UDRE, FE, DOR, UPE', 'L17-18', 'databog'],
+      ['UCSRnB', 'USART Control and Status Register B', 'Tænd modtager/sender, interrupt enable, UCSZn2', 'L17-18', 'databog'],
+      ['UCSRnC', 'USART Control and Status Register C', 'Frameformat: paritet, stopbit, databit', 'L17-18', 'databog'],
+      ['UBRRn', 'USART Baud Rate Register', 'Baud rate', 'L17-18', 'databog'],
+      ['ADMUX', 'ADC Multiplexer Selection Register', 'Vælger indgang (kanal), V_ref og ADLAR', 'L19', 'databog'],
+      ['ADCSRA', 'ADC Control and Status Register A', 'Tænd, start, flag, interrupt, prescaler', 'L19', 'databog'],
+      ['ADCSRB', 'ADC Control and Status Register B', 'Trigger-kilde (auto-trigger), MUX5', 'L19', 'databog'],
+      ['ADCH:ADCL (ADCW)', 'ADC Data Register High/Low (W = word)', 'Resultatet af konverteringen', 'L19', 'databog'],
+    ],
+    notes: ['n er nummeret på timeren (0–5) eller USART\'en (0–3). x er portens bogstav (A–L).'],
+  };
+
+  const bitNames = {
+    title: 'Bitnavne: hvad står de for?',
+    head: ['Bit', 'Står for', 'Register', 'Kilde'],
+    rows: [
+      ['WGM', 'Waveform Generation Mode (timerens mode)', 'TCCRnA/B', 'databog'],
+      ['CS', 'Clock Select (prescaler)', 'TCCRnB', 'databog'],
+      ['COM', 'Compare Output Mode (hvad OC-benet gør)', 'TCCRnA', 'databog'],
+      ['TOV', 'Timer Overflow (flag)', 'TIFRn', 'databog'],
+      ['OCF', 'Output Compare Flag', 'TIFRn', 'databog'],
+      ['TOIE', 'Timer Overflow Interrupt Enable', 'TIMSKn', 'databog'],
+      ['OCIE', 'Output Compare Interrupt Enable', 'TIMSKn', 'databog'],
+      ['ISC', 'Interrupt Sense Control (kant eller niveau)', 'EICRA/B', 'databog'],
+      ['INT', 'External Interrupt Request Enable', 'EIMSK', 'databog'],
+      ['INTF', 'External Interrupt Flag', 'EIFR', 'databog'],
+      ['RXC / TXC', 'Receive / Transmit Complete', 'UCSRnA', 'databog'],
+      ['UDRE', 'USART Data Register Empty', 'UCSRnA', 'databog'],
+      ['FE / DOR / UPE', 'Frame Error / Data OverRun / USART Parity Error', 'UCSRnA', 'databog'],
+      ['U2X', 'Double USART Transmission Speed', 'UCSRnA', 'databog'],
+      ['RXEN / TXEN', 'Receiver / Transmitter Enable', 'UCSRnB', 'databog'],
+      ['RXCIE / TXCIE / UDRIE', 'RX Complete / TX Complete / Data Register Empty Interrupt Enable', 'UCSRnB', 'databog'],
+      ['UCSZ', 'Character Size (antal databit)', 'UCSRnB/C', 'databog'],
+      ['UPM', 'Parity Mode', 'UCSRnC', 'databog'],
+      ['USBS', 'USART Stop Bit Select', 'UCSRnC', 'databog'],
+      ['UMSEL', 'USART Mode Select (asynkron/synkron)', 'UCSRnC', 'databog'],
+      ['REFS', 'Reference Selection (V_ref)', 'ADMUX', 'databog'],
+      ['ADLAR', 'ADC Left Adjust Result', 'ADMUX', 'databog'],
+      ['MUX', 'Multiplexer: valg af indgang (kanal)', 'ADMUX/ADCSRB', 'databog'],
+      ['ADEN', 'ADC Enable', 'ADCSRA', 'databog'],
+      ['ADSC', 'ADC Start Conversion', 'ADCSRA', 'databog'],
+      ['ADATE', 'ADC Auto Trigger Enable', 'ADCSRA', 'databog'],
+      ['ADIF / ADIE', 'ADC Interrupt Flag / Interrupt Enable', 'ADCSRA', 'databog'],
+      ['ADPS', 'ADC Prescaler Select', 'ADCSRA', 'databog'],
+      ['ADTS', 'ADC Auto Trigger Source', 'ADCSRB', 'databog'],
+    ],
+  };
+
+  const api = { prefixes, cTypes, cOperators, cIdioms, asmGroups, sreg, directives, io, registers, bitNames };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else (g.APP = g.APP || {}).referenceData = api;
 })(this);

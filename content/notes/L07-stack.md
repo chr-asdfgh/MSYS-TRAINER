@@ -6,7 +6,7 @@
 Stacken er et stykke SRAM, der bruges som "midlertidigt lager" i *sidst-ind-først-ud*-rækkefølge (LIFO). Den bruges til (1) dine egne PUSH/POP og (2) **automatisk** til at huske returadresse ved CALL og interrupt.
 
 ## 2. Stack pointer
-`SP` = `SPH:SPL` (16 bit) peger på næste *ledige* plads. **Stacken vokser nedad:**
+`SP` = `SPH:SPL` (16 bit) peger på næste *ledige* plads. **Navnet [ny]:** SP = *Stack Pointer*, SPH/SPL = dens *High*/*Low* byte. **Stacken vokser nedad:**
 - `PUSH` skriver og **dekrementerer** SP
 - `POP` **inkrementerer** SP og læser
 

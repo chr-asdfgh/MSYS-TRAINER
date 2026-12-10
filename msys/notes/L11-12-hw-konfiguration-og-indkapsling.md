@@ -11,6 +11,7 @@
 - Strømforbrug stiger med frekvensen → sænk clock for at spare strøm.
 
 ### CLKPR (kun Mega2560, findes ikke i Mega32)
+**Navnet [ny]:** CLKPR = *Clock Prescale Register*: deler CPU-clocken ned. CLKPCE = *Clock Prescaler Change Enable*, CLKPS = *Clock Prescaler Select*.
 System clock prescaler sænker CPU-clocken. **Skrivning kræver en bestemt sekvens**, så fejl ikke ændrer clocken ved et uheld:
 ```c
 CLKPR = 0b10000000;   // CLKPCE = 1 — skal være FØRST

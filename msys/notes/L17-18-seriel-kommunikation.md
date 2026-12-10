@@ -32,7 +32,11 @@ Hvert register har en bittabel som i databogen og på slide 470–472 **[ny]**. 
 - **UDRn**: data. Fysisk to registre: skriv = send, læs = modtaget tegn.
 - **UBRRn** (UBRRHn:UBRRLn): baud rate (se §6).
 
+**Navnet [ny]:** n er USART'ens nummer (0–3). **UDR** = *USART Data Register*, **UBRR** = *USART Baud Rate Register*, **UCSR** = *USART Control and Status Register* (A, B og C).
+
 ### UCSRnA: status
+Bittene: RXC = *Receive Complete*, TXC = *Transmit Complete*, UDRE = *USART Data Register Empty*, FE = *Frame Error*, DOR = *Data OverRun*, UPE = *USART Parity Error*, U2X = dobbelt hastighed **[ny]**.
+
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | UCSRnA | RXCn | TXCn | UDREn | FEn | DORn | UPEn | U2Xn | MPCMn |
@@ -44,6 +48,8 @@ Hvert register har en bittabel som i databogen og på slide 470–472 **[ny]**. 
 - FEn (bit 4): framing error · DORn (bit 3): data overrun · UPEn (bit 2): paritetsfejl (slides kalder den PEn)
 
 ### UCSRnB: tænd sender og modtager
+Bittene: RXEN/TXEN = *Receiver/Transmitter Enable*, RXCIE/TXCIE/UDRIE = *… Interrupt Enable* **[ny]**.
+
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | UCSRnB | RXCIEn | TXCIEn | UDRIEn | RXENn | TXENn | UCSZn2 | RXB8n | TXB8n |
@@ -54,6 +60,8 @@ Hvert register har en bittabel som i databogen og på slide 470–472 **[ny]**. 
 - UCSZn2 (bit 2): den øverste databit-bit, se UCSRnC
 
 ### UCSRnC: frameformat
+Bittene: UMSEL = *Mode Select*, UPM = *Parity Mode*, USBS = *Stop Bit Select*, UCSZ = *Character Size* (antal databit), UCPOL = *Clock Polarity* (kun synkron) **[ny]**.
+
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | UCSRnC | UMSELn1 | UMSELn0 | UPMn1 | UPMn0 | USBSn | UCSZn1 | UCSZn0 | UCPOLn |

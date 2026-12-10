@@ -22,6 +22,8 @@ N / (2^n − 1) = V_in / V_ref
 Bittabellerne er som i databogen **[ny]**. Bit 7 står til venstre, ligesom første ciffer efter `0b`. "–" er en ubrugt bit.
 
 **ADMUX: reference, justering og kanal**
+**Navnet [ny]:** **ADMUX** = *ADC Multiplexer Selection Register*. En multiplexer er en omskifter: ADMUX vælger, **hvilken indgang** (ADC0–15) der måles på (MUX-bittene). Den vælger også V_ref (REFS = *Reference Selection*) og ADLAR = *ADC Left Adjust Result*.
+
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | ADMUX | REFS1 | REFS0 | ADLAR | MUX4 | MUX3 | MUX2 | MUX1 | MUX0 |
@@ -32,6 +34,8 @@ Bittabellerne er som i databogen **[ny]**. Bit 7 står til venstre, ligesom før
 - MUX4:0 (bit 4:0): kanal. MUX5 ligger i ADCSRB.
 
 **ADCSRA: tænd, start og prescaler**
+**Navnet [ny]:** **ADCSRA** = *ADC Control and Status Register A*. ADEN = *ADC Enable*, ADSC = *ADC Start Conversion*, ADATE = *ADC Auto Trigger Enable*, ADIF = *ADC Interrupt Flag*, ADIE = *ADC Interrupt Enable*, ADPS = *ADC Prescaler Select*.
+
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | ADCSRA | ADEN | ADSC | ADATE | ADIF | ADIE | ADPS2 | ADPS1 | ADPS0 |
@@ -43,6 +47,8 @@ Bittabellerne er som i databogen **[ny]**. Bit 7 står til venstre, ligesom før
 - **ADPS2:0** (bit 2:0): prescaler
 
 **ADCSRB: trigger-kilde**
+**Navnet [ny]:** **ADCSRB** = *ADC Control and Status Register B*. ADTS = *ADC Auto Trigger Source*.
+
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | ADCSRB | – | ACME | – | – | MUX5 | ADTS2 | ADTS1 | ADTS0 |
@@ -68,6 +74,8 @@ Normal konvertering: **13 ADC-clockperioder** (første: 25; auto-triggered: 13,5
 ADLAR = 0: ADCH indeholder bit 9:8, ADCL bit 7:0. ADLAR = 1: ADCH = de 8 mest betydende bit (bit 9:2). Praktisk for 8-bit-aflæsning.
 
 Sådan ligger de 10 resultat-bit ADC9…ADC0 **[ny]**:
+
+**Navnet [ny]:** **ADCH/ADCL** = *ADC Data Register High/Low*. **ADCW** (W = *word*) er begge på én gang som 16-bit tal.
 
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|

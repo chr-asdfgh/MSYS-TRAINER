@@ -162,8 +162,11 @@
   }
 
   function page(main) {
-    const sections = timerTables()
-      .map(([id, label, t]) => [id, label, table(t, id)])
+    const sections = [
+      ['registre', 'Registernavne', table(D.registers, 'registre')],
+      ['bitnavne', 'Bitnavne', table(D.bitNames, 'bitnavne')],
+    ]
+      .concat(timerTables().map(([id, label, t]) => [id, label, table(t, id)]))
       .concat([
       ['c-typer', 'C-typer', table(D.cTypes, 'c-typer')],
       ['c-operatorer', 'C-operatorer', table(D.cOperators, 'c-operatorer')],
@@ -175,7 +178,7 @@
       ['praefikser', 'Talpræfikser', table(D.prefixes, 'praefikser')],
     ]);
     main.innerHTML = `
-      <h1>Opslag: timere, C og assembly</h1>
+      <h1>Opslag: registre, timere, C og assembly</h1>
       <p class="lead">Tabeller, formler, variabeltyper, operatorer og instruktioner samlet ét sted. ${srcBadge('ref')} kommer fra reference-tabellen (timer-noten), ${srcBadge('noter')} står i dine noter, ${srcBadge('databog')} er fra databogen / instruction set manual, ${srcBadge('C')} er C-standarden / avr-gcc.</p>
       <div class="actions" style="margin-top:0">${sections.map(([id, label]) => `<a class="btn small" href="#/opslag" data-jump="${id}">${esc(label)}</a>`).join('')}</div>
       <div class="field" style="max-width:420px"><label for="ref-search">Søg i tabellerne</label><input type="text" id="ref-search" placeholder="fx BRNE, uint16_t, &amp;&amp;, SBI" autocomplete="off" spellcheck="false"><div id="ref-count" class="muted small" aria-live="polite"></div></div>

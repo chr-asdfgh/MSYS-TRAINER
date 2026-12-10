@@ -31,6 +31,12 @@ Efter RESET står alle timere i Normal mode med **"No clock"**, dvs. de tæller 
 ## 3. Registre (hvorfor to TCCR-registre?)
 `TCCRnA` og `TCCRnB` er styreregistre. Mode-bits (WGM) er spredt ud over begge, og clock-valget (CS) ligger altid i `TCCRnB`.
 
+**Navnet [ny]:** n er timerens nummer (0–5).
+- **TCCR** = *Timer/Counter Control Register* (A og B): opsætning af timeren
+- **TCNT** = *Timer/Counter*: selve tælleren
+- **OCR** = *Output Compare Register*: tallet TCNT sammenlignes med (L14–15)
+- Bit: **WGM** = *Waveform Generation Mode* (mode), **CS** = *Clock Select* (prescaler), **COM** = *Compare Output Mode* (hvad OC-benet gør), FOC = *Force Output Compare* (ikke pensum)
+
 Bittabellerne er som i databogen **[ny]**. Bit 7 står til venstre, ligesom første ciffer efter `0b`. "–" er en ubrugt bit.
 
 ### Timer 0 (og Timer 2): 8 bit
@@ -84,6 +90,8 @@ Eksterne clock-ben: T0=PD7 (= SW0 på shield, lav når trykket), T1=PD6, T3=PE6,
 
 ## 4. Overflow-flaget
 Når timeren ruller over, sættes bit 0 (TOVn) i `TIFRn` til 1 (`TIFR0`, `TIFR1`, `TIFR2`, `TIFR3`, …).
+
+**Navnet [ny]:** **TIFR** = *Timer Interrupt Flag Register*. **TOV** = *Timer Overflow*, **OCF** = *Output Compare Flag*, ICF = *Input Capture Flag*.
 
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
