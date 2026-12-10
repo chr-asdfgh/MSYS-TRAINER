@@ -157,7 +157,7 @@
       location.replace('#/simulering/stak'); // old address of the Stack simulator
     } else if (parts[0] === 'eksamen') {
       setActive('exam');
-      if (parts[1]) APP.examView.run(main, parts[1], parts[2]);
+      if (parts[1]) APP.examView.run(main, parts[1], parts[2], parts[3]);
       else APP.examView.index(main);
     } else if (parts[0] === 'simulering') {
       setActive('sim', null, null, null, null, parts[1]);

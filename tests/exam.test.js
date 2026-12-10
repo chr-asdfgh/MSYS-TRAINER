@@ -154,3 +154,24 @@ test('"Som testeksamen 2026": answers recomputed', () => {
     assert.match(correct(q['t-illegal']).text, /^(LDI|SUBI|ANDI|CPI|SER)\s+R([0-9]|1[0-5])\b/);
   }
 });
+
+test('mixed set: 22 different question types from both sets, deterministic per seed', () => {
+  const ids = new Set(E.QUESTIONS.concat(E.QUESTIONS_T26).map((q) => q.id));
+  let fromF23 = 0;
+  let fromT26 = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const ex = E.makeExam(seed, 'mix');
+    assert.strictEqual(ex.set, 'mix');
+    assert.strictEqual(ex.questions.length, 22);
+    assert.strictEqual(new Set(ex.questions.map((q) => q.id)).size, 22);
+    assert.ok(!(ex.questions.some((q) => q.id === 'uart-poll') && ex.questions.some((q) => q.id === 't-uart-poll')));
+    for (const q of ex.questions) {
+      assert.ok(ids.has(q.id));
+      assert.strictEqual(q.options.filter((o) => o.ok).length, 1);
+      if (q.id.startsWith('t-')) fromT26++;
+      else fromF23++;
+    }
+    assert.strictEqual(JSON.stringify(E.makeExam(seed, 'mix')), JSON.stringify(ex));
+  }
+  assert.ok(fromF23 > 200 && fromT26 > 200, `${fromF23} / ${fromT26}`);
+});

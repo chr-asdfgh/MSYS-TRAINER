@@ -1069,11 +1069,19 @@
   const SETS = {
     f23: { id: 'f23', title: 'Som eksamen F23', questions: QUESTIONS },
     t26: { id: 't26', title: 'Som testeksamen 2026', questions: QUESTIONS_T26 },
+    // both sets mixed: 22 question types drawn from all of them (the shared UART polling type only once)
+    mix: { id: 'mix', title: 'Blandet (F23 + testeksamen 2026)', questions: null },
   };
+
+  function mixedQuestions(seed) {
+    const pool = QUESTIONS.concat(QUESTIONS_T26.filter((q) => q.make !== q20));
+    return R.makeRng((seed ^ 0x5eed) >>> 0).shuffle(pool).slice(0, 22);
+  }
 
   function makeExam(seed, setId) {
     const set = SETS[setId] || SETS.f23;
-    const questions = set.questions.map((q, i) => {
+    const list = set.id === 'mix' ? mixedQuestions(seed) : set.questions;
+    const questions = list.map((q, i) => {
       const rng = R.makeRng((seed * 31 + i * 7919) >>> 0);
       return Object.assign({ id: q.id, n: i + 1, title: q.title, points: q.points }, q.make(rng));
     });

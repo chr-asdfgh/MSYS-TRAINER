@@ -621,3 +621,8 @@ table.bittable tr.reset td { color: var(--muted); }
 .exam-q.is-bad { border-left: 4px solid var(--bad); }
 .exam-head { margin-bottom: 4px; }
 .exam-after { margin-top: 10px; }
+.exam-choices { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 14px; }
+.exam-choice { display: flex; gap: 10px; align-items: flex-start; flex: 1 1 220px; padding: 10px 14px; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; background: var(--panel); }
+.exam-choice.on { border-color: var(--accent); background: var(--accent-soft); }
+.exam-choice input { margin-top: 4px; accent-color: var(--accent); }
+.exam-choice > span { display: flex; flex-direction: column; gap: 2px; }
