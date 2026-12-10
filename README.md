@@ -1,3 +1,5 @@
+<p align="center"><img src="img/logo.png" alt="MSYS Trainer" width="160"></p>
+
 # MSYS Trainer
 
 En offline øve-app til eksamen i **MSYS**: AVR assembly og C på **ATmega2560**. Appen samler noter, quizzer, opgaver med nye tal hver gang, lommeregnere og simulatorer, der viser, hvad der sker i registrene trin for trin.

@@ -25,7 +25,7 @@
   function buildChrome() {
     document.body.innerHTML = `
       <header class="topbar">
-        <a class="brand" href="#/">MSYS <span>Trainer</span></a>
+        <a class="brand" href="#/"><img class="brand-logo" src="img/favicon-64.png" alt="" width="32" height="32">MSYS <span>Trainer</span></a>
         <nav class="topnav">
           <a href="#/" data-nav="home">Lektioner</a>
           <a href="#/traening" data-nav="train">Træning</a>

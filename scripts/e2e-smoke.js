@@ -483,6 +483,9 @@ async function main() {
     }
     await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('U2X')) || [...document.querySelectorAll('#main strong')].find(x => x.textContent.includes('U2X')); h.scrollIntoView();");
     await shot('l17-u2x');
+    check(await evaluate("const i = document.querySelector('.brand img.brand-logo'); const f = document.querySelector('link[rel=icon]'); return !!i && i.complete && i.naturalWidth === 64 && !!f && f.getAttribute('href') === 'img/favicon-32.png'"), 'Logo i topbaren og favicon');
+    await evaluate("window.scrollTo(0, 0)");
+    await shot('logo-topbar');
     console.log('Prøveeksamen');
     await go('#/eksamen');
     check(await evaluate("return document.querySelector('#exam-start') !== null && document.querySelector('[data-nav=exam]') !== null"), 'Prøveeksamen: oversigt med startknap og punkt i topmenuen');
