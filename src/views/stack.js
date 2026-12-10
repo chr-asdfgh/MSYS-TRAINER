@@ -209,6 +209,7 @@ SUB:    PUSH R16
         <button class="btn" data-go="prev" title="Et trin tilbage (←)">◀ Tilbage</button>
         <button class="btn primary" data-go="next" title="Næste trin (→)">Næste ▶</button>
         <button class="btn" data-go="last" title="Til slut (End)">Slut ⏭</button>
+        ${APP.simView ? APP.simView.helpers.autoBtn() : ''}
         <span class="muted small" id="sv-pos"></span>
       </div>
       <div class="panel sv-desc" id="sv-desc" aria-live="polite"></div>

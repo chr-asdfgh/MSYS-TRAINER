@@ -552,6 +552,7 @@ svg.fg .fg-arrowhead { fill: var(--text); }
 .sim-form label.sim-check { flex-direction: row; align-items: center; gap: 6px; }
 .sim-form input[type='number'], .sim-form select { padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); min-width: 110px; font: inherit; }
 .sim-sep { width: 12px; }
+.sim-speed { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-size: 14px; }
 .sim-regs td:nth-child(2) { font-family: var(--mono); white-space: nowrap; }
 .sim-flag { display: inline-block; min-width: 1.6em; text-align: center; padding: 0 4px; border-radius: 4px; background: var(--panel-2); font-weight: 600; }
 .sim-flag.on { background: var(--warn); color: var(--panel); }

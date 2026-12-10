@@ -223,7 +223,7 @@ LOOP:   NOP
       slug: 'stak',
       title: 'Simulering',
       body: () => `
-        <p class="lead">Under <a href="#/simulering">Simulering</a> går du kode igennem trin for trin og ser registrene ændre sig. Der er syv simulatorer: <strong>Stack</strong>, <strong>Timer: Normal mode</strong>, <strong>Timer: CTC mode</strong>, <strong>ADC</strong>, <strong>PWM</strong>, <strong>UART</strong> og <strong>Interrupt</strong>. Piletasterne → ← går frem og tilbage i dem alle.</p>
+        <p class="lead">Under <a href="#/simulering">Simulering</a> går du kode igennem trin for trin og ser registrene ændre sig. Der er syv simulatorer: <strong>Stack</strong>, <strong>Timer: Normal mode</strong>, <strong>Timer: CTC mode</strong>, <strong>ADC</strong>, <strong>PWM</strong>, <strong>UART</strong> og <strong>Interrupt</strong>. Piletasterne → ← går frem og tilbage i dem alle. Med <strong>▶ Afspil</strong> kører programmet af sig selv, så du kan følge ændringerne på skærmen. Vælg Langsom, Normal eller Hurtig ved siden af, og tryk <strong>⏸ Pause</strong> (eller en piletast) for at stoppe.</p>
         <h2>Stack</h2>
         <p><a href="#/simulering/stak">Stack-simulatoren</a> kører assembly én instruktion ad gangen og viser, hvad der sker med SP og stacken i RAM. Vælg et af de 10 eksempler, eller skriv din egen kode.</p>
         ${visualiserFigure()}

@@ -8,7 +8,7 @@
   const { md } = APP;
   const esc = md.escapeHtml;
   const SV = APP.simView;
-  const { header, exampleButtons, codePanel, regRow, bindKeys, step, FCPU, PRESC, bin8 } = SV.helpers;
+  const { autoBtn, header, exampleButtons, codePanel, regRow, bindKeys, step, FCPU, PRESC, bin8 } = SV.helpers;
   const T = (k, tick) => F.si(k * tick, 's');
 
   SV.PAGES.push(
@@ -34,6 +34,7 @@
         <button class="btn" data-go="prev" title="Et trin tilbage (←)">◀ Tilbage</button>
         <button class="btn primary" data-go="next" title="Næste (→)">Næste ▶</button>
         ${extra || ''}
+        ${extra && extra.includes('data-play') ? '' : autoBtn()}
         <span class="muted small" id="sim-pos"></span>
       </div>`;
   const backBtns = (main, sim, done) => {

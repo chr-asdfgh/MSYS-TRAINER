@@ -97,9 +97,75 @@
       .join('')}</tbody></table>`;
   }
 
+  // ---------- "Afspil" for the step-by-step simulators (Stack, ADC, UART, Interrupt) ----------
+  // The button presses "Næste" by itself at the chosen speed. Normal, CTC and PWM have their own
+  // play button that counts time instead.
+  const SPEEDS = [
+    [1500, 'Langsom'],
+    [800, 'Normal'],
+    [350, 'Hurtig'],
+  ];
+  const speed = () => {
+    const v = Number(APP.store.get('simSpeed'));
+    return SPEEDS.some(([ms]) => ms === v) ? v : 800;
+  };
+  let auto = null; // { timer, btn }
+  function autoBtn() {
+    const cur = speed();
+    return `<span class="sim-sep"></span><button class="btn" data-autoplay title="Kør programmet af sig selv, ét trin ad gangen">▶ Afspil</button><select class="sim-speed" data-autospeed aria-label="Hastighed">${SPEEDS.map(([ms, t]) => `<option value="${ms}" ${ms === cur ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  }
+  function stopAuto() {
+    if (!auto) return;
+    clearInterval(auto.timer);
+    if (document.contains(auto.btn)) {
+      auto.btn.textContent = '▶ Afspil';
+      auto.btn.classList.remove('primary');
+    }
+    auto = null;
+  }
+  function autoTick() {
+    const nx = auto && document.contains(auto.btn) && auto.btn.closest('#main').querySelector('[data-go="next"]');
+    if (!nx || nx.disabled) return stopAuto();
+    nx.click();
+    const after = auto.btn.closest('#main') && auto.btn.closest('#main').querySelector('[data-go="next"]');
+    if (!after || after.disabled) stopAuto();
+  }
+  function startAuto(btn) {
+    stopAuto();
+    const m = btn.closest('#main');
+    const nx = m.querySelector('[data-go="next"]');
+    // at the end: start over
+    if (nx.disabled) m.querySelector('[data-go="first"]').click();
+    auto = { btn, timer: setInterval(autoTick, speed()) };
+    btn.textContent = '⏸ Pause';
+    btn.classList.add('primary');
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', (e) => {
+      const t = e.target && e.target.closest ? e.target : null;
+      if (!t) return;
+      const b = t.closest('[data-autoplay]');
+      if (b) return auto && auto.btn === b ? stopAuto() : startAuto(b);
+      // the user takes over: stop playing
+      if (auto && e.isTrusted && t.closest('[data-go], [data-ex], [data-lang], #sim-apply, #sv-apply')) stopAuto();
+    });
+    document.addEventListener('change', (e) => {
+      if (!e.target.matches || !e.target.matches('[data-autospeed]')) return;
+      APP.store.set('simSpeed', Number(e.target.value));
+      if (auto) {
+        clearInterval(auto.timer);
+        auto.timer = setInterval(autoTick, speed());
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (auto && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) stopAuto();
+    }, true);
+  }
+
   // ---------- timer pages ----------
   const EXTRA = {}; // more simulators (views/sim2.js): slug → { page(main), go(main, where), stop() }
   function stopPlay() {
+    stopAuto();
     Object.values(EXTRA).forEach((x) => x.stop && x.stop());
     for (const k of ['normal', 'ctc']) {
       if (state[k].playing) clearInterval(state[k].playing);
@@ -413,6 +479,7 @@
         <button class="btn" data-go="prev" title="Et trin tilbage (←)">◀ Tilbage</button>
         <button class="btn primary" data-go="next" title="Næste trin (→)">Næste ▶</button>
         <button class="btn" data-go="last" title="Kør til slut">Slut ⏭</button>
+        ${autoBtn()}
       </div>
       <div class="panel sv-desc" id="sim-desc" aria-live="polite"></div>
       <div class="sim-grid">
@@ -532,5 +599,5 @@
       <p class="small muted">Det skraverede område er de tal, der stadig er mulige (${lo}–${hi}).</p>`;
   }
 
-  APP.simView = { PAGES, EXAMPLES, state, index, page, preset, EXTRA, stopPlay, helpers: { header, exampleButtons, codePanel, regRow, bindKeys, step, FCPU, PRESC, bin8 } };
+  APP.simView = { PAGES, EXAMPLES, state, index, page, preset, EXTRA, stopPlay, helpers: { autoBtn, header, exampleButtons, codePanel, regRow, bindKeys, step, FCPU, PRESC, bin8 } };
 })(this);
