@@ -13,7 +13,11 @@
     if (!theme) theme = g.matchMedia && g.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.dataset.theme = theme;
     const btn = document.getElementById('theme-btn');
-    if (btn) btn.textContent = theme === 'dark' ? '☀ Lyst tema' : '🌙 Mørkt tema';
+    if (btn) {
+      const label = theme === 'dark' ? 'Lyst tema' : 'Mørkt tema';
+      btn.innerHTML = `${theme === 'dark' ? '☀' : '🌙'}<span class="tlabel"> ${label}</span>`;
+      btn.title = label;
+    }
   }
   function toggleTheme() {
     const now = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -36,9 +40,11 @@
           <a href="#/fejl" data-nav="fejl">Fejl <span class="count-badge hidden" id="mistake-count"></span></a>
           <a href="#/forbehold" data-nav="forbehold">Forbehold</a>
         </nav>
-        <button class="tbtn" id="export-btn" title="Gem dit fremskridt som JSON-fil">⬇ Eksportér</button>
-        <button class="tbtn" id="import-btn" title="Hent fremskridt fra en JSON-fil">⬆ Importér</button>
-        <button class="tbtn" id="theme-btn"></button>
+        <div class="topbar-tools">
+          <button class="tbtn" id="export-btn" title="Eksportér: gem dit fremskridt som JSON-fil">⬇<span class="tlabel"> Eksportér</span></button>
+          <button class="tbtn" id="import-btn" title="Importér: hent fremskridt fra en JSON-fil">⬆<span class="tlabel"> Importér</span></button>
+          <button class="tbtn" id="theme-btn"></button>
+        </div>
         <input type="file" id="import-file" accept=".json,application/json" class="hidden">
       </header>
       <div class="layout">
