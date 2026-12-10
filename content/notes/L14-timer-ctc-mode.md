@@ -65,7 +65,7 @@ Slides understreger: i mode 12 styres TOP (og dermed frekvensen) af 16-bit-regis
 | 10 | Clear på match |
 | 11 | Set på match |
 
-For Timer 0/2 ligger COMnA i bit 7:6 af `TCCRnA`, COMnB i bit 5:4. For Timer 1,3,4,5 ligger COMnA 7:6, COMnB 5:4, COMnC 3:2.
+For Timer 0/2 ligger COMnA i bit 7:6 af `TCCRnA`, COMnB i bit 5:4. For Timer 1,3,4,5 ligger COMnA 7:6, COMnB 5:4, COMnC 3:2. Se bittabellerne for TCCRnA/B i L13 §3 og TIFRn i L13 §4 [ny].
 
 **Eksempler:**
 ```c

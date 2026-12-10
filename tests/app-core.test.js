@@ -43,6 +43,13 @@ test('markdown: tables with and without header separator', () => {
   assert.match(noHead, /<td><strong>AVCC<\/strong><\/td>/);
 });
 
+test('markdown: a table whose header is "Bit | 7 | … | 0" is a bit table (class bittable)', () => {
+  const html = md.renderMarkdown('| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |\n|---|---|---|---|---|---|---|---|---|\n| UCSRnC | UMSELn1 | UMSELn0 | UPMn1 | UPMn0 | USBSn | UCSZn1 | UCSZn0 | UCPOLn |');
+  assert.match(html, /^<table class="bittable">/);
+  assert.match(html, /<td>UCSZn1<\/td>/);
+  assert.ok(!md.renderMarkdown('| a | b |\n|---|---|\n| 1 | 2 |').includes('bittable'));
+});
+
 test('markdown: escaped pipe \\| in a table cell is a literal | (L10 §6 OR row)', () => {
   const html = md.renderMarkdown('| Op | Navn | Eksempel |\n|---|---|---|\n| `\\|` | OR | `0b1110 \\| 0b0001 = 0b1111` |');
   assert.equal((html.match(/<td>/g) || []).length, 3);

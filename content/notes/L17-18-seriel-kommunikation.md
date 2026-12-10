@@ -27,6 +27,31 @@ TTL/CMOS: 0–5 V. **RS232:** logisk 0 = +3…+25 V, logisk 1 = −3…−25 V �
 | 3 | PJ1 | PJ0 |
 
 ## 5. Registre (n = 0..3)
+
+**Bittabeller [ny]** (som i databogen og på slide 470–472). Bit 7 står til venstre, ligesom første ciffer efter `0b`. "–" er en ubrugt bit.
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| UCSRnA | RXCn | TXCn | UDREn | FEn | DORn | UPEn | U2Xn | MPCMn |
+| Efter reset | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| UCSRnB | RXCIEn | TXCIEn | UDRIEn | RXENn | TXENn | UCSZn2 | RXB8n | TXB8n |
+| Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| UCSRnC | UMSELn1 | UMSELn0 | UPMn1 | UPMn0 | USBSn | UCSZn1 | UCSZn0 | UCPOLn |
+| Efter reset | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 |
+
+**UCSZ er delt over to registre [ny]:** UCSZn1:0 ligger i **UCSRnC bit 2:1**, men UCSZn2 ligger i **UCSRnB bit 2**. Ved 5–8 databit er UCSZn2 = 0 (som efter reset), så kun UCSRnC skal sættes. Kun 9 databit kræver UCSZn2 = 1.
+
+**Sådan læses et register med tabellen [ny]:**
+- `UCSR0C = 0b00000110`: bit 7:6 UMSEL = 00 (asynkron) · bit 5:4 UPM = 00 (ingen paritet) · bit 3 USBS = 0 (1 stopbit) · bit 2:1 UCSZ = 11 (8 databit) · bit 0 UCPOL = 0. Altså **8N1**, og det er også værdien efter reset.
+- `UCSR0B = (1<<RXEN0) | (1<<TXEN0)` = `0b00011000`: bit 4 (RXEN0) og bit 3 (TXEN0).
+- `UDRE0` er bit 5 i UCSR0A, så `(1<<UDRE0)` = `0b00100000` (som i slide-quizzen s. 475). UDREn er 1 efter reset, fordi UDR er tom.
+
 - **UDRn**: data (fysisk to registre: skriv = send, læs = modtaget tegn)
 - **UCSRnA** (status): **RXCn (bit 7)** nyt tegn modtaget · **TXCn (6)** send færdig · **UDREn (5)** klar til at skrive nyt tegn · FEn (4) framing error · DORn (3) data overrun · PEn (2) paritetsfejl
 - **UCSRnB**: RXENn (bit 4) enable modtager · TXENn (bit 3) enable sender · **RXCIEn (7)** RX-interrupt · TXCIEn (6) · UDRIEn (5)

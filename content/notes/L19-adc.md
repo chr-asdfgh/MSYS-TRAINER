@@ -23,6 +23,26 @@ N / (2^n − 1) = V_in / V_ref
 - **ADMUX:** bit 7:6 **REFS1:0** (V_ref) · bit 5 **ADLAR** (left adjust) · bit 4:0 MUX4:0 (kanal; MUX5 ligger i ADCSRB)
 - **ADCSRB:** ADTS2:0 (trigger-kilde ved auto-trigger), MUX5
 
+**Bittabeller [ny]:**
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| ADMUX | REFS1 | REFS0 | ADLAR | MUX4 | MUX3 | MUX2 | MUX1 | MUX0 |
+| Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| ADCSRA | ADEN | ADSC | ADATE | ADIF | ADIE | ADPS2 | ADPS1 | ADPS0 |
+| Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| ADCSRB | – | ACME | – | – | MUX5 | ADTS2 | ADTS1 | ADTS0 |
+| Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Eksempel: `ADMUX = 0b01000000` → REFS1:0 = 01 (AVCC), ADLAR = 0, kanal ADC0. `ADCSRA = 0b10000111` → ADEN = 1, ADPS2:0 = 111 (/128).
+
+
 ### V_ref (REFS1:0)
 | 00 | AREF (ekstern pin) |
 | 01 | **AVCC** (forsyning, med kondensator på AREF) |
@@ -37,6 +57,15 @@ Normal konvertering: **13 ADC-clockperioder** (første: 25; auto-triggered: 13,5
 
 ### Left adjust
 ADLAR = 0: ADCH indeholder bit 9:8, ADCL bit 7:0. ADLAR = 1: ADCH = de 8 mest betydende bit (bit 9:2). Praktisk for 8-bit-aflæsning.
+
+**Resultatet i ADCH:ADCL [ny]** (ADC9 … ADC0 er de 10 bit i resultatet):
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| ADCH, ADLAR = 0 | – | – | – | – | – | – | ADC9 | ADC8 |
+| ADCL, ADLAR = 0 | ADC7 | ADC6 | ADC5 | ADC4 | ADC3 | ADC2 | ADC1 | ADC0 |
+| ADCH, ADLAR = 1 | ADC9 | ADC8 | ADC7 | ADC6 | ADC5 | ADC4 | ADC3 | ADC2 |
+| ADCL, ADLAR = 1 | ADC1 | ADC0 | – | – | – | – | – | – |
 
 ## 4. Start
 **Manuelt:**

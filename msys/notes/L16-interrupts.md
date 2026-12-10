@@ -53,6 +53,31 @@ Pins: INT0 = PD0, INT1 = PD1, INT2 = PD2, INT3 = PD3, INT4–7 = PE4–PE7.
 | 11 | **stigende kant** |
 EICRA: INT0 = bit 1:0, INT1 = bit 3:2, INT2 = 5:4, INT3 = 7:6. EICRB: INT4 = 1:0, INT5 = 3:2, INT6 = 5:4, INT7 = 7:6.
 Flaget (EIFR) nulstilles automatisk ved ISR.
+
+**Bittabeller [ny]:**
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| EICRA | ISC31 | ISC30 | ISC21 | ISC20 | ISC11 | ISC10 | ISC01 | ISC00 |
+| Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| EICRB | ISC71 | ISC70 | ISC61 | ISC60 | ISC51 | ISC50 | ISC41 | ISC40 |
+| Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| EIMSK | INT7 | INT6 | INT5 | INT4 | INT3 | INT2 | INT1 | INT0 |
+| Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| EIFR | INTF7 | INTF6 | INTF5 | INTF4 | INTF3 | INTF2 | INTF1 | INTF0 |
+| Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Eksempel: INT0 på faldende kant er ISC01:00 = 10 i bit 1:0 → `EICRA = 0b00000010`.
+
 **Slide-quiz (s. 427):** INT0 faldende (`EICRA = 0b00000010`), INT4 stigende (`EICRB = 0b00000011`), `EIMSK = 0b00010001`.
 **Slide-quiz (s. 428):** `EICRA = 0b00000001` → ISC01:00 = 01 → **enhver ændring**.
 (Pin change interrupts PCINT findes også, men er ikke pensum.)
@@ -61,6 +86,21 @@ Flaget (EIFR) nulstilles automatisk ved ISR.
 `TIMSKn` (lokale enable): bit 0 = **TOIEn** (overflow), bit 1 = **OCIEnA**, bit 2 = OCIEnB, bit 3 = OCIEnC (Timer 1,3,4,5).
 Slide-quiz (s. 437): Timer 1 overflow-interrupt: `TIMSK1 |= 0b00000001; sei();`.
 Der er **ingen** fælles `TIMSK` på Mega2560, men én pr. timer.
+
+**Bittabeller [ny]:**
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| TIMSK0 (og TIMSK2) | – | – | – | – | – | OCIE0B | OCIE0A | TOIE0 |
+| Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| TIMSKn (n = 1, 3, 4, 5) | – | – | ICIEn | – | OCIEnC | OCIEnB | OCIEnA | TOIEn |
+| Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Enable-bit og flag ligger på samme plads: TOIEn (TIMSKn bit 0) hører til TOVn (TIFRn bit 0), OCIEnA (bit 1) til OCFnA (bit 1).
+
 Timer-flag nulstilles automatisk, når ISR'en kører (ingen manuel nulstilling).
 
 ## 7. Prioritet

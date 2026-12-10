@@ -483,6 +483,15 @@ async function main() {
     }
     await evaluate("const h = [...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('U2X')) || [...document.querySelectorAll('#main strong')].find(x => x.textContent.includes('U2X')); h.scrollIntoView();");
     await shot('l17-u2x');
+    await go('#/lektion/L17-18/noter');
+    check(await evaluate("const ts = [...document.querySelectorAll('#main table.bittable')]; const c = ts.find(t => t.textContent.includes('UCSRnC')); return ts.length === 3 && !!c && [...c.rows[1].cells].map(x => x.textContent).join(' ') === 'UCSRnC UMSELn1 UMSELn0 UPMn1 UPMn0 USBSn UCSZn1 UCSZn0 UCPOLn' && [...c.rows[2].cells].slice(1).map(x => x.textContent).join('') === '00000110'"), 'L17-18: bittabeller for UCSRnA/B/C (UCSZn1:0 i bit 2:1, reset 0b00000110)');
+    await evaluate("document.querySelector('#main table.bittable').scrollIntoView();");
+    await shot('l17-bittables');
+    await shotEach('bittable', '#main table.bittable');
+    for (const [l, n] of [['L05-06', 1], ['L13', 6], ['L16', 6], ['L19', 4]]) {
+      await go('#/lektion/' + l + '/noter');
+      check((await evaluate("return document.querySelectorAll('#main table.bittable').length")) === n, l + ': ' + n + ' bittabeller');
+    }
     await go('#/lektion/L13/noter');
     check(await evaluate("const t = document.getElementById('main').textContent; return ['Billedet: et ur, der tikker', 'Formlen bygget op trin for trin', 'Sådan vælger du prescaler', '61 overflows pr. sekund', 'regn antal trin først', '34 286'].every(n => t.includes(n))"), 'L13: timer-forklaring fra bunden (ur, trin, prescaler, huskeliste)');
     await evaluate("[...document.querySelectorAll('#main h2')].find(x => x.textContent.includes('regn antal trin')).scrollIntoView();");

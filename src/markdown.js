@@ -55,7 +55,10 @@
 
   function renderTable(lines) {
     const isSep = (l) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l);
-    let html = '<table>';
+    // Register bit tables ("| Bit | 7 | 6 | … | 0 |") get equal, centred columns like the datasheet.
+    const head = splitRow(lines[0]);
+    const isBits = head[0] === 'Bit' && head.length > 2 && head.slice(1).every((c) => /^\d+$/.test(c));
+    let html = isBits ? '<table class="bittable">' : '<table>';
     let body = lines;
     if (lines.length > 1 && isSep(lines[1])) {
       html += '<thead><tr>' + splitRow(lines[0]).map((c) => `<th>${renderInline(c)}</th>`).join('') + '</tr></thead>';

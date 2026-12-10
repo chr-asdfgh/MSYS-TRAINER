@@ -35,6 +35,14 @@ INC R20        ; 204   → svar 204
 - `.INCLUDE "m2560def.inc"` — henter navne som DDRB, SPH, SREG
 
 ## 4. Statusregister SREG (I T H S V N Z C)
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| SREG | I | T | H | S | V | N | Z | C |
+| Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+*(Bittabel [ny].)* Bit 7 = I (global interrupt enable), bit 0 = C (carry).
+
 | Flag | Betydning |
 |---|---|
 | **I** | Global interrupt enable (SEI/CLI) |
