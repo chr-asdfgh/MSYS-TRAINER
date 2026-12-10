@@ -6,6 +6,8 @@
 Aritmetisk/logisk (ADD, SUB, INC, DEC, AND, OR…), Branch (hop), Data transfer (LDI, MOV, IN, OUT, LDS, STS, PUSH, POP), Bit/bit-test (SBI, CBI, SBIC, SBIS…).
 
 ## 2. De vigtigste instruktioner
+**Navnet [ny]:** R0–R31 er de 32 *General Purpose Registers* (arbejdsregistre) inde i CPU'en. Kun R16–R31 kan bruges med konstanter (LDI, SER, SUBI, ANDI, ORI, CPI). Rd = *destination* (resultatet), Rr = *register* (kilden), K = konstant.
+
 | Instruktion | Virkning | Note |
 |---|---|---|
 | `LDI Rd,K` | Rd = konstant | **kun R16–R31** [ny] |

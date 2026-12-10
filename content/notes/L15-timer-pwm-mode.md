@@ -3,6 +3,8 @@
 > Kilde: slides s. 357–394. Afsnit markeret **[ny]** er min egen uddybning.
 
 ## 1. Hvorfor PWM?
+**Navnet [ny]:** **PWM** = *Pulse Width Modulation*: man ændrer (modulerer) pulsens bredde. **TOP** = højeste værdi i perioden, **BOTTOM** = 0. **Duty cycle** = den del af perioden, benet er højt. **Non-inverting/inverting** = om benet er højt før eller efter compare match.
+
 Du vil styre *effekt* (lysstyrke, motorhastighed) med et digitalt ben, der kun kan være 0 eller 5 V. Løsningen: tænd/sluk så hurtigt, at belastningen kun mærker gennemsnittet.
 
 ```

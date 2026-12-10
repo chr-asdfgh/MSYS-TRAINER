@@ -3,6 +3,8 @@
 > Kilde: slides s. 329–356. Afsnit markeret **[ny]** er min egen uddybning.
 
 ## 1. Idéen
+**Navnet [ny]:** **CTC** = *Clear Timer on Compare match*: timeren nulstilles (*clear*), når den matcher OCR. **OCR** = *Output Compare Register*, **ICR** = *Input Capture Register* (bruges som TOP i mode 12). **OCnA/B/C** er *Output Compare*-benene, som hardwaren kan styre. **TOP** = den højeste værdi, timeren tæller til, **MAX** = 255 eller 65535.
+
 I Normal mode bestemmer *MAX* (255/65535), hvornår timeren ruller over, og du skal forindlæse TCNT hver gang for at ændre tiden. I CTC mode bestemmer **du** toppen: hardwaren sammenligner hele tiden `TCNTn` med `OCRn`, og ved match **nulstilles timeren automatisk**. Så får du en periodisk hændelse uden at gøre noget i software.
 
 ```

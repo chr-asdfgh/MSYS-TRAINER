@@ -226,8 +226,30 @@
       ['ADCSRA', 'ADC Control and Status Register A', 'Tænd, start, flag, interrupt, prescaler', 'L19', 'databog'],
       ['ADCSRB', 'ADC Control and Status Register B', 'Trigger-kilde (auto-trigger), MUX5', 'L19', 'databog'],
       ['ADCH:ADCL (ADCW)', 'ADC Data Register High/Low (W = word)', 'Resultatet af konverteringen', 'L19', 'databog'],
+      ['R0–R31', 'General Purpose Registers', 'Arbejdsregistre i CPU\'en. Konstanter (LDI m.fl.) kun R16–R31', 'L05-06', 'databog'],
+      ['ASSR', 'Asynchronous Status Register', 'Timer 2 på eget 32,768 kHz-urkrystal (ikke pensum)', 'REF-timere', 'databog'],
     ],
     notes: ['n er nummeret på timeren (0–5) eller USART\'en (0–3). x er portens bogstav (A–L).'],
+  };
+
+  const abbreviations = {
+    title: 'Andre forkortelser',
+    head: ['Forkortelse', 'Står for', 'Lektion', 'Kilde'],
+    rows: [
+      ['ALU', 'Arithmetic Logic Unit (regneenheden i CPU\'en)', 'L03-04', 'databog'],
+      ['SRAM', 'Static RAM (data og stack)', 'L03-04', 'databog'],
+      ['GPIO', 'General Purpose Input/Output (portene)', 'L08', 'databog'],
+      ['CTC', 'Clear Timer on Compare match', 'L14', 'databog'],
+      ['PWM', 'Pulse Width Modulation', 'L15', 'noter'],
+      ['ISR', 'Interrupt Service Routine', 'L16', 'noter'],
+      ['RETI', 'Return from Interrupt', 'L16', 'databog'],
+      ['UART / USART', 'Universal (Synchronous/) Asynchronous Receiver/Transmitter', 'L17-18', 'databog'],
+      ['TXD / RXD', 'Transmit / Receive Data (benene)', 'L17-18', 'databog'],
+      ['ADC', 'Analog-to-Digital Converter', 'L19', 'databog'],
+      ['AREF / AVCC', 'Analog Reference (ekstern pin) / Analog VCC (ADC\'ens forsyning)', 'L19', 'databog'],
+      ['OVF / COMPA / CAPT', 'Overflow / Compare match A / Input capture (i vektornavne)', 'L16', 'databog'],
+      ['PCINT / WDT / TWI', 'Pin Change Interrupt / Watchdog Timer / Two-Wire Interface (I²C)', 'L16', 'databog'],
+    ],
   };
 
   const bitNames = {
@@ -263,10 +285,18 @@
       ['ADIF / ADIE', 'ADC Interrupt Flag / Interrupt Enable', 'ADCSRA', 'databog'],
       ['ADPS', 'ADC Prescaler Select', 'ADCSRA', 'databog'],
       ['ADTS', 'ADC Auto Trigger Source', 'ADCSRB', 'databog'],
+      ['FOC', 'Force Output Compare (ikke pensum)', 'TCCRnB', 'databog'],
+      ['ICNC / ICES', 'Input Capture Noise Canceler / Edge Select (ikke pensum)', 'TCCRnB', 'databog'],
+      ['ICF / ICIE', 'Input Capture Flag / Interrupt Enable (ikke pensum)', 'TIFRn / TIMSKn', 'databog'],
+      ['MPCM', 'Multi-processor Communication Mode (ikke pensum)', 'UCSRnA', 'databog'],
+      ['RXB8 / TXB8', 'Receive / Transmit Data Bit 8 (9. databit)', 'UCSRnB', 'databog'],
+      ['UCPOL', 'Clock Polarity (kun synkron)', 'UCSRnC', 'databog'],
+      ['ACME', 'Analog Comparator Multiplexer Enable (ikke pensum)', 'ADCSRB', 'databog'],
+      ['CLKPCE / CLKPS', 'Clock Prescaler Change Enable / Clock Prescaler Select', 'CLKPR', 'databog'],
     ],
   };
 
-  const api = { prefixes, cTypes, cOperators, cIdioms, asmGroups, sreg, directives, io, registers, bitNames };
+  const api = { prefixes, cTypes, cOperators, cIdioms, asmGroups, sreg, directives, io, registers, bitNames, abbreviations };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else (g.APP = g.APP || {}).referenceData = api;
 })(this);

@@ -35,7 +35,7 @@ Efter RESET står alle timere i Normal mode med **"No clock"**, dvs. de tæller 
 - **TCCR** = *Timer/Counter Control Register* (A og B): opsætning af timeren
 - **TCNT** = *Timer/Counter*: selve tælleren
 - **OCR** = *Output Compare Register*: tallet TCNT sammenlignes med (L14–15)
-- Bit: **WGM** = *Waveform Generation Mode* (mode), **CS** = *Clock Select* (prescaler), **COM** = *Compare Output Mode* (hvad OC-benet gør), FOC = *Force Output Compare* (ikke pensum)
+- Bit: **WGM** = *Waveform Generation Mode* (mode), **CS** = *Clock Select* (prescaler), **COM** = *Compare Output Mode* (hvad OC-benet gør), FOC = *Force Output Compare*, ICNC/ICES = *Input Capture Noise Canceler / Edge Select* (ikke pensum)
 
 Bittabellerne er som i databogen **[ny]**. Bit 7 står til venstre, ligesom første ciffer efter `0b`. "–" er en ubrugt bit.
 

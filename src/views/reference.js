@@ -165,6 +165,7 @@
     const sections = [
       ['registre', 'Registernavne', table(D.registers, 'registre')],
       ['bitnavne', 'Bitnavne', table(D.bitNames, 'bitnavne')],
+      ['forkortelser', 'Forkortelser', table(D.abbreviations, 'forkortelser')],
     ]
       .concat(timerTables().map(([id, label, t]) => [id, label, table(t, id)]))
       .concat([

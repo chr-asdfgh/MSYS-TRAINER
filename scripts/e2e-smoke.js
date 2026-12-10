@@ -435,7 +435,7 @@ async function main() {
 
     console.log('Opslag');
     await go('#/opslag');
-    check((await evaluate("return document.querySelectorAll('.ref-section').length")) === 19, 'opslag har 19 sektioner (9 fra reference-tabellen, + registre og bitnavne)');
+    check((await evaluate("return document.querySelectorAll('.ref-section').length")) === 20, 'opslag har 20 sektioner (9 fra reference-tabellen, + registre, bitnavne og forkortelser)');
     await evaluate("const s = document.getElementById('ref-search'); s.value = 'brne'; s.dispatchEvent(new Event('input'));");
     const visible = await evaluate("return [...document.querySelectorAll('tr[data-search]')].filter(tr => !tr.classList.contains('hidden')).map(tr => tr.textContent)");
     check(visible.length >= 1 && visible.every((t) => /BRNE/i.test(t)), 'søgning filtrerer rækker', visible);
@@ -443,7 +443,7 @@ async function main() {
     check(shownHeads.includes('Hop, kald og løkker') && !shownHeads.includes('Dataflytning') && !shownHeads.some((h) => /C-typer|SREG/.test(h)),'søgning skjuler sektioner og grupper uden match', shownHeads);
     check(/matcher/.test(await evaluate("return document.getElementById('ref-count').textContent")), 'søgning viser antal træffere');
     await evaluate("const s = document.getElementById('ref-search'); s.value = ''; s.dispatchEvent(new Event('input'));");
-    check((await evaluate("return [...document.querySelectorAll('.ref-section')].filter(s => s.offsetParent !== null).length")) === 19, 'tom søgning viser alle sektioner igen');
+    check((await evaluate("return [...document.querySelectorAll('.ref-section')].filter(s => s.offsetParent !== null).length")) === 20, 'tom søgning viser alle sektioner igen');
 
     console.log('Figurer i noterne');
     const FIG_EXPECT = { 'L03-04': 1, 'L05-06': 2, ASM: 2, L07: 2, L08: 1, L13: 1, L14: 1, L15: 1, L16: 1, 'L17-18': 1, L19: 2 };

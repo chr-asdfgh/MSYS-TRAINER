@@ -41,6 +41,8 @@ int main(void)
 
 **ISR-navne (Mega2560):** `INT0_vect`…`INT7_vect`, `PCINT0_vect`…, `TIMERn_OVF_vect`, `TIMERn_COMPA_vect`, `_COMPB_`, `_COMPC_`, `TIMERn_CAPT_vect`, `USARTn_RX_vect`, `USARTn_TX_vect`, `USARTn_UDRE_vect`, `ADC_vect`, `WDT_vect`, `SPI_STC_vect`, `TWI_vect`, `EE_READY_vect`.
 
+**Navnet [ny]:** **ISR** = *Interrupt Service Routine*, **RETI** = *Return from Interrupt*, *vect* = vektor. I vektornavnene: OVF = *overflow*, COMPA = *compare match A*, CAPT = *input capture*, RX/TX = modtaget/sendt, UDRE = *Data Register Empty*, PCINT = *Pin Change Interrupt*, WDT = *Watchdog Timer*, SPI_STC = *SPI Serial Transfer Complete*, TWI = *Two-Wire Interface* (I²C), EE_READY = EEPROM klar.
+
 ## 5. Eksterne interrupts INT0–INT7
 Pins: INT0 = PD0, INT1 = PD1, INT2 = PD2, INT3 = PD3, INT4–7 = PE4–PE7.
 

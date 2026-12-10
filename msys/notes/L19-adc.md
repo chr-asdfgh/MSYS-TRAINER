@@ -3,6 +3,8 @@
 > Kilde: slides s. 535–578. **[ny]** = min uddybning.
 
 ## 1. Hvorfor ADC?
+**Navnet [ny]:** **ADC** = *Analog-to-Digital Converter*. **V_ref** = referencespændingen (fuld skala). **AREF** = benet til en ekstern reference, **AVCC** = *Analog VCC*, ADC'ens forsyning.
+
 Verden er analog (temperatur, lys, potentiometer). Microcontrolleren er digital. ADC'en omsætter en spænding til et tal.
 
 ## 2. Grundformler
@@ -47,7 +49,7 @@ Bittabellerne er som i databogen **[ny]**. Bit 7 står til venstre, ligesom før
 - **ADPS2:0** (bit 2:0): prescaler
 
 **ADCSRB: trigger-kilde**
-**Navnet [ny]:** **ADCSRB** = *ADC Control and Status Register B*. ADTS = *ADC Auto Trigger Source*.
+**Navnet [ny]:** **ADCSRB** = *ADC Control and Status Register B*. ADTS = *ADC Auto Trigger Source*, ACME = *Analog Comparator Multiplexer Enable* (ikke pensum).
 
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|

@@ -3,6 +3,8 @@
 > Kilde: slides s. 447–534. **[ny]** = min uddybning.
 
 ## 1. Idé
+**Navnet [ny]:** **UART** = *Universal Asynchronous Receiver/Transmitter*. **USART** = *Universal Synchronous/Asynchronous Receiver/Transmitter*: den kan også køre synkront, men vi bruger den asynkront. **TXD/RXD** = *Transmit/Receive Data* (benene). **Baud** = bit pr. sekund.
+
 Data sendes bit for bit på én ledning (TX) og modtages på en anden (RX). **Asynkron**: ingen fælles clock, så begge sider skal være enige om **baud rate** og **frameformat**. Mega2560 har **4 USART'er**.
 
 ## 2. Frameformat (asynkront)
@@ -35,7 +37,7 @@ Hvert register har en bittabel som i databogen og på slide 470–472 **[ny]**. 
 **Navnet [ny]:** n er USART'ens nummer (0–3). **UDR** = *USART Data Register*, **UBRR** = *USART Baud Rate Register*, **UCSR** = *USART Control and Status Register* (A, B og C).
 
 ### UCSRnA: status
-Bittene: RXC = *Receive Complete*, TXC = *Transmit Complete*, UDRE = *USART Data Register Empty*, FE = *Frame Error*, DOR = *Data OverRun*, UPE = *USART Parity Error*, U2X = dobbelt hastighed **[ny]**.
+Bittene: RXC = *Receive Complete*, TXC = *Transmit Complete*, UDRE = *USART Data Register Empty*, FE = *Frame Error*, DOR = *Data OverRun*, UPE = *USART Parity Error*, U2X = dobbelt hastighed, MPCM = *Multi-processor Communication Mode* (ikke pensum) **[ny]**.
 
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
@@ -48,7 +50,7 @@ Bittene: RXC = *Receive Complete*, TXC = *Transmit Complete*, UDRE = *USART Data
 - FEn (bit 4): framing error · DORn (bit 3): data overrun · UPEn (bit 2): paritetsfejl (slides kalder den PEn)
 
 ### UCSRnB: tænd sender og modtager
-Bittene: RXEN/TXEN = *Receiver/Transmitter Enable*, RXCIE/TXCIE/UDRIE = *… Interrupt Enable* **[ny]**.
+Bittene: RXEN/TXEN = *Receiver/Transmitter Enable*, RXCIE/TXCIE/UDRIE = *… Interrupt Enable*, RXB8/TXB8 = 9. databit ved modtagelse/afsendelse **[ny]**.
 
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|

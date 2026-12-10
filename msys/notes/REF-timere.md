@@ -7,6 +7,8 @@ En timer er hardware på chippen og kører **uafhængigt af CPU'en**. Du konfigu
 Mega2560 har 6 timere: **Timer 0 og 2 er 8 bit (max 255)**, **Timer 1, 3, 4, 5 er 16 bit (max 65535)**.
 
 ## 2. 16-bit registre og rækkefølge (assembly) – vigtig fælde
+**Navnet [ny]:** H/L = *High*/*Low* byte, fx TCNT1H og TCNT1L. **ASSR** = *Asynchronous Status Register* (Timer 2 på eget urkrystal). **TOSC1/2** = *Timer Oscillator*-benene.
+
 Et 16-bit register (TCNT1, OCR1A, ICR1) består fysisk af to 8-bit halvdele (`TCNT1H`, `TCNT1L`). Der er kun én fælles midlertidig høj-byte, så rækkefølgen er afgørende:
 - **Skrivning: HIGH først, derefter LOW.**
 - **Læsning: LOW først, derefter HIGH.**
