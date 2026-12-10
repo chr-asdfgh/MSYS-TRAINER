@@ -41,7 +41,7 @@ INC R20        ; 204   → svar 204
 | SREG | I | T | H | S | V | N | Z | C |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-*(Bittabel [ny].)* Bit 7 = I (global interrupt enable), bit 0 = C (carry).
+Bittabellen er som i databogen **[ny]**: bit 7 = I, bit 0 = C. Flagene forklaret:
 
 | Flag | Betydning |
 |---|---|

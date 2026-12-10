@@ -31,12 +31,9 @@ Efter RESET står alle timere i Normal mode med **"No clock"**, dvs. de tæller 
 ## 3. Registre (hvorfor to TCCR-registre?)
 `TCCRnA` og `TCCRnB` er styreregistre. Mode-bits (WGM) er spredt ud over begge, og clock-valget (CS) ligger altid i `TCCRnB`.
 
-- Timer 0: `TCCR0A` (WGM01:00, COM-bits), `TCCR0B` (WGM02 + CS02:00)
-- Timer 1,3,4,5: `TCCRnA` (WGMn1:0, COM-bits), `TCCRnB` (WGMn3:2 + CSn2:0)
-- Timer 2: `TCCR2A`, `TCCR2B` (WGM22 + CS22:20)
+Bittabellerne er som i databogen **[ny]**. Bit 7 står til venstre, ligesom første ciffer efter `0b`. "–" er en ubrugt bit.
 
-**Bittabeller [ny]** (databogen). "–" er en ubrugt bit. Timer 2 har samme placering som Timer 0 (med 2 i navnene).
-
+### Timer 0 (og Timer 2): 8 bit
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | TCCR0A | COM0A1 | COM0A0 | COM0B1 | COM0B0 | – | – | WGM01 | WGM00 |
@@ -47,22 +44,29 @@ Efter RESET står alle timere i Normal mode med **"No clock"**, dvs. de tæller 
 | TCCR0B | FOC0A | FOC0B | – | – | WGM02 | CS02 | CS01 | CS00 |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
+- **WGM02:00**: mode. WGM01:00 ligger i TCCR0A bit 1:0, WGM02 i TCCR0B bit 3.
+- **CS02:00**: prescaler, de 3 nederste bit i TCCR0B (se tabellen herunder).
+- COM0A/COM0B (bit 7:4): hvad OC-benene gør. Bruges i CTC og PWM (L14–15).
+- Timer 2 har samme placering med 2 i navnene: `TCCR2A`, `TCCR2B` (WGM22 + CS22:20).
+
+### Timer 1, 3, 4, 5: 16 bit
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
-| TCCRnA (n = 1, 3, 4, 5) | COMnA1 | COMnA0 | COMnB1 | COMnB0 | COMnC1 | COMnC0 | WGMn1 | WGMn0 |
+| TCCRnA | COMnA1 | COMnA0 | COMnB1 | COMnB0 | COMnC1 | COMnC0 | WGMn1 | WGMn0 |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
-| TCCRnB (n = 1, 3, 4, 5) | ICNCn | ICESn | – | WGMn3 | WGMn2 | CSn2 | CSn1 | CSn0 |
+| TCCRnB | ICNCn | ICESn | – | WGMn3 | WGMn2 | CSn2 | CSn1 | CSn0 |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Prescaleren (CS) er altid de 3 nederste bit i TCCRnB. WGM er delt: de 2 laveste bit i TCCRnA bit 1:0, resten i TCCRnB (bit 3, og bit 4 for 16-bit-timere).
+- **WGMn3:0**: mode. WGMn1:0 ligger i TCCRnA bit 1:0, WGMn3:2 i TCCRnB bit 4:3.
+- **CSn2:0**: prescaler, de 3 nederste bit i TCCRnB.
+- COMnA/B/C (bit 7:2): tre OC-ben (A, B, C).
 
 **Normal mode = alle WGM-bits 0** → `TCCRnA = 0b00000000`.
 
-**Clock-valg (CSn2:0), Timer 0/1/3/4/5:**
-
+### Clock-valg (CSn2:0), Timer 0/1/3/4/5
 | CSn2 CSn1 CSn0 | Betydning |
 |---|---|
 | 000 | Ingen clock (stoppet) |
@@ -81,8 +85,6 @@ Eksterne clock-ben: T0=PD7 (= SW0 på shield, lav når trykket), T1=PD6, T3=PE6,
 ## 4. Overflow-flaget
 Når timeren ruller over, sættes bit 0 (TOVn) i `TIFRn` til 1 (`TIFR0`, `TIFR1`, `TIFR2`, `TIFR3`, …).
 
-**Bittabeller [ny]:**
-
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | TIFR0 (og TIFR2) | – | – | – | – | – | OCF0B | OCF0A | TOV0 |
@@ -93,6 +95,9 @@ Når timeren ruller over, sættes bit 0 (TOVn) i `TIFRn` til 1 (`TIFR0`, `TIFR1`
 | TIFRn (n = 1, 3, 4, 5) | – | – | ICFn | – | OCFnC | OCFnB | OCFnA | TOVn |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
+- **TOVn** (bit 0): overflow (denne lektion)
+- OCFnA/B/C (bit 1–3): compare match (L14)
+- ICFn (bit 5): input capture (ikke pensum)
 
 **Hvorfor skriver man 1 for at nulstille?** Det er en AVR-konvention for flag: flaget nulstilles ved at *skrive et 1-tal* til det.
 ```c

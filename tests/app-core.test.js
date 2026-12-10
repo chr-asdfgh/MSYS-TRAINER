@@ -47,6 +47,7 @@ test('markdown: a table whose header is "Bit | 7 | … | 0" is a bit table (clas
   const html = md.renderMarkdown('| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |\n|---|---|---|---|---|---|---|---|---|\n| UCSRnC | UMSELn1 | UMSELn0 | UPMn1 | UPMn0 | USBSn | UCSZn1 | UCSZn0 | UCPOLn |');
   assert.match(html, /^<table class="bittable">/);
   assert.match(html, /<td>UCSZn1<\/td>/);
+  assert.match(md.renderMarkdown('| Bit | 7 | 0 |\n|---|---|---|\n| R | a | b |\n| Efter reset | 0 | 1 |'), /<tr class="reset"><td>Efter reset/);
   assert.ok(!md.renderMarkdown('| a | b |\n|---|---|\n| 1 | 2 |').includes('bittable'));
 });
 

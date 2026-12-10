@@ -604,4 +604,4 @@ svg.fg .fg-arrowhead { fill: var(--text); }
 .md table.bittable, table.bittable { display: table; table-layout: fixed; width: 100%; max-width: 760px; font-family: var(--mono); font-size: 0.82em; }
 table.bittable th, table.bittable td { text-align: center; padding: 4px 2px; overflow-wrap: anywhere; }
 table.bittable th:first-child, table.bittable td:first-child { width: 112px; text-align: left; font-family: var(--sans); font-weight: 600; }
-table.bittable tbody tr:nth-child(2) td:not(:first-child) { color: var(--muted); }
+table.bittable tr.reset td { color: var(--muted); }

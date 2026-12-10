@@ -64,7 +64,11 @@
       html += '<thead><tr>' + splitRow(lines[0]).map((c) => `<th>${renderInline(c)}</th>`).join('') + '</tr></thead>';
       body = lines.slice(2);
     }
-    html += '<tbody>' + body.map((l) => '<tr>' + splitRow(l).map((c) => `<td>${renderInline(c)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+    html += '<tbody>' + body.map((l) => {
+      const cells = splitRow(l);
+      const cls = isBits && cells[0] === 'Efter reset' ? ' class="reset"' : '';
+      return `<tr${cls}>` + cells.map((c) => `<td>${renderInline(c)}</td>`).join('') + '</tr>';
+    }).join('') + '</tbody>';
     return html + '</table>';
   }
 

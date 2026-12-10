@@ -491,6 +491,8 @@ async function main() {
     for (const [l, n] of [['L05-06', 1], ['L13', 6], ['L16', 6], ['L19', 4]]) {
       await go('#/lektion/' + l + '/noter');
       check((await evaluate("return document.querySelectorAll('#main table.bittable').length")) === n, l + ': ' + n + ' bittabeller');
+      await evaluate("document.querySelector('#main table.bittable').scrollIntoView();");
+      await shot('bits-' + l);
     }
     await go('#/lektion/L13/noter');
     check(await evaluate("const t = document.getElementById('main').textContent; return ['Billedet: et ur, der tikker', 'Formlen bygget op trin for trin', 'Sådan vælger du prescaler', '61 overflows pr. sekund', 'regn antal trin først', '34 286'].every(n => t.includes(n))"), 'L13: timer-forklaring fra bunden (ur, trin, prescaler, huskeliste)');

@@ -43,19 +43,10 @@ int main(void)
 
 ## 5. Eksterne interrupts INT0–INT7
 Pins: INT0 = PD0, INT1 = PD1, INT2 = PD2, INT3 = PD3, INT4–7 = PE4–PE7.
-- **EIMSK**: bit n enabler INTn (`EIMSK |= 0b00001100;` enabler INT2 og INT3)
-- **EICRA** (INT3..INT0) og **EICRB** (INT7..INT4): to bit pr. interrupt, ISCn1:ISCn0
-| ISCn1 ISCn0 | Udløser ved |
-|---|---|
-| 00 | **lavt niveau** |
-| 01 | **enhver ændring** |
-| 10 | **faldende kant** |
-| 11 | **stigende kant** |
-EICRA: INT0 = bit 1:0, INT1 = bit 3:2, INT2 = 5:4, INT3 = 7:6. EICRB: INT4 = 1:0, INT5 = 3:2, INT6 = 5:4, INT7 = 7:6.
-Flaget (EIFR) nulstilles automatisk ved ISR.
 
-**Bittabeller [ny]:**
+Bittabellerne er som i databogen **[ny]**. Bit 7 står til venstre, ligesom første ciffer efter `0b`. "–" er en ubrugt bit.
 
+### EICRA og EICRB: hvornår udløses det?
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | EICRA | ISC31 | ISC30 | ISC21 | ISC20 | ISC11 | ISC10 | ISC01 | ISC00 |
@@ -66,28 +57,40 @@ Flaget (EIFR) nulstilles automatisk ved ISR.
 | EICRB | ISC71 | ISC70 | ISC61 | ISC60 | ISC51 | ISC50 | ISC41 | ISC40 |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
+To bit pr. interrupt, ISCn1:ISCn0. EICRA har INT3..INT0 (INT0 = bit 1:0, INT1 = bit 3:2, INT2 = 5:4, INT3 = 7:6). EICRB har INT7..INT4 (INT4 = bit 1:0, INT5 = 3:2, INT6 = 5:4, INT7 = 7:6).
+
+| ISCn1 ISCn0 | Udløser ved |
+|---|---|
+| 00 | **lavt niveau** |
+| 01 | **enhver ændring** |
+| 10 | **faldende kant** |
+| 11 | **stigende kant** |
+
+### EIMSK: lokal enable
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | EIMSK | INT7 | INT6 | INT5 | INT4 | INT3 | INT2 | INT1 | INT0 |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
+Bit n enabler INTn. `EIMSK |= 0b00001100;` enabler INT2 og INT3.
+
+### EIFR: flag
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
 | EIFR | INTF7 | INTF6 | INTF5 | INTF4 | INTF3 | INTF2 | INTF1 | INTF0 |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Eksempel: INT0 på faldende kant er ISC01:00 = 10 i bit 1:0 → `EICRA = 0b00000010`.
+Flaget nulstilles automatisk, når ISR'en kører.
 
-**Slide-quiz (s. 427):** INT0 faldende (`EICRA = 0b00000010`), INT4 stigende (`EICRB = 0b00000011`), `EIMSK = 0b00010001`.
-**Slide-quiz (s. 428):** `EICRA = 0b00000001` → ISC01:00 = 01 → **enhver ændring**.
+### Eksempler
+- INT0 på faldende kant: ISC01:00 = 10 i bit 1:0 → `EICRA = 0b00000010` **[ny]**.
+- **Slide-quiz (s. 427):** INT0 faldende (`EICRA = 0b00000010`), INT4 stigende (`EICRB = 0b00000011`), `EIMSK = 0b00010001`.
+- **Slide-quiz (s. 428):** `EICRA = 0b00000001` → ISC01:00 = 01 → **enhver ændring**.
+
 (Pin change interrupts PCINT findes også, men er ikke pensum.)
 
 ## 6. Timer-interrupts
-`TIMSKn` (lokale enable): bit 0 = **TOIEn** (overflow), bit 1 = **OCIEnA**, bit 2 = OCIEnB, bit 3 = OCIEnC (Timer 1,3,4,5).
-Slide-quiz (s. 437): Timer 1 overflow-interrupt: `TIMSK1 |= 0b00000001; sei();`.
 Der er **ingen** fælles `TIMSK` på Mega2560, men én pr. timer.
-
-**Bittabeller [ny]:**
 
 | Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 |---|---|---|---|---|---|---|---|---|
@@ -99,9 +102,11 @@ Der er **ingen** fælles `TIMSK` på Mega2560, men én pr. timer.
 | TIMSKn (n = 1, 3, 4, 5) | – | – | ICIEn | – | OCIEnC | OCIEnB | OCIEnA | TOIEn |
 | Efter reset | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Enable-bit og flag ligger på samme plads: TOIEn (TIMSKn bit 0) hører til TOVn (TIFRn bit 0), OCIEnA (bit 1) til OCFnA (bit 1).
+- **TOIEn** (bit 0): overflow · **OCIEnA** (bit 1) · OCIEnB (bit 2) · OCIEnC (bit 3, Timer 1,3,4,5)
+- Enable-bit og flag ligger på samme plads: TOIEn (TIMSKn bit 0) hører til TOVn (TIFRn bit 0), OCIEnA (bit 1) til OCFnA (bit 1) **[ny]**.
+- Timer-flag nulstilles automatisk, når ISR'en kører (ingen manuel nulstilling).
 
-Timer-flag nulstilles automatisk, når ISR'en kører (ingen manuel nulstilling).
+Slide-quiz (s. 437): Timer 1 overflow-interrupt: `TIMSK1 |= 0b00000001; sei();`.
 
 ## 7. Prioritet
 Ved samtidige anmodninger vinder **laveste vektor-nummer** (højeste prioritet): RESET → INT0 … INT7 → PCINT → WDT → Timer2 → Timer1 → Timer0 → SPI → USART0 … → ADC → … → USART3 TX (lavest). Sorteringen er den samme som i vektortabellen.
