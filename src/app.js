@@ -211,6 +211,11 @@
   function start() {
     buildChrome();
     if (APP.regLinks) APP.regLinks.observe();
+    const bar = document.querySelector('.topbar');
+    const setBarH = () => document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
+    setBarH();
+    if (g.ResizeObserver) new ResizeObserver(setBarH).observe(bar);
+    else g.addEventListener('resize', setBarH);
     g.addEventListener('hashchange', () => {
       route();
       g.scrollTo(0, 0);

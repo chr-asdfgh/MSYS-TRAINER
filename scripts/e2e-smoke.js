@@ -492,6 +492,14 @@ async function main() {
     check(await evaluate("const i = document.querySelector('.brand img.brand-logo'); const f = document.querySelector('link[rel=icon]'); return !!i && i.complete && i.naturalWidth === 64 && !!f && f.getAttribute('href') === 'img/favicon-32.png'"), 'Logo i topbaren og favicon');
     await evaluate("window.scrollTo(0, 0)");
     await shot('logo-topbar');
+    // narrow window (or zoomed in): the menu wraps instead of getting a scrollbar
+    await send('Emulation.setDeviceMetricsOverride', { width: 1000, height: 700, deviceScaleFactor: 1, mobile: false });
+    await go('#/opslag');
+    await sleep(150);
+    check(await evaluate("const nav = document.querySelector('.topnav'); const bar = document.querySelector('.topbar'); const links = [...document.querySelectorAll('.topnav a, .topbar .tbtn')]; const sb = document.querySelector('.sidebar'); return nav.scrollWidth <= nav.clientWidth + 1 && links.every(l => { const r = l.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= bar.getBoundingClientRect().bottom + 1; }) && bar.offsetHeight > 52 && getComputedStyle(sb).top === bar.offsetHeight + 'px' && document.documentElement.scrollWidth <= document.documentElement.clientWidth"), 'Smal skærm: topmenuen bryder over på to linjer, ingen scrollbar (heller ikke på siden), sidemenuen under den');
+    await shotView('topbar-narrow');
+    await send('Emulation.clearDeviceMetricsOverride', {});
+    await sleep(150);
     console.log('Prøveeksamen');
     await go('#/eksamen');
     check(await evaluate("return document.querySelector('#exam-start') !== null && document.querySelector('[data-nav=exam]') !== null"), 'Prøveeksamen: oversigt med startknap og punkt i topmenuen');
