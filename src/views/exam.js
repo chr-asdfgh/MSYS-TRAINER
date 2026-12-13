@@ -35,8 +35,9 @@
           ${radio('set', 'f23', p.set === 'f23', 'Som eksamen F23', `22 spørgsmål, ${setPoints(TRAIN.exam.SETS.f23)}`)}
           ${radio('set', 't26', p.set === 't26', 'Som testeksamen 2026', `22 spørgsmål, ${setPoints(TRAIN.exam.SETS.t26)}`)}
           ${radio('set', 'gen', p.set === 'gen', 'Genererede spørgsmål', `22 nye spørgsmål om emner, eksamenssættene ikke dækker (AI-genereret ud fra noterne), ${setPoints(TRAIN.exam.SETS.gen)}`)}
+          ${radio('set', 'gen2', p.set === 'gen2', 'Genererede spørgsmål 2', `22 flere nye spørgsmål: talsystemer, C-typer, LDS/STS, CLKPR, ICR1, WGM-bits, ISR i assembly, UCSRnB, MUX5 m.m. (AI-genereret), ${setPoints(TRAIN.exam.SETS.gen2)}`)}
           ${radio('set', 'mix', p.set === 'mix', 'Blandet (F23 + 2026)', '22 spørgsmål fra de to eksamenslignende sæt, uden genererede')}
-          ${radio('set', 'mixall', p.set === 'mixall', 'Blandet (alle tre)', '22 spørgsmål fra F23, 2026 og genererede spørgsmål')}
+          ${radio('set', 'mixall', p.set === 'mixall', 'Blandet (alle sæt)', '22 spørgsmål fra F23, 2026 og begge sæt genererede spørgsmål')}
         </div>
         <h3>Svar</h3>
         <div class="exam-choices">

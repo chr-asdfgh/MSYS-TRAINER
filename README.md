@@ -44,7 +44,7 @@ Nye, tilfældige opgaver hver gang. Bagefter vises hele mellemregningen.
 ### Prøveeksamen
 22 multiple choice-spørgsmål med samme emner og point som eksamen F23 (214 point) eller testeksamen 2026 (216 point), men med nye tal hver gang. Efter aflevering ser du point, rigtige svar og løsningen til hvert spørgsmål. Spørgsmålene er skrevet til appen og er ikke kopier af det rigtige eksamenssæt.
 
-Der er også et sæt **Genererede spørgsmål**: 22 nye spørgsmålstyper om emner, som eksamenssættene ikke dækker (fx UBRR og baud-fejl, ADMUX, EICRB, SP efter CALL og interrupt-cyklusser). De er lavet af AI ud fra noterne. Du kan blande sættene: enten kun F23 + 2026 eller alle tre.
+Der er også et sæt **Genererede spørgsmål**: 22 nye spørgsmålstyper om emner, som eksamenssættene ikke dækker (fx UBRR og baud-fejl, ADMUX, EICRB, SP efter CALL og interrupt-cyklusser). De er lavet af AI ud fra noterne. **Genererede spørgsmål 2** har 22 typer mere (fx hex og 2-komplement, mellemresultater i C, OUT eller STS, SBI/CBI, CLKPR, 16-bit registre, Fast PWM med ICR1, WGM-bits, ISR i assembly, UCSRnB og MUX5). Du kan blande sættene: enten kun F23 + 2026 eller alle sæt.
 
 ### Simulering
 Gå koden igennem trin for trin, og se registrene ændre sig.

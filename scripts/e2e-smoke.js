@@ -524,7 +524,7 @@ async function main() {
     await shot('exam-result');
     await shotEach('exam-q', '#q-1, #q-6, #q-16');
     await go('#/eksamen');
-    check(await evaluate("return document.querySelectorAll('input[name=set]').length === 5 && document.querySelectorAll('input[name=mode]').length === 2 && document.body.innerText.includes('216 point')"), 'Prøveeksamen: valg af sæt (F23, 2026, genererede, to blandede) og svar (efter aflevering / med det samme)');
+    check(await evaluate("return document.querySelectorAll('input[name=set]').length === 6 && document.querySelectorAll('input[name=mode]').length === 2 && document.body.innerText.includes('216 point')"), 'Prøveeksamen: valg af sæt (F23, 2026, to genererede, to blandede) og svar (efter aflevering / med det samme)');
     await go('#/eksamen/gen/3131/slut');
     check(await evaluate("return document.querySelectorAll('.exam-q').length === 22 && document.querySelector('h1').textContent.includes('Genererede')"), 'Prøveeksamen: sættet Genererede spørgsmål vises');
     await evaluate("const st = APP.examView.runs['gen/3131/slut']; st.exam.questions.forEach(q => { const k = q.options.findIndex(o => o.ok); document.querySelector('#q-' + q.n + ' button.opt[data-i=\"' + k + '\"]').click(); }); document.getElementById('exam-submit').click();");
@@ -552,8 +552,14 @@ async function main() {
     await evaluate("const l = document.querySelector('#sim-code .reglink[data-reg=TCCR0B]') || document.querySelector('#sim-regs .reglink'); l.scrollIntoView({ block: 'center' }); l.click();");
     check(await evaluate("const p = document.querySelector('.reg-pop'); return !!p && p.querySelectorAll('table.bittable').length >= 1"), 'Registernavn: virker også i simulatoren');
     await evaluate("document.body.click();");
+    await go('#/eksamen/gen2/5151/slut');
+    check(await evaluate("return document.querySelectorAll('.exam-q').length === 22 && document.querySelector('h1').textContent.includes('Genererede spørgsmål 2')"), 'Prøveeksamen: sættet Genererede spørgsmål 2 vises');
+    await evaluate("const st = APP.examView.runs['gen2/5151/slut']; st.exam.questions.forEach(q => { const k = q.options.findIndex(o => o.ok); document.querySelector('#q-' + q.n + ' button.opt[data-i=\"' + k + '\"]').click(); }); document.getElementById('exam-submit').click();");
+    await sleep(100);
+    check(await evaluate("const st = APP.examView.runs['gen2/5151/slut']; return document.querySelector('.exam-score').textContent.includes(st.exam.maxPoints + ' / ' + st.exam.maxPoints)"), 'Genererede spørgsmål 2: alle rigtige giver fuldt point');
+    await shotEach('gen2-q', '#q-3, #q-12, #q-16, #q-20');
     await go('#/eksamen/mixall/4040/straks');
-    check(await evaluate("const st = APP.examView.runs['mixall/4040/straks']; return document.querySelectorAll('.exam-q').length === 22 && st.exam.questions.some(q => q.id.startsWith('g-')) && document.querySelector('h1').textContent.includes('alle tre')"), 'Prøveeksamen: Blandet (alle tre) har genererede spørgsmål med');
+    check(await evaluate("const st = APP.examView.runs['mixall/4040/straks']; return document.querySelectorAll('.exam-q').length === 22 && st.exam.questions.some(q => q.id.startsWith('g-') || q.id.startsWith('g2-')) && document.querySelector('h1').textContent.includes('alle sæt')"), 'Prøveeksamen: Blandet (alle sæt) har genererede spørgsmål med');
     await go('#/eksamen');
     await evaluate("document.querySelector('input[name=set][value=f23]').click();");
     await shot('exam-index-sets');

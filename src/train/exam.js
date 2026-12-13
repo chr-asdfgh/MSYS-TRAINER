@@ -1608,17 +1608,694 @@
     ['g-pullup', 'Porte: pull-up', 10, g22],
   ].map(([id, title, points, make]) => ({ id, title, points, make }));
 
+  // =====================================================================================
+  // Set 4: "Genererede spørgsmål 2": 22 more question types (AI-generated from the notes) on
+  // topics the other sets do not cover. New numbers each time.
+  // =====================================================================================
+  const hx2 = (v) => '0x' + (v & 0xff).toString(16).toUpperCase().padStart(2, '0');
+  const hx4 = (v) => '0x' + (v & 0xffff).toString(16).toUpperCase().padStart(4, '0');
+  const sgn8 = (v) => (v & 0x80 ? v - 256 : v);
+  const neg = (x) => (x < 0 ? F.MINUS + Math.abs(x) : String(x));
+  const nib = (v) => { const s = (v & 0xff).toString(2).padStart(8, '0'); return s.slice(0, 4) + ' ' + s.slice(4); };
+  const pick1 = (rng, variants) => {
+    const v = rng.pick(variants);
+    const opts = mc(rng, { text: v.ok }, v.wrong.map(([text, why]) => ({ text, why })));
+    return { v, opts };
+  };
+
+  // 1. hex, binary and decimal
+  function h1(rng) {
+    const FMT = { bin: [bin, 'binært'], hex: [hx2, 'i hex'], dec: [(v) => String(v), 'decimalt'] };
+    let v;
+    do v = rng.int(17, 254); while (v % 17 === 0);
+    const [from, to] = rng.shuffle(['bin', 'hex', 'dec']).slice(0, 2);
+    const f = FMT[to][0];
+    const top = 7 - Math.clz32(v) + 24;
+    const hi = v >> 4, lo = v & 15;
+    const wrongs = [{ text: f(((v << 4) | (v >> 4)) & 0xff), why: 'De to nibbles er byttet om. Den høje nibble (bit 7–4) er det første hex-ciffer.' }, { text: f(v ^ (1 << top)), why: `Bit ${top} (værdi ${1 << top}) er regnet forkert.` }];
+    if (from === 'hex' && to === 'dec' && hi < 10 && lo < 10) wrongs.unshift({ text: String(hi * 10 + lo), why: `Hex-cifrene er læst som decimal. ${hx2(v)} = ${hi} · 16 + ${lo} = ${v}.` });
+    const powers = [7, 6, 5, 4, 3, 2, 1, 0].filter((k) => v & (1 << k)).map((k) => 1 << k);
+    return {
+      prompt: `Hvilket tal er det samme som **${FMT[from][0](v)}**? Svarene er skrevet ${FMT[to][1]}.`,
+      options: mc(rng, { text: f(v) }, wrongs, [{ text: f(v ^ 0x10), why: 'Bit 4 (værdi 16) er regnet forkert.' }, { text: f(v ^ 0x01), why: 'Bit 0 (værdi 1) er regnet forkert.' }]),
+      solution: [`Hex: hver gruppe på 4 bit er ét ciffer: ${nib(v)} → ${hx2(v).slice(2)}`, `Decimal: ${powers.join(' + ')} = ${v}`, `${bin(v)} = ${hx2(v)} = ${v}`],
+      meta: { v, from, to },
+      link: { href: '#/lektion/L02/noter', label: 'L02 Talsystemer' },
+    };
+  }
+
+  // 2. 16-bit addition with ADD and ADC
+  function h2(rng) {
+    if (rng.chance(0.5)) {
+      const t = (s, why) => ({ text: s, code: true, why });
+      return {
+        prompt: 'Det 16-bit tal i **R23:R22** skal lægges til **R21:R20** (høj byte i R21 og R23). Hvilken kode er korrekt?',
+        options: mc(rng, t('ADD R20,R22\nADC R21,R23'), [
+          t('ADD R20,R22\nADD R21,R23', 'Menten fra den lave byte skal med ind i den høje byte. Derfor ADC på den høje byte.'),
+          t('ADC R20,R22\nADD R21,R23', 'Byttet om. Den lave byte tages med ADD (der må ikke komme en gammel mente med), den høje med ADC.'),
+          t('ADD R21,R23\nADC R20,R22', 'Den lave byte skal lægges sammen først, så menten er klar til den høje byte.'),
+        ]),
+        solution: ['ADD R20,R22: lav byte. Giver C = 1, hvis resultatet ikke kan være i 8 bit', 'ADC R21,R23: høj byte + C fra den lave byte'],
+        meta: { kind: 'code' },
+        link: { href: '#/lektion/L09/noter/4', label: 'L09 16 bit addition' },
+      };
+    }
+    let a, b;
+    do { a = rng.int(0x0100, 0xfeff); b = rng.int(0x0100, 0xfeff); } while ((a & 0xff) + (b & 0xff) < 256 || (a & 0xff) === 0 || (b & 0xff) === 0);
+    const sum = (a + b) & 0xffff;
+    const noCarry = (((a >> 8) + (b >> 8)) & 0xff) * 256 + ((a + b) & 0xff);
+    return {
+      prompt: `Før koden er **R21:R20 = ${hx4(a)}** og **R23:R22 = ${hx4(b)}** (høj byte i R21 og R23). Hvad står der i R21:R20 bagefter?`,
+      code: 'ADD R20,R22\nADC R21,R23',
+      options: mc(rng, { text: hx4(sum) }, [
+        { text: hx4(noCarry), why: `ADC lægger menten fra den lave byte til: ${hx2(a)} + ${hx2(b)} giver mente, så den høje byte bliver 1 større.` },
+        a + b > 0xffff
+          ? { text: '0x' + (a + b).toString(16).toUpperCase(), why: 'R21:R20 er kun 16 bit. Menten ud af den høje byte ender i C, ikke i registrene.' }
+          : { text: hx4((a & 0xff00) | ((a + b) & 0xff)), why: `ADC R21,R23 ændrer også R21: den høje byte bliver ${hx2(a >> 8)} + ${hx2(b >> 8)} + C.` },
+        { text: hx4(((b & 0xff00) | ((a + b) & 0xff)) & 0xffff), why: 'R21 får summen af de to høje bytes (plus mente), ikke kun R23.' },
+      ], [{ text: hx4((sum + 0x100) & 0xffff), why: 'Menten er lagt til to gange.' }, { text: hx4((sum - 0x200) & 0xffff), why: 'Den høje byte er regnet forkert.' }]),
+      solution: [`Lav byte: ${hx2(a)} + ${hx2(b)} = ${hx4((a & 0xff) + (b & 0xff))} → R20 = ${hx2(a + b)}, C = 1`, `Høj byte: ${hx2(a >> 8)} + ${hx2(b >> 8)} + 1 = ${hx2(((a >> 8) + (b >> 8) + 1) & 0xff)}${(a >> 8) + (b >> 8) + 1 > 255 ? ' (C = 1 ud af den høje byte)' : ''}`, `R21:R20 = ${hx4(sum)}`],
+      meta: { kind: 'value', a, b },
+      link: { href: '#/lektion/L09/noter/4', label: 'L09 16 bit addition' },
+    };
+  }
+
+  // 3. V and C after ADD
+  function h3(rng) {
+    const want = rng.pick([[0, 0], [0, 1], [1, 0], [1, 1]]);
+    let a, b, r, V, C;
+    do {
+      a = rng.int(1, 255);
+      b = rng.int(1, 255);
+      r = (a + b) & 0xff;
+      C = a + b > 255 ? 1 : 0;
+      V = (a ^ r) & (b ^ r) & 0x80 ? 1 : 0;
+    } while (V !== want[0] || C !== want[1] || r === 0);
+    const sa = sgn8(a), sb = sgn8(b);
+    const txt = (v, c) => `V = ${v} og C = ${c}`;
+    const why = (v, c) => [
+      c !== C ? `C = ${C}: ${a} + ${b} = ${a + b}, ${C ? 'mere end 255, så der kommer mente ud' : 'højst 255, så ingen mente'}.` : '',
+      v !== V ? `V = ${V}: som signed er det ${neg(sa)} + ${neg(sb)} = ${neg(sa + sb)}, ${V ? 'uden for' : 'inden for'} −128…127.` : '',
+    ].filter(Boolean).join(' ');
+    const combos = [[0, 0], [0, 1], [1, 0], [1, 1]].filter(([v, c]) => v !== V || c !== C);
+    return {
+      prompt: 'Hvad bliver **V-flaget** (overflow for signed) og **C-flaget** (carry) efter koden?',
+      code: `LDI R16,${a}\nLDI R17,${b}\nADD R16,R17`,
+      options: mc(rng, { text: txt(V, C) }, combos.map(([v, c]) => ({ text: txt(v, c), why: why(v, c) }))),
+      solution: [`Unsigned: ${a} + ${b} = ${a + b} → R16 = ${r}, C = ${C}`, `Signed: ${a} = ${bin(a)} læses som ${neg(sa)}, og ${b} = ${bin(b)} som ${neg(sb)}`, `${neg(sa)} + ${neg(sb)} = ${neg(sa + sb)} → V = ${V}`, 'C er overflow for unsigned, V er overflow for signed'],
+      meta: { a, b, V, C },
+      link: { href: '#/lektion/L09/noter/3', label: 'L09 Overflow' },
+    };
+  }
+
+  // 4. shift and rotate
+  const SHIFTS = {
+    LSL: [(x) => (x << 1) & 0xff, 'skifter til venstre med 0 ind i bit 0'],
+    LSR: [(x) => x >> 1, 'skifter til højre med 0 ind i bit 7'],
+    ASR: [(x) => (x >> 1) | (x & 0x80), 'skifter til højre og beholder bit 7 (fortegnet)'],
+    ROL: [(x, c) => ((x << 1) | c) & 0xff, 'roterer til venstre gennem carry: C kommer ind i bit 0'],
+    ROR: [(x, c) => (x >> 1) | (c << 7), 'roterer til højre gennem carry: C kommer ind i bit 7'],
+    SWAP: [(x) => ((x << 4) | (x >> 4)) & 0xff, 'bytter de to nibbles'],
+  };
+  function h4(rng) {
+    const op = rng.pick(Object.keys(SHIFTS));
+    let x;
+    do x = rng.int(1, 254); while (x % 17 === 0);
+    const c = rng.int(0, 1);
+    const res = (o) => SHIFTS[o][0](x, c);
+    return {
+      prompt: `Før instruktionen er **R16 = ${bin(x)}** og **C = ${c}**. Hvad står der i R16 bagefter?`,
+      code: `${op} R16`,
+      options: mc(rng, { text: bin(res(op)) }, rng.shuffle(Object.keys(SHIFTS).filter((o) => o !== op)).map((o) => ({ text: bin(res(o)), why: `Det er ${o}, som ${SHIFTS[o][1]}. ${op} ${SHIFTS[op][1]}.` })), [{ text: bin(x), why: `${op} ændrer R16.` }]),
+      solution: [`${op} ${SHIFTS[op][1]}`, `${bin(x)} → ${bin(res(op))}`],
+      meta: { op, x, c },
+      link: { href: '#/lektion/L09/noter/6', label: 'L09 Skift og rotation' },
+    };
+  }
+
+  // 5. a byte read as int8_t
+  function h5(rng) {
+    let b;
+    do b = rng.int(129, 254); while (b === 192);
+    const v = b - 256;
+    return {
+      prompt: `En byte indeholder **${rng.chance(0.5) ? bin(b) : hx2(b)}**. Hvilken værdi har den, når den læses som **int8_t** (signed, 2-komplement)?`,
+      options: mc(rng, { text: neg(v) }, [
+        { text: String(b), why: 'Det er værdien som unsigned (uint8_t). Som signed betyder MSB = 1, at tallet er negativt.' },
+        { text: neg(-(b & 0x7f)), why: 'Det er signed magnitude (MSB som fortegn). AVR og C bruger 2-komplement.' },
+        { text: neg(-(255 - b)), why: 'Det er 1-komplement: der er inverteret, men glemt at lægge 1 til.' },
+      ]),
+      solution: [`${bin(b)}: MSB = 1, så tallet er negativt`, `2-komplement: ${b} − 256 = ${neg(v)}`, `Eller: inverter og læg 1 til: ${bin(~b)} + 1 = ${256 - b}, altså ${neg(v)}`],
+      meta: { b, v },
+      link: { href: '#/lektion/L09/noter/2', label: 'L09 Fortegnskodninger' },
+    };
+  }
+
+  // 6. intermediate result in a too small type
+  function h6(rng) {
+    let x, y, k, full;
+    do {
+      x = rng.int(1, 60) * 500;
+      k = rng.pick([3, 4, 5, 10, 20, 100]);
+      y = rng.int(20, 600) * 100;
+      full = k * y;
+    } while (full <= 65535 || full > 2e6);
+    const wrap = full % 65536;
+    const code = `unsigned long z, x = ${x};\nunsigned int  y = ${y};\nz = x + (${k} * y);`;
+    if (rng.chance(0.35)) {
+      const t = (s, why) => ({ text: s, code: true, why });
+      return {
+        prompt: `Koden herunder giver et forkert resultat på en ATmega2560. Hvilken rettelse giver det rigtige z = ${x + full}?`,
+        code,
+        options: mc(rng, t(`z = x + (${k} * (unsigned long)y);`), [
+          t(`z = x + (unsigned long)(${k} * y);`, 'Castet står efter gangen. Gangen er allerede regnet i 16 bit, så tabet er sket.'),
+          t(`z = (unsigned long)(x + ${k} * y);`, `${k} * y regnes stadig i 16 bit, før der lægges til og castes.`),
+          t(`z = (unsigned int)x + ${k} * y;`, 'Det gør det værre: nu regnes det hele i 16 bit.'),
+        ]),
+        solution: [`${k} * y regnes i y's type (unsigned int = 16 bit på AVR): ${full} passer ikke`, 'Cast y til unsigned long FØR gangen, så gangen regnes i 32 bit', `z = ${x} + ${full} = ${x + full}`],
+        meta: { kind: 'fix', x, y, k },
+        link: { href: '#/lektion/L10/noter/3', label: 'L10 Mellemresultater' },
+      };
+    }
+    return {
+      prompt: 'Hvad bliver **z** efter koden på en ATmega2560 (int er 16 bit)?',
+      code,
+      options: mc(rng, { text: `z = ${x + wrap}` }, [
+        { text: `z = ${x + full}`, why: `${k} * y regnes i y's type (16 bit), før det lægges til x. ${full} passer ikke i 16 bit.` },
+        { text: `z = ${(x + full) % 65536}`, why: 'Kun gangen regnes i 16 bit. Bagefter regnes summen som unsigned long (x er unsigned long), så den kan godt blive over 65535.' },
+        { text: `z = ${wrap}`, why: 'x skal også lægges til.' },
+      ], [{ text: `z = ${x + (full % 256)}`, why: 'unsigned int er 16 bit på AVR, ikke 8 bit.' }, { text: `z = ${x + (full % 32768)}`, why: 'unsigned int går fra 0 til 65535, så der regnes mod 65536, ikke 32768.' }, { text: `z = ${k * (x + y)}`, why: 'Parentesen betyder, at kun y ganges med ' + k + '.' }]),
+      solution: [`${k} * y = ${full} regnes i 16 bit: ${full} mod 65536 = ${wrap}`, `z = ${x} + ${wrap} = ${x + wrap}`, `Rettelse: z = x + (${k} * (unsigned long)y); giver ${x + full}`],
+      meta: { kind: 'value', x, y, k },
+      link: { href: '#/lektion/L10/noter/3', label: 'L10 Mellemresultater' },
+    };
+  }
+
+  // 7. big type to small type
+  function h7(rng) {
+    let x;
+    do x = rng.int(300, 65000); while ((x & 0xff) === x >> 8 || (x & 0xff) === 255);
+    const lo = x & 0xff;
+    return {
+      prompt: 'Hvad står der i **y** efter koden?',
+      code: `unsigned int  x = ${x};   // = ${hx4(x)}\nunsigned char y;\ny = x;`,
+      options: mc(rng, { text: `y = ${lo}` }, [
+        { text: `y = ${x >> 8}`, why: `${x >> 8} er den høje byte. Ved stor → lille mistes de mest betydende bits, så den lave byte bliver tilbage.` },
+        { text: 'y = 255', why: 'C mætter ikke ved 255. De øverste 8 bit skæres bare væk.' },
+        { text: 'Compileren giver en fejl', why: 'C konverterer uden fejl (højst en advarsel), og de øverste bits mistes.' },
+      ]),
+      solution: [`x = ${x} = ${hx4(x)}`, `y er 8 bit: kun den lave byte ${hx2(lo)} bliver tilbage`, `y = ${lo}`],
+      meta: { x, lo },
+      link: { href: '#/lektion/L10/noter/2', label: 'L10 Konvertering' },
+    };
+  }
+
+  // 8. OUT or STS (standard or extended I/O)
+  const PORT_IO = { A: 0x02, B: 0x05, C: 0x08, D: 0x0b, E: 0x0e, F: 0x11, G: 0x14 };
+  const PORT_EXT = { H: 0x102, J: 0x105, K: 0x108, L: 0x10b };
+  function h8(rng) {
+    const ext = rng.chance(0.5);
+    const p = rng.pick(Object.keys(ext ? PORT_EXT : PORT_IO));
+    const reg = `PORT${p}`;
+    const t = (s, why) => ({ text: s, code: true, why });
+    const io = PORT_IO[p];
+    return {
+      prompt: `I assembly (med m2560def.inc) skal indholdet af R16 skrives til **${reg}**. Hvilken instruktion er korrekt?`,
+      options: ext
+        ? mc(rng, t(`STS ${reg},R16`), [
+            t(`OUT ${reg},R16`, `${reg} ligger i udvidet I/O (data-adresse ${hx4(PORT_EXT[p])}). OUT kan kun nå I/O-adresse 0x00–0x3F, så her skal bruges STS.`),
+            t(`LDS R16,${reg}`, 'LDS læser fra adressen ind i R16. Den skriver ikke.'),
+            t(`STS R16,${reg}`, 'Rækkefølgen er STS adresse,register.'),
+          ])
+        : mc(rng, t(`OUT ${reg},R16`), [
+            t(`STS ${reg},R16`, `I m2560def.inc er ${reg} I/O-adressen ${hx2(io)}. STS bruger data-adresser, så det skriver til register R${io}, ikke til porten. (STS ${reg}+0x20,R16 ville virke.)`),
+            t(`IN R16,${reg}`, `IN læser ${reg} ind i R16. Den skriver ikke.`),
+            t(`OUT R16,${reg}`, 'Rækkefølgen er OUT port,register.'),
+          ]),
+      solution: ext
+        ? [`${reg} har data-adresse ${hx4(PORT_EXT[p])}: over 0x5F, så den har ingen I/O-adresse`, 'Derfor kun LDS/STS (2 cyklusser)', `STS ${reg},R16`]
+        : [`${reg} har I/O-adresse ${hx2(io)} (data-adresse ${hx4(io + 0x20)})`, 'IN/OUT virker på I/O-adresse 0x00–0x3F (1 cyklus)', `OUT ${reg},R16`],
+      meta: { reg, ext },
+      link: { href: '#/lektion/L08/noter/3', label: 'L08 IN/OUT og LDS/STS' },
+    };
+  }
+
+  // 9. SBI/CBI only reach I/O addresses 0x00–0x1F
+  const IO_BASE = { A: 0x00, B: 0x03, C: 0x06, D: 0x09, E: 0x0c, F: 0x0f, G: 0x12 };
+  function h9(rng) {
+    const ins = rng.pick(['SBI', 'CBI']);
+    const p = rng.pick(Object.keys(IO_BASE));
+    const kind = rng.pick(['PORT', 'DDR']);
+    const okReg = kind + p;
+    const okIo = IO_BASE[p] + (kind === 'PORT' ? 2 : 1);
+    const [hiReg, hiIo] = rng.pick([['TCCR0B', 0x25], ['TCNT0', 0x26], ['OCR0A', 0x27]]);
+    const e = rng.pick(Object.keys(PORT_EXT));
+    const b = () => rng.int(0, 7);
+    const t = (s, why) => ({ text: s, code: true, why });
+    return {
+      prompt: 'Hvilken af instruktionerne er **lovlig** på en ATmega2560?',
+      options: mc(rng, t(`${ins} ${okReg},${b()}`), [
+        t(`${ins} ${hiReg},${b()}`, `${hiReg} har I/O-adresse ${hx2(hiIo)}. IN/OUT kan nå den, men SBI/CBI virker kun på I/O-adresse 0x00–0x1F.`),
+        t(`${ins} PORT${e},${b()}`, `PORT${e} ligger i udvidet I/O og har ingen I/O-adresse. Der skal læses med LDS, ændres og skrives med STS.`),
+        t(`${ins} R16,${b()}`, 'SBI/CBI virker på I/O-registre, ikke på R0–R31. Til et register bruges ORI/ANDI (eller SBR/CBR).'),
+      ]),
+      solution: ['SBI/CBI (og SBIC/SBIS) virker kun på I/O-adresse 0x00–0x1F', `${okReg} har I/O-adresse ${hx2(okIo)}: OK`, `${hiReg} har ${hx2(hiIo)} (for høj), PORT${e} har ingen I/O-adresse, og R16 er et arbejdsregister`],
+      meta: { okReg },
+      link: { href: '#/lektion/L08/noter/4', label: 'L08 Enkelt-bit instruktioner' },
+    };
+  }
+
+  // 10. loop count for a given number of cycles
+  function h10(rng) {
+    const k = rng.int(0, 3);
+    const n = rng.int(20, 250);
+    const per = k + 3;
+    const C = n * per;
+    const t = (v, why) => (v > 0 && v <= 255 ? { text: `LDI R16,${v}`, code: true, why } : null);
+    return {
+      prompt: `Løkken herunder skal tage præcis **${C} cyklusser** i alt (LDI medregnet). Hvilken værdi skal stå i stedet for **?**`,
+      code: `      LDI  R16,?\nLOOP: ${'NOP\n      '.repeat(k)}DEC  R16\n      BRNE LOOP`,
+      options: mc(rng, t(n), [
+        t(Math.round(C / (k + 2)), 'BRNE tager 2 cyklusser, når den hopper. Én gang rundt koster derfor ' + (k ? 'NOP-erne + ' : '') + `DEC + 2 = ${per}.`),
+        k ? t(Math.round(C / 3), 'NOP-erne er glemt. Hver NOP tager 1 cyklus.') : null,
+        t(n - 1, `LDI (1) og den sidste BRNE (1 i stedet for 2) går lige op, så total = n · ${per}.`),
+        t(n + 1, `Total = 1 (LDI) + (n − 1) · ${per} + ${per - 1} = n · ${per}. Derfor er n = ${C} / ${per}.`),
+      ].filter(Boolean), [
+        t(Math.round(C / (per + 1)), `Én gang rundt koster ${per} cyklusser (${k ? 'NOP-erne + ' : ''}DEC + BRNE), ikke ${per + 1}.`),
+        t(Math.round(C / (per + 2)), `Én gang rundt koster ${per} cyklusser, ikke ${per + 2}.`),
+      ].filter(Boolean)),
+      solution: [`Én gang rundt: ${k ? k + ' NOP + ' : ''}DEC (1) + BRNE (2) = ${per} cyklusser`, 'Sidste gang tager BRNE kun 1, men LDI tager 1: det går lige op', `Total = n · ${per} → n = ${C} / ${per} = ${n}`],
+      meta: { k, n, C },
+      link: { href: '#/lektion/L05-06/noter/6', label: 'L05-06 Delay-løkker' },
+    };
+  }
+
+  // 11. CLKPR
+  function h11(rng) {
+    const f0 = rng.pick([1e6, 8e6, 16e6]);
+    const c = rng.int(1, 8);
+    const ok = rng.chance(0.75);
+    const c4 = c.toString(2).padStart(4, '0');
+    const f = ok ? f0 / 2 ** c : f0;
+    const o = (x, why) => ({ text: hz(x), why });
+    const wrongs = ok
+      ? [o(f0, `Den anden linje ændrer clocken: CLKPS = ${c4} deler med ${2 ** c}.`), o(f0 / c, `CLKPS er ikke selve faktoren: ${c4} betyder /${2 ** c} (2^${c}).`), o(f0 / 2 ** (c + 1), `Faktoren er 2^CLKPS: 0000 = /1, 0001 = /2, … ${c4} = /${2 ** c}.`)]
+      : [o(f0 / 2 ** c, 'Uden CLKPR = 0b10000000 (CLKPCE = 1) lige før ignoreres skrivningen. Clocken er uændret.'), o(f0 / c, 'Skrivningen ignoreres uden CLKPCE = 1 lige før. (Og CLKPS er ikke selve faktoren.)'), o(f0 / 2 ** (c + 1), 'Skrivningen ignoreres uden CLKPCE = 1 lige før.')];
+    return {
+      prompt: `Krystallet giver **${hz(f0)}**. Programmet starter med koden herunder. Hvad bliver CPU-clocken?`,
+      code: ok ? `CLKPR = 0b10000000;   // CLKPCE = 1\nCLKPR = 0b0000${c4};` : `CLKPR = 0b0000${c4};`,
+      options: mc(rng, o(f), wrongs, [o(f0 / 2 ** (c - 1), `Faktoren er 2^CLKPS = ${2 ** c}.`), o(f0 * 2, 'CLKPR kan kun dele clocken ned.')]),
+      solution: ok
+        ? ['Først CLKPCE = 1, derefter (inden for 4 cyklusser) CLKPS3:0', `CLKPS = ${c4} → /${2 ** c}`, `${hz(f0)} / ${2 ** c} = ${hz(f)}`]
+        : ['CLKPR kan kun ændres, hvis CLKPCE = 1 er skrevet lige før', 'Her mangler den linje, så skrivningen ignoreres', `CPU-clocken er stadig ${hz(f0)}`],
+      meta: { f0, c, ok, f },
+      link: { href: '#/lektion/L11-12/noter', label: 'L11 CLKPR' },
+    };
+  }
+
+  // 12. 16-bit timer registers in assembly: write high first, read low first
+  function h12(rng) {
+    const reg = rng.pick(['TCNT1', 'OCR1A', 'TCNT3', 'ICR1', 'OCR3A']);
+    const t = (s, why) => ({ text: s, code: true, why });
+    if (rng.chance(0.6)) {
+      let v;
+      do v = rng.int(0x0101, 0xfefe); while (v >> 8 === (v & 0xff));
+      const H = hx2(v >> 8), L = hx2(v);
+      const ld = `LDI  R17,${H}\nLDI  R16,${L}\n`;
+      return {
+        prompt: `**${reg}** skal sættes til **${v}** (= ${hx4(v)}) i assembly. Hvilken kode er korrekt?`,
+        options: mc(rng, t(`${ld}STS  ${reg}H,R17\nSTS  ${reg}L,R16`), [
+          t(`${ld}STS  ${reg}L,R16\nSTS  ${reg}H,R17`, 'Ved skrivning skal HIGH skrives først. Den lægges i et fælles midlertidigt register og kommer først ind sammen med LOW.'),
+          t(`${ld}OUT  ${reg}H,R17\nOUT  ${reg}L,R16`, `${reg} ligger i udvidet I/O, så OUT kan ikke nå det. Brug STS.`),
+          t(`${ld}STS  ${reg}H,R16\nSTS  ${reg}L,R17`, `Bytterne er byttet: R17 indeholder den høje byte (${H}) og skal til ${reg}H.`),
+        ]),
+        solution: [`${v} = ${hx4(v)}: høj byte ${H}, lav byte ${L}`, 'Skrivning: HIGH først, derefter LOW', `${reg} ligger i udvidet I/O → STS`],
+        meta: { reg, write: true, v },
+        link: { href: '#/opslag', label: 'Opslag: timere' },
+      };
+    }
+    return {
+      prompt: `I assembly skal **${reg}** læses ind i **R17:R16** (høj byte i R17). Hvilken kode er korrekt?`,
+      options: mc(rng, t(`LDS  R16,${reg}L\nLDS  R17,${reg}H`), [
+        t(`LDS  R17,${reg}H\nLDS  R16,${reg}L`, 'Ved læsning skal LOW læses først. Så kopieres HIGH samtidig til det midlertidige register, og de to halvdele passer sammen.'),
+        t(`IN   R16,${reg}L\nIN   R17,${reg}H`, `${reg} ligger i udvidet I/O, så IN kan ikke nå det. Brug LDS.`),
+        t(`LDS  R17,${reg}L\nLDS  R16,${reg}H`, 'Den høje byte skal i R17 og den lave i R16.'),
+      ]),
+      solution: ['Læsning: LOW først, derefter HIGH', `${reg} ligger i udvidet I/O → LDS`, 'I C klarer compileren rækkefølgen selv'],
+      meta: { reg, write: false },
+      link: { href: '#/opslag', label: 'Opslag: timere' },
+    };
+  }
+
+  // 13. CTC: time between compare-match interrupts
+  function h13(rng) {
+    let f, N, T, top;
+    do {
+      f = rng.pick([8e6, 16e6]);
+      N = rng.pick([1, 8, 64, 256]);
+      T = rng.pick([1e-3, 2e-3, 4e-3, 5e-3, 10e-3, 20e-3, 50e-3, 100e-3, 0.25, 0.5, 1]);
+      top = (T * f) / N;
+    } while (!isWhole(top) || top > 65536 || top < 100);
+    const ocr = top - 1;
+    const c = T0N.indexOf(N);
+    const o = (x, why) => ({ text: sec(x), why });
+    return {
+      prompt: `CPU-clocken er **${hz(f)}**. Hvor lang tid går der mellem to kald af **ISR(TIMER1_COMPA_vect)**?`,
+      code: `TCCR1A = 0;\nTCCR1B = 0b00001${cs3(c)};   // WGM12 = 1 (CTC), CS12:10 = ${cs3(c)}\nOCR1A  = ${ocr};\nTIMSK1 = 0b00000010;   // OCIE1A\nsei();`,
+      options: mc(rng, o(T), [
+        o(2 * T, 'Det er perioden på OC1A-benet ved toggle (to matches pr. periode). ISR\'en kommer ved hvert match.'),
+        o((65536 * N) / f, 'Det er Normal mode (overflow ved 65536). I CTC starter timeren forfra, når den når OCR1A.'),
+        o(top / f, 'Prescaleren er glemt.'),
+      ], [o(T / 2, 'Der er ingen faktor 2 i tiden mellem to matches.'), o((top * 1024) / f, `CS12:10 = ${cs3(c)} er /${N}, ikke /1024.`)]),
+      solution: [`CS12:10 = ${cs3(c)} → N = ${N}`, `Ét match for hver OCR1A + 1 = ${top} trin`, `t = N · (OCR1A + 1) / f_cpu = ${N} · ${top} / ${hz(f)} = ${sec(T)}`],
+      meta: { f, N, ocr, T },
+      link: { href: '#/lektion/L14/noter', label: 'L14 CTC' },
+    };
+  }
+
+  // 14. Fast PWM with TOP = ICR1 (mode 14)
+  function h14(rng) {
+    const f = 16e6;
+    let N, fp, top;
+    do {
+      N = rng.pick([1, 8, 64]);
+      fp = rng.pick([50, 100, 200, 250, 400, 500, 1000, 2000, 5000]);
+      top = f / (N * fp);
+    } while (!isWhole(top) || top > 65536 || top < 300);
+    const icr = top - 1;
+    const c = T0N.indexOf(N);
+    const o = (x, why) => ({ text: `Cirka ${sig(x)} Hz`, why });
+    return {
+      prompt: 'Timer 1 sættes op med koden herunder. CPU-clocken er **16 MHz**. Hvilken frekvens får PWM-signalet på OC1A?',
+      code: `TCCR1A = 0b10000010;   // COM1A = 10, WGM11:10 = 10\nTCCR1B = 0b00011${cs3(c)};   // WGM13:12 = 11, CS12:10 = ${cs3(c)}\nICR1   = ${icr};`,
+      options: mc(rng, o(fp), [
+        o(fp / 2, 'Det er Phase Correct (faktor 2). WGM13:10 = 1110 er mode 14: Fast PWM med TOP = ICR1.'),
+        o(f / (N * 65536), 'TOP er ICR1 i mode 14, ikke 0xFFFF.'),
+        o(f / (N * 1024), 'TOP er ICR1 i mode 14, ikke 1023 (10 bit).'),
+      ], [o(f / top, 'Prescaleren er glemt.')]),
+      solution: ['WGM13:10 = 1110 → mode 14: Fast PWM med TOP = ICR1', `CS12:10 = ${cs3(c)} → N = ${N}`, `f = f_cpu / (N · (TOP + 1)) = 16 MHz / (${N} · ${top}) = ${hz(fp)}`],
+      meta: { N, icr, fp },
+      link: { href: '#/lektion/L15/noter/3', label: 'L15 mode-tabeller' },
+    };
+  }
+
+  // 15. which mode do the WGM bits give (Timer 0)?
+  const MODES0 = { 0: 'Normal', 1: 'Phase Correct PWM, TOP = 0xFF', 2: 'CTC, TOP = OCR0A', 3: 'Fast PWM, TOP = 0xFF', 5: 'Phase Correct PWM, TOP = OCR0A', 7: 'Fast PWM, TOP = OCR0A' };
+  function h15(rng) {
+    const wgm = Number(rng.pick(Object.keys(MODES0)));
+    const A = (rng.pick([0b10, 0b00]) << 6) | (wgm & 3);
+    const B = ((wgm >> 2) << 3) | rng.int(1, 5);
+    const w3 = (w) => w.toString(2).padStart(3, '0');
+    const txt = (w) => `Mode ${w}: ${MODES0[w]}`;
+    const wrongs = [];
+    const add = (w, why) => { if (MODES0[w] !== undefined && w !== wgm) wrongs.push({ text: txt(w), why }); };
+    if (wgm & 4) add(wgm & 3, 'WGM02 ligger i TCCR0B (bit 3), og den er 1 her.');
+    else add(wgm | 4, 'WGM02 (bit 3 i TCCR0B) er 0 her.');
+    add(((wgm & 1) << 1) | ((wgm & 2) >> 1) | (wgm & 4), 'WGM01 er bit 1 og WGM00 er bit 0 i TCCR0A. De er byttet om.');
+    const rest = rng.shuffle(Object.keys(MODES0).map(Number));
+    for (const w of rest) add(w, `Det er WGM02:00 = ${w3(w)}. Her er WGM02:00 = ${w3(wgm)}.`);
+    return {
+      prompt: 'Hvilken mode kører Timer 0 i efter koden herunder?',
+      code: `TCCR0A = ${bin(A)};\nTCCR0B = ${bin(B)};`,
+      options: mc(rng, { text: txt(wgm) }, wrongs),
+      solution: [`WGM01:00 = bit 1:0 i TCCR0A = ${w3(wgm).slice(1)}`, `WGM02 = bit 3 i TCCR0B = ${wgm >> 2}`, `WGM02:00 = ${w3(wgm)} → mode ${wgm}: ${MODES0[wgm]}`],
+      meta: { wgm, A, B },
+      link: { href: '#/opslag/timer-bits', label: 'Opslag: Timer-bits' },
+    };
+  }
+
+  // 16. ISR in assembly: save R16 and SREG, end with RETI
+  function h16(rng) {
+    const op = rng.pick(['COM', 'INC', 'DEC']);
+    const P = 'PORT' + rng.pick(['A', 'B', 'C', 'D']);
+    const body = `IN   R16,${P}\n${op.padEnd(4)} R16\nOUT  ${P},R16`;
+    const save = 'PUSH R16\nIN   R16,SREG\nPUSH R16';
+    const restore = 'POP  R16\nOUT  SREG,R16\nPOP  R16';
+    const t = (s, why) => ({ text: s, code: true, why });
+    return {
+      prompt: 'Hovedprogrammet bruger **R16** og flagene i SREG. Hvilken interrupt-rutine i assembly er skrevet korrekt?',
+      options: mc(rng, t(`${save}\n${body}\n${restore}\nRETI`), [
+        t(`${save}\n${body}\n${restore}\nRET`, 'RET sætter ikke I = 1 igen. Så kommer der aldrig flere interrupts. Brug RETI.'),
+        t(`PUSH R16\n${body}\nPOP  R16\nRETI`, `${op} ændrer flagene i SREG. Hovedprogrammet kan så fx se et forkert Z-flag i en BRNE. SREG skal også gemmes.`),
+        t(`IN   R16,${P}\n${save}\n${op.padEnd(4)} R16\nOUT  ${P},R16\n${restore}\nRETI`, 'R16 overskrives (IN R16,' + P + ') før den er gemt, så hovedprogrammets R16 er væk.'),
+      ]),
+      solution: ['Gem først de registre, ISR\'en bruger (PUSH R16)', 'Gem SREG (IN R16,SREG og PUSH R16), fordi ' + op + ' ændrer flagene', 'Hent dem tilbage i omvendt rækkefølge, og slut med RETI (sætter I = 1)'],
+      meta: { op, P },
+      link: { href: '#/lektion/L16/noter', label: 'L16 ISR i assembly' },
+    };
+  }
+
+  // 17. what happens around an ISR (I-bit, RETI, nesting)
+  function h17(rng) {
+    const { v, opts } = pick1(rng, [
+      {
+        id: 'ret',
+        q: 'En interrupt-rutine i assembly slutter med **RET** i stedet for **RETI**. Hvad sker der?',
+        ok: 'Programmet fortsætter, hvor det blev afbrudt, men I-bitten forbliver 0, så der kommer ikke flere interrupts.',
+        wrong: [
+          ['Ingen forskel: RET og RETI gør det samme.', 'RETI sætter også I = 1 igen. Det gør RET ikke.'],
+          ['Programmet går ned, fordi returadressen ikke findes.', 'Returadressen ligger på stacken, og RET henter den fint.'],
+          ['Det samme interrupt kører igen og igen.', 'Flaget nulstilles, når ISR\'en starter. Problemet er, at I forbliver 0.'],
+        ],
+      },
+      {
+        id: 'wait',
+        q: 'Timer 1\'s ISR kører, da et eksternt interrupt (INT0) kommer. Der står ingen sei() i ISR\'en. Hvad sker der?',
+        ok: 'INT0-flaget bliver sat, og INT0\'s ISR køres, når den første ISR er færdig (efter RETI).',
+        wrong: [
+          ['Timer 1\'s ISR afbrydes, og INT0\'s ISR køres med det samme.', 'Når en ISR starter, sættes I = 0. Interrupts er blokeret indtil RETI.'],
+          ['INT0-interruptet går tabt.', 'Flaget står og venter. Det bliver ikke glemt.'],
+          ['Begge ISR\'er køres samtidig.', 'CPU\'en kører én instruktion ad gangen. Den anden ISR må vente.'],
+        ],
+      },
+      {
+        id: 'nest',
+        q: 'Hvordan tillader man, at en ISR selv kan blive afbrudt af et andet interrupt (nesting)?',
+        ok: 'Kald sei() i begyndelsen af ISR\'en.',
+        wrong: [
+          ['Det sker automatisk, fordi I forbliver 1 i ISR\'en.', 'I sættes til 0, når ISR\'en starter.'],
+          ['Kald cli() i begyndelsen af ISR\'en.', 'cli() sætter I = 0. Det blokerer interrupts.'],
+          ['Slut ISR\'en med RET i stedet for RETI.', 'RET sætter ikke I = 1 og hjælper ikke under ISR\'en.'],
+        ],
+      },
+      {
+        id: 'auto',
+        q: 'Hvad sker der automatisk, når en interrupt-rutine starter?',
+        ok: 'Programtælleren gemmes på stacken, og I-bitten sættes til 0.',
+        wrong: [
+          ['Alle registre og SREG gemmes på stacken.', 'Kun programtælleren gemmes automatisk. Registre og SREG skal du selv gemme i assembly (C-compileren gør det for dig).'],
+          ['Programtælleren gemmes i R0, og I-bitten sættes til 1.', 'Programtælleren gemmes på stacken, og I sættes til 0.'],
+          ['Ingenting. Programmøren skal selv PUSH\'e programtælleren.', 'Hardwaren gemmer programtælleren på stacken.'],
+        ],
+      },
+    ]);
+    return {
+      prompt: v.q,
+      options: opts,
+      solution: ['Ved ISR-start: PC gemmes på stacken, og I = 0 (interrupts blokeret)', 'Andre interrupts venter med flaget sat, medmindre ISR\'en kalder sei()', 'RETI henter PC fra stacken og sætter I = 1 igen'],
+      meta: { id: v.id },
+      link: { href: '#/lektion/L16/noter/8', label: 'L16 Nesting' },
+    };
+  }
+
+  // 18. UCSRnB
+  function h18(rng) {
+    const n = rng.int(0, 3);
+    const [kind, desc] = rng.pick([
+      ['rxtx', 'både sende og modtage (uden interrupt)'],
+      ['tx', 'kun sende'],
+      ['rx', 'kun modtage (med polling)'],
+      ['rxint', `kun modtage, og modtagelse skal give interrupt (ISR(USART${n}_RX_vect))`],
+      ['rxtxint', 'både sende og modtage, og modtagelse skal give interrupt'],
+    ]);
+    const RXCIE = 0x80, RXEN = 0x10, TXEN = 0x08;
+    const v = (kind.includes('rx') ? RXEN : 0) | (kind.includes('tx') ? TXEN : 0) | (kind.includes('int') ? RXCIE : 0);
+    const t = (x, why) => ({ text: `UCSR${n}B = ${bin(x)};`, code: true, why });
+    const wrongs = [
+      t(v ^ RXCIE, kind.includes('int') ? 'RXCIE (bit 7) skal være 1 for at få interrupt ved modtagelse.' : 'RXCIE (bit 7) giver interrupt ved modtagelse. Det skal ikke bruges her.'),
+      t(v | 0x06, 'Bit 2–1 i UCSRnB er UCSZn2 og RXB8n. 0b110 for 8 databit hører til UCSRnC (UCSZn1:0).'),
+    ];
+    if (kind === 'rx' || kind === 'tx' || kind === 'rxint') wrongs.push(t((v & RXCIE) | (v & RXEN ? TXEN : RXEN), 'RXEN (bit 4) tænder modtageren, TXEN (bit 3) tænder senderen.'));
+    wrongs.push(t((v & RXCIE) | ((v & 0x18) << 1), 'RXEN er bit 4 og TXEN er bit 3.'));
+    return {
+      prompt: `USART${n} skal ${desc}. Hvad skal der skrives til UCSR${n}B?`,
+      options: mc(rng, t(v), wrongs, [t((v & RXCIE) | ((v & 0x18) >> 1), 'RXEN er bit 4 og TXEN er bit 3.')]),
+      solution: ['UCSRnB: bit 7 RXCIE, bit 4 RXEN, bit 3 TXEN', `${kind.includes('rx') ? 'RXEN = 1' : 'RXEN = 0'}, ${kind.includes('tx') ? 'TXEN = 1' : 'TXEN = 0'}, ${kind.includes('int') ? 'RXCIE = 1' : 'RXCIE = 0'}`, `UCSR${n}B = ${bin(v)}`],
+      meta: { n, kind, v },
+      link: { href: '#/lektion/L17-18/noter', label: 'L17-18 UCSRnB' },
+    };
+  }
+
+  // 19. receive a character with polling
+  function h19(rng) {
+    const n = rng.int(0, 3);
+    const t = (cond, why) => ({ text: `while (${cond})\n{}\nc = UDR${n};`, code: true, why });
+    return {
+      prompt: `Hvilken kode venter korrekt på et modtaget tegn på USART${n} og læser det ind i c?`,
+      options: mc(rng, t(`(UCSR${n}A & 0b10000000) == 0`), [
+        t(`(UCSR${n}A & 0b00100000) == 0`, 'Bit 5 er UDRE (klar til at sende). Ved modtagelse ventes på RXC (bit 7).'),
+        t(`(UCSR${n}A & 0b10000000) != 0`, 'Løkken skal vente, så længe RXC = 0. Med != 0 venter den, mens der ER et tegn.'),
+        t(`UCSR${n}A & 0b10000000 == 0`, '== binder stærkere end &, så der står UCSRnA & (0b10000000 == 0) = UCSRnA & 0 = 0. Løkken venter aldrig.'),
+      ], [t(`(UCSR${n}A && 0b10000000) == 0`, '&& er logisk OG. En bit-maske kræver &.')]),
+      solution: ['RXCn (bit 7 i UCSRnA) = 1, når et tegn er modtaget', 'Vent, så længe bitten er 0: (UCSRnA & 0b10000000) == 0', 'Husk parentesen: == binder stærkere end &'],
+      meta: { n },
+      link: { href: '#/lektion/L17-18/noter', label: 'L17-18 Kode' },
+    };
+  }
+
+  // 20. ADC8–ADC15 need MUX5 in ADCSRB
+  function h20(rng) {
+    const ch = rng.int(8, 15);
+    const lo = ch - 8;
+    const t = (admux, adcsrb, why) => ({ text: `ADMUX  = ${bin(admux)};\nADCSRB = ${bin(adcsrb)};`, code: true, why });
+    return {
+      prompt: `ADC'en skal måle på **ADC${ch}** med **AVCC** som reference (højrejusteret). Hvilken kode vælger det rigtigt?`,
+      options: mc(rng, t(0x40 | lo, 0x08), [
+        t(0x40 | (ch & 0x1f), 0, `ADC8–15 kræver MUX5 = 1 (bit 3 i ADCSRB). MUX4:0 = ${(ch & 0x1f).toString(2).padStart(5, '0')} uden MUX5 er en anden (differentiel) måling, ikke ADC${ch}.`),
+        t(0x60 | lo, 0, 'Bit 5 i ADMUX er ADLAR (venstrejustering), ikke MUX5. MUX5 er bit 3 i ADCSRB.'),
+        t(lo, 0x08, 'REFS1:0 = 00 er AREF. AVCC er REFS1:0 = 01.'),
+      ], [t(0x40 | lo, 0, `Uden MUX5 = 1 måles der på ADC${lo}.`)]),
+      solution: ['ADC0–7: MUX5 = 0 og MUX4:0 = kanalnummeret', `ADC8–15: MUX5 = 1 (bit 3 i ADCSRB) og MUX4:0 = kanal − 8 = ${lo}`, `REFS1:0 = 01 (AVCC), ADLAR = 0 → ADMUX = ${bin(0x40 | lo)}`],
+      meta: { ch },
+      link: { href: '#/lektion/L19/noter', label: 'L19 ADMUX og ADCSRB' },
+    };
+  }
+
+  // 21. modules and header files
+  function h21(rng) {
+    const { v, opts } = pick1(rng, [
+      {
+        id: 'h',
+        q: 'Et program er delt op i led.c, led.h og control.c (med main). Hvad skal stå i **led.h**?',
+        ok: 'Prototyperne for LED-funktionerne, fx void turnOnLED(unsigned char nr);',
+        wrong: [
+          ['Hele koden til LED-funktionerne.', 'Implementeringen hører til i led.c. .h-filen er grænsefladen (prototyperne).'],
+          ['main()-funktionen.', 'main() ligger i control.c.'],
+          ['Ingenting. .h-filer bruges kun til systemfiler som avr/io.h.', 'Egne moduler skal også have en .h med prototyperne.'],
+        ],
+      },
+      {
+        id: 'why',
+        q: 'Hvorfor skal control.c have **#include "led.h"**, når den kalder funktioner fra led.c?',
+        ok: 'Filerne oversættes hver for sig, så compileren skal kende prototyperne. Bagefter linkes det hele sammen.',
+        wrong: [
+          ['Så koden fra led.c bliver kopieret ind i control.c.', 'led.h indeholder kun prototyper. Koden i led.c bliver koblet på af linkeren.'],
+          ['Så led.c bliver oversat før control.c.', 'Rækkefølgen af oversættelsen styres ikke af #include.'],
+          ['Det er kun nødvendigt, hvis led.c bruger interrupts.', 'Prototyperne skal kendes, uanset hvad funktionerne laver.'],
+        ],
+      },
+      {
+        id: 'quote',
+        q: 'Hvad er forskellen på **#include "led.h"** og **#include <avr/io.h>**?',
+        ok: 'Anførselstegn bruges til egne filer i projektet, vinkelparenteser til systemfiler.',
+        wrong: [
+          ['Ingen forskel.', 'Anførselstegn: egne filer. Vinkelparenteser: systemfiler.'],
+          ['Anførselstegn betyder, at filen er skrevet i assembly.', 'Det handler om, hvor filen findes: projektet eller systemet.'],
+          ['Vinkelparenteser bruges til egne filer, anførselstegn til systemfiler.', 'Det er omvendt.'],
+        ],
+      },
+      {
+        id: 'driver',
+        q: 'Hvad kalder man en .c-fil og dens .h-fil, der tilsammen styrer én hardware-enhed (fx LED\'erne)?',
+        ok: 'En driver',
+        wrong: [
+          ['Et interrupt', 'Et interrupt er en hændelse, der afbryder programmet.'],
+          ['En linker', 'Linkeren er værktøjet, der samler de oversatte filer.'],
+          ['En prototype', 'En prototype er én funktions erklæring (i .h-filen).'],
+        ],
+      },
+    ]);
+    return {
+      prompt: v.q,
+      options: opts,
+      solution: ['Én C-fil pr. hardware-enhed + control.c med main()', '.h = prototyperne (grænsefladen), .c = implementeringen. Tilsammen en driver', 'Filerne oversættes hver for sig og linkes bagefter; #include "led.h" giver compileren prototyperne'],
+      meta: { id: v.id },
+      link: { href: '#/lektion/L11-12/noter', label: 'L12 Indkapsling' },
+    };
+  }
+
+  // 22. addresses: I/O address, data address, Harvard
+  function h22(rng) {
+    const kind = rng.pick(['addr', 'addr', 'noio', 'harvard']);
+    if (kind === 'addr') {
+      const [reg, io] = rng.pick([['PORTA', 0x02], ['PORTB', 0x05], ['DDRC', 0x07], ['PIND', 0x09], ['PORTE', 0x0e], ['TCNT0', 0x26], ['SREG', 0x3f], ['SPL', 0x3d]]);
+      return {
+        prompt: `**${reg}** har I/O-adressen **${hx2(io)}** (den IN/OUT bruger). Hvad er dens **data-adresse** (den LDS/STS bruger)?`,
+        options: mc(rng, { text: hx4(io + 0x20) }, [
+          { text: hx4(io), why: 'Det er I/O-adressen. Data-adressen er 0x20 højere, fordi R0–R31 fylder de første 32 adresser.' },
+          { text: hx4(io + 0x60), why: 'Der lægges 0x20 til (32 arbejdsregistre), ikke 0x60.' },
+          { text: hx4(io + 0x200), why: '0x0200 er der, hvor SRAM starter. Data-adresse = I/O-adresse + 0x20.' },
+        ]),
+        solution: ['R0–R31 ligger på data-adresse 0x0000–0x001F', 'Derfor: data-adresse = I/O-adresse + 0x20', `${reg}: ${hx2(io)} + 0x20 = ${hx4(io + 0x20)}`],
+        meta: { kind, io },
+        link: { href: '#/lektion/L08/noter/3', label: 'L08 To adresser' },
+      };
+    }
+    if (kind === 'noio') {
+      const p = rng.pick(Object.keys(PORT_EXT));
+      const d = PORT_EXT[p];
+      return {
+        prompt: `**PORT${p}** har data-adressen **${hx4(d)}**. Hvad er dens I/O-adresse (til IN/OUT)?`,
+        options: mc(rng, { text: 'Den har ingen I/O-adresse, så der skal bruges LDS/STS' }, [
+          { text: hx2(d - 0x20), why: `PORT${p} ligger over 0x5F og har ingen I/O-adresse. ${hx4(d)} − 0x20 er større end 0x3F, som er det højeste, IN/OUT kan nå.` },
+          { text: hx2(d & 0xff), why: 'Man kan ikke bare tage den lave byte. Udvidet I/O har ingen I/O-adresse.' },
+          { text: hx2((d & 0x1f) + 0x20), why: 'Udvidet I/O (0x0060–0x01FF) har ingen I/O-adresse.' },
+        ]),
+        solution: ['Kun data-adresse 0x0020–0x005F har en I/O-adresse (0x00–0x3F)', `PORT${p} = ${hx4(d)} ligger i udvidet I/O`, 'Derfor kun LDS/STS'],
+        meta: { kind },
+        link: { href: '#/lektion/L08/noter/3', label: 'L08 To adresser' },
+      };
+    }
+    return {
+      prompt: 'AVR er bygget som en **Harvard-arkitektur**. Hvad betyder det?',
+      options: mc(rng, { text: 'Program (Flash) og data (SRAM) har hver sin hukommelse og bus, så næste instruktion kan hentes, mens data læses eller skrives.' }, [
+        { text: 'Program og data deler én hukommelse og én bus.', why: 'Det er von Neumann-arkitektur.' },
+        { text: 'Programmet ligger i SRAM og kopieres til Flash ved reset.', why: 'Programmet ligger i Flash. SRAM bruges til variabler og stack.' },
+        { text: 'CPU\'en har 32 arbejdsregistre.', why: 'Det passer for AVR, men det er ikke det, Harvard betyder.' },
+      ]),
+      solution: ['Harvard: separate hukommelser og busser til program (Flash) og data (SRAM)', 'Von Neumann: én fælles hukommelse og bus', 'Fordel: hent næste instruktion samtidig med dataadgang → hurtigere'],
+      meta: { kind },
+      link: { href: '#/lektion/L03-04/noter', label: 'L03-04 Harvard' },
+    };
+  }
+
+  const QUESTIONS_GEN2 = [
+    ['g2-hex', 'Hex, binær og decimal', 8, h1],
+    ['g2-add16', '16 bit addition med ADC', 8, h2],
+    ['g2-vflag', 'V- og C-flag efter ADD', 9, h3],
+    ['g2-shift', 'Skift og rotation', 9, h4],
+    ['g2-int8', 'En byte som int8_t', 8, h5],
+    ['g2-mellem', 'C: mellemresultat i 16 bit', 10, h6],
+    ['g2-trunc', 'C: stor type til lille', 8, h7],
+    ['g2-sts', 'OUT eller STS', 10, h8],
+    ['g2-sbi', 'SBI/CBI: hvilke registre', 9, h9],
+    ['g2-loopn', 'Delay-løkke: tælleværdi', 11, h10],
+    ['g2-clkpr', 'CLKPR: CPU-clock', 10, h11],
+    ['g2-16bit', '16-bit registre i assembly', 10, h12],
+    ['g2-ctcisr', 'CTC: tid mellem interrupts', 11, h13],
+    ['g2-icr1', 'Fast PWM med TOP = ICR1', 11, h14],
+    ['g2-wgm', 'Timer 0: mode fra WGM-bits', 10, h15],
+    ['g2-israsm', 'ISR i assembly', 11, h16],
+    ['g2-ibit', 'Interrupt: I-bit, RETI og nesting', 9, h17],
+    ['g2-ucsrb', 'UART: UCSRnB', 10, h18],
+    ['g2-rxc', 'UART: modtag med polling', 10, h19],
+    ['g2-mux5', 'ADC: kanal 8–15 (MUX5)', 10, h20],
+    ['g2-header', 'Moduler og header-filer', 8, h21],
+    ['g2-addr', 'Adresser og Harvard', 9, h22],
+  ].map(([id, title, points, make]) => ({ id, title, points, make }));
+
   const SETS = {
     f23: { id: 'f23', title: 'Som eksamen F23', questions: QUESTIONS },
     t26: { id: 't26', title: 'Som testeksamen 2026', questions: QUESTIONS_T26 },
     gen: { id: 'gen', title: 'Genererede spørgsmål', questions: QUESTIONS_GEN },
+    gen2: { id: 'gen2', title: 'Genererede spørgsmål 2', questions: QUESTIONS_GEN2 },
     // mixed sets: 22 question types drawn from the pool (the shared UART polling type only once)
     mix: { id: 'mix', title: 'Blandet (F23 + testeksamen 2026)', questions: null },
-    mixall: { id: 'mixall', title: 'Blandet (alle tre sæt)', questions: null },
+    mixall: { id: 'mixall', title: 'Blandet (alle sæt)', questions: null },
   };
 
   function mixedQuestions(seed, withGen) {
-    const pool = QUESTIONS.concat(QUESTIONS_T26.filter((q) => q.make !== q20), withGen ? QUESTIONS_GEN : []);
+    const pool = QUESTIONS.concat(QUESTIONS_T26.filter((q) => q.make !== q20), withGen ? QUESTIONS_GEN.concat(QUESTIONS_GEN2) : []);
     return R.makeRng((seed ^ (withGen ? 0x6e11 : 0x5eed)) >>> 0).shuffle(pool).slice(0, 22);
   }
 
@@ -1632,7 +2309,7 @@
     return { seed, set: set.id, setTitle: set.title, questions, maxPoints: questions.reduce((s, q) => s + q.points, 0) };
   }
 
-  const api = { QUESTIONS, QUESTIONS_T26, QUESTIONS_GEN, SETS, makeExam };
+  const api = { QUESTIONS, QUESTIONS_T26, QUESTIONS_GEN, QUESTIONS_GEN2, SETS, makeExam };
   if (isNode) module.exports = api;
   else (g.TRAIN = g.TRAIN || {}).exam = api;
 })(this);

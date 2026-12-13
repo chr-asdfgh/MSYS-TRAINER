@@ -296,8 +296,8 @@ test('"Genererede spørgsmål": answers recomputed from the notes', () => {
   }
 });
 
-test('two mixed sets: "mix" only F23 + 2026, "mixall" from all three', () => {
-  const genIds = new Set(E.QUESTIONS_GEN.map((q) => q.id));
+test('two mixed sets: "mix" only F23 + 2026, "mixall" from all sets', () => {
+  const genIds = new Set(E.QUESTIONS_GEN.concat(E.QUESTIONS_GEN2).map((q) => q.id));
   let genInAll = 0;
   for (let seed = 1; seed <= 60; seed++) {
     const mix = E.makeExam(seed, 'mix');
@@ -310,6 +310,121 @@ test('two mixed sets: "mix" only F23 + 2026, "mixall" from all three', () => {
     genInAll += all.questions.filter((q) => genIds.has(q.id)).length;
     assert.strictEqual(JSON.stringify(E.makeExam(seed, 'mixall')), JSON.stringify(all));
   }
-  // about a third of the pool is generated
-  assert.ok(genInAll > 300 && genInAll < 600, String(genInAll));
+  // about half of the pool is generated (44 of 87 types)
+  assert.ok(genInAll > 550 && genInAll < 800, String(genInAll));
+});
+
+test('set "Genererede spørgsmål 2": 22 more question types, valid options, deterministic', () => {
+  const old = new Set(E.QUESTIONS.concat(E.QUESTIONS_T26, E.QUESTIONS_GEN).map((q) => q.id));
+  assert.strictEqual(E.QUESTIONS_GEN2.length, 22);
+  assert.ok(E.QUESTIONS_GEN2.every((q) => !old.has(q.id)));
+  for (let seed = 1; seed <= SEEDS; seed++) {
+    const ex = E.makeExam(seed, 'gen2');
+    assert.strictEqual(ex.set, 'gen2');
+    assert.strictEqual(ex.setTitle, 'Genererede spørgsmål 2');
+    assert.strictEqual(ex.questions.length, 22);
+    assert.strictEqual(ex.maxPoints, E.QUESTIONS_GEN2.reduce((s, q) => s + q.points, 0));
+    for (const q of ex.questions) {
+      const where = `gen2 seed ${seed} ${q.id}`;
+      assert.ok(q.prompt && q.solution.length >= 1 && q.link && q.link.href.startsWith('#/'), where);
+      assert.strictEqual(q.options.length, 4, where);
+      assert.strictEqual(new Set(q.options.map((o) => o.text)).size, 4, `${where}: ${q.options.map((o) => o.text)}`);
+      assert.strictEqual(q.options.filter((o) => o.ok).length, 1, where);
+      for (const o of q.options) if (!o.ok) assert.ok(o.why, `${where}: missing why for ${o.text}`);
+    }
+    assert.strictEqual(JSON.stringify(E.makeExam(seed, 'gen2')), JSON.stringify(ex));
+  }
+});
+
+test('"Genererede spørgsmål 2": answers recomputed independently', () => {
+  const P = [0, 1, 8, 64, 256, 1024];
+  const sec = (x) => F.si(x, 's', { maxSig: 3 });
+  const b8 = (s) => parseInt(s.match(/0b([01]{8})/)[1], 2);
+  const parseNum = (s) => (s.startsWith('0x') ? parseInt(s, 16) : s.startsWith('0b') ? parseInt(s.slice(2), 2) : Number(s));
+  const SH = { LSL: (x) => (x * 2) % 256, LSR: (x) => Math.floor(x / 2), ASR: (x) => Math.floor(x / 2) + (x >= 128 ? 128 : 0), ROL: (x, c) => ((x * 2) % 256) + c, ROR: (x, c) => Math.floor(x / 2) + 128 * c, SWAP: (x) => (x % 16) * 16 + Math.floor(x / 16) };
+  const IO = { PORTA: 2, DDRA: 1, PORTB: 5, DDRB: 4, PORTC: 8, DDRC: 7, PORTD: 11, DDRD: 10, PORTE: 14, DDRE: 13, PORTF: 17, DDRF: 16, PORTG: 20, DDRG: 19 };
+  for (let seed = 1; seed <= SEEDS; seed++) {
+    const q = Object.fromEntries(E.makeExam(seed, 'gen2').questions.map((x) => [x.id, x]));
+    const ok = (id) => correct(q[id]).text;
+    const w = `seed ${seed}`;
+    // hex/bin/dec: the correct option is the same number as in the prompt
+    const from = q['g2-hex'].prompt.match(/\*\*(0x[0-9A-F]{2}|0b[01]{8}|\d+)\*\*/)[1];
+    assert.strictEqual(parseNum(ok('g2-hex')), parseNum(from), w);
+    // 16-bit add
+    const a16 = q['g2-add16'];
+    if (a16.code) {
+      const [a, b] = [...a16.prompt.matchAll(/0x([0-9A-F]{4})/g)].map((m) => parseInt(m[1], 16));
+      assert.strictEqual(parseInt(ok('g2-add16'), 16), (a + b) % 65536, w);
+    } else assert.strictEqual(ok('g2-add16'), 'ADD R20,R22\nADC R21,R23', w);
+    // V and C after ADD
+    const [a, b] = [...q['g2-vflag'].code.matchAll(/LDI R1[67],(\d+)/g)].map((m) => Number(m[1]));
+    const s = (x) => (x >= 128 ? x - 256 : x);
+    const V = s(a) + s(b) > 127 || s(a) + s(b) < -128 ? 1 : 0;
+    assert.strictEqual(ok('g2-vflag'), `V = ${V} og C = ${a + b > 255 ? 1 : 0}`, w);
+    // shift/rotate
+    const op = q['g2-shift'].code.split(' ')[0];
+    const x = b8(q['g2-shift'].prompt), c = Number(q['g2-shift'].prompt.match(/C = (\d)/)[1]);
+    assert.strictEqual(b8(ok('g2-shift')), SH[op](x, c), w);
+    // int8_t
+    const by = parseNum(q['g2-int8'].prompt.match(/\*\*(0x[0-9A-F]{2}|0b[01]{8})\*\*/)[1]);
+    assert.strictEqual(Number(ok('g2-int8').replace(F.MINUS, '-')), by - 256, w);
+    // intermediate result in 16 bit
+    const m = q['g2-mellem'].code.match(/x = (\d+);\nunsigned int {2}y = (\d+);\nz = x \+ \((\d+) \* y\);/);
+    const [X, Y, K] = [m[1], m[2], m[3]].map(Number);
+    if (q['g2-mellem'].prompt.includes('rettelse')) assert.strictEqual(ok('g2-mellem'), `z = x + (${K} * (unsigned long)y);`, w);
+    else assert.strictEqual(ok('g2-mellem'), `z = ${X + ((K * Y) % 65536)}`, w);
+    // big → small
+    const big = Number(q['g2-trunc'].code.match(/x = (\d+);/)[1]);
+    assert.strictEqual(ok('g2-trunc'), `y = ${big % 256}`, w);
+    // OUT or STS
+    const port = q['g2-sts'].prompt.match(/\*\*(PORT[A-L])\*\*/)[1];
+    assert.strictEqual(ok('g2-sts'), /PORT[HJKL]/.test(port) ? `STS ${port},R16` : `OUT ${port},R16`, w);
+    // SBI/CBI: the register must have I/O address below 0x20
+    const sreg = ok('g2-sbi').match(/^[SC]BI (\w+),/)[1];
+    assert.ok(IO[sreg] !== undefined && IO[sreg] < 0x20, `${w}: ${sreg}`);
+    // loop count: n · (NOPs + 3) = cycles
+    const C = Number(q['g2-loopn'].prompt.match(/præcis \*\*(\d+) cyklusser/)[1]);
+    const nops = (q['g2-loopn'].code.match(/NOP/g) || []).length;
+    assert.strictEqual(Number(ok('g2-loopn').match(/,(\d+)/)[1]) * (nops + 3), C, w);
+    // CLKPR: only works right after CLKPCE = 1
+    const f0 = num(q['g2-clkpr'].prompt.match(/\*\*([\d,]+\s?MHz)\*\*/)[1]) * 1e6;
+    const cl = q['g2-clkpr'].code;
+    const cps = parseInt(cl.match(/0b0000([01]{4});$/)[1], 2);
+    assert.strictEqual(ok('g2-clkpr'), F.si(cl.includes('0b10000000') ? f0 / 2 ** cps : f0, 'Hz'), w);
+    // 16-bit registers: write H first, read L first
+    const o16 = ok('g2-16bit');
+    if (q['g2-16bit'].prompt.includes('læses')) assert.ok(/^LDS {2}R16,\w+L\nLDS {2}R17,\w+H$/.test(o16), w);
+    else assert.ok(/STS {2}\w+H,R17\nSTS {2}\w+L,R16$/.test(o16), w);
+    // CTC: t = N · (OCR1A + 1) / f
+    const ct = q['g2-ctcisr'];
+    const fct = num(ct.prompt.match(/\*\*([\d,]+\s?MHz)\*\*/)[1]) * 1e6;
+    const Nct = P[parseInt(ct.code.match(/TCCR1B = 0b00001([01]{3})/)[1], 2)];
+    const ocr = Number(ct.code.match(/OCR1A {2}= (\d+)/)[1]);
+    assert.strictEqual(ok('g2-ctcisr'), sec((Nct * (ocr + 1)) / fct), w);
+    // Fast PWM, TOP = ICR1
+    const ic = q['g2-icr1'].code;
+    const fp = 16e6 / (P[parseInt(ic.match(/TCCR1B = 0b00011([01]{3})/)[1], 2)] * (Number(ic.match(/ICR1 {3}= (\d+)/)[1]) + 1));
+    assert.ok(Math.abs(num(ok('g2-icr1')) / fp - 1) < 0.01, w);
+    // WGM bits
+    const wc = q['g2-wgm'].code;
+    const wgm = (b8(wc.split('\n')[0]) & 3) | ((b8(wc.split('\n')[1]) >> 3) & 1) * 4;
+    assert.ok(ok('g2-wgm').startsWith(`Mode ${wgm}:`), w);
+    // ISR in assembly: save R16 first, then SREG, end with RETI
+    assert.ok(/^PUSH R16\nIN {3}R16,SREG\nPUSH R16\n[\s\S]*OUT {2}SREG,R16\nPOP {2}R16\nRETI$/.test(ok('g2-israsm')), w);
+    // UCSRnB
+    const ub = q['g2-ucsrb'].prompt, ubv = b8(ok('g2-ucsrb'));
+    assert.strictEqual(!!(ubv & 0x10), ub.includes('modtage'), w);
+    assert.strictEqual(!!(ubv & 0x08), ub.includes('sende'), w);
+    assert.strictEqual(!!(ubv & 0x80), ub.includes('give interrupt'), w);
+    assert.strictEqual(ubv & 0x67, 0, w);
+    // receive: wait while RXC (bit 7) = 0, with parentheses
+    assert.ok(/^while \(\(UCSR\dA & 0b10000000\) == 0\)/.test(ok('g2-rxc')), w);
+    // ADC8–15: MUX5 in ADCSRB
+    const ch = Number(q['g2-mux5'].prompt.match(/ADC(\d+)/)[1]);
+    const [admux, adcsrb] = [...ok('g2-mux5').matchAll(/0b([01]{8})/g)].map((mm) => parseInt(mm[1], 2));
+    assert.deepStrictEqual([admux, adcsrb], [0x40 | (ch - 8), 0x08], w);
+    // data address = I/O address + 0x20
+    const ad = q['g2-addr'];
+    if (ad.meta.kind === 'addr') assert.strictEqual(parseInt(ok('g2-addr'), 16), parseInt(ad.prompt.match(/\*\*(0x[0-9A-F]{2})\*\*/)[1], 16) + 0x20, w);
+  }
 });
