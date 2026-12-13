@@ -5,7 +5,7 @@
   const KEY = 'msys-trainer-v1';
 
   function fresh() {
-    return { version: 1, theme: null, fillMode: 'type', answers: {}, mistakes: {}, lessonLast: {}, training: {}, trainingMistakes: {} };
+    return { version: 1, theme: null, fillMode: 'type', answers: {}, mistakes: {}, lessonLast: {}, training: {}, trainingMistakes: {}, examResults: [], examPrefs: null };
   }
 
   function createStore(storage) {

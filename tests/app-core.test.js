@@ -115,6 +115,12 @@ test('store: persists, exports and imports; rejects foreign files', () => {
   const other = createStore(memoryStorage());
   other.importJson(exported);
   assert.ok(other.state.mistakes['L02-01']);
+  // exam attempts (with the chosen answers) survive export → import
+  const exam = { set: 'gen3', mode: 'slut', seed: 7, at: 1, score: 10, max: 213, seconds: 60, answers: { 'g3-kanal': 2 } };
+  other.set('examResults', [exam]);
+  const third = createStore(null);
+  third.importJson(other.exportJson());
+  assert.deepStrictEqual(third.get('examResults'), [exam]);
   assert.throws(() => other.importJson('{"foo":1}'), /MSYS Trainer/);
   assert.throws(() => other.importJson('not json'), /JSON/);
 });

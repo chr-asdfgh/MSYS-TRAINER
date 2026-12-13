@@ -2284,24 +2284,36 @@
     ['g2-addr', 'Adresser og Harvard', 9, h22],
   ].map(([id, title, points, make]) => ({ id, title, points, make }));
 
+  // Set 5: "Genererede spørgsmål 3" lives in exam3.js and borrows the helpers from here
+  const QUESTIONS_GEN3 = (isNode ? require('./exam3.js') : g.TRAIN.exam3).make({ F, mc, bin, hz, sec, cs3, T0N, hx2, hx4, isWhole });
+
   const SETS = {
     f23: { id: 'f23', title: 'Som eksamen F23', questions: QUESTIONS },
     t26: { id: 't26', title: 'Som testeksamen 2026', questions: QUESTIONS_T26 },
     gen: { id: 'gen', title: 'Genererede spørgsmål', questions: QUESTIONS_GEN },
     gen2: { id: 'gen2', title: 'Genererede spørgsmål 2', questions: QUESTIONS_GEN2 },
+    gen3: { id: 'gen3', title: 'Genererede spørgsmål 3', questions: QUESTIONS_GEN3 },
     // mixed sets: 22 question types drawn from the pool (the shared UART polling type only once)
     mix: { id: 'mix', title: 'Blandet (F23 + testeksamen 2026)', questions: null },
-    mixall: { id: 'mixall', title: 'Blandet (alle sæt)', questions: null },
+    alle: { id: 'alle', title: 'Blandet (alle sæt)', questions: null },
+    // the mixed set from before set 3: kept unchanged, so old attempts show the same questions again
+    mixall: { id: 'mixall', title: 'Blandet (alle sæt, før sæt 3)', questions: null },
   };
 
-  function mixedQuestions(seed, withGen) {
-    const pool = QUESTIONS.concat(QUESTIONS_T26.filter((q) => q.make !== q20), withGen ? QUESTIONS_GEN.concat(QUESTIONS_GEN2) : []);
-    return R.makeRng((seed ^ (withGen ? 0x6e11 : 0x5eed)) >>> 0).shuffle(pool).slice(0, 22);
+  const MIX_POOLS = {
+    mix: [0x5eed, []],
+    mixall: [0x6e11, QUESTIONS_GEN.concat(QUESTIONS_GEN2)],
+    alle: [0x3a11, QUESTIONS_GEN.concat(QUESTIONS_GEN2, QUESTIONS_GEN3)],
+  };
+  function mixedQuestions(seed, setId) {
+    const [salt, generated] = MIX_POOLS[setId];
+    const pool = QUESTIONS.concat(QUESTIONS_T26.filter((q) => q.make !== q20), generated);
+    return R.makeRng((seed ^ salt) >>> 0).shuffle(pool).slice(0, 22);
   }
 
   function makeExam(seed, setId) {
     const set = SETS[setId] || SETS.f23;
-    const list = set.questions || mixedQuestions(seed, set.id === 'mixall');
+    const list = set.questions || mixedQuestions(seed, set.id);
     const questions = list.map((q, i) => {
       const rng = R.makeRng((seed * 31 + i * 7919) >>> 0);
       return Object.assign({ id: q.id, n: i + 1, title: q.title, points: q.points }, q.make(rng));
@@ -2309,7 +2321,7 @@
     return { seed, set: set.id, setTitle: set.title, questions, maxPoints: questions.reduce((s, q) => s + q.points, 0) };
   }
 
-  const api = { QUESTIONS, QUESTIONS_T26, QUESTIONS_GEN, QUESTIONS_GEN2, SETS, makeExam };
+  const api = { QUESTIONS, QUESTIONS_T26, QUESTIONS_GEN, QUESTIONS_GEN2, QUESTIONS_GEN3, SETS, makeExam };
   if (isNode) module.exports = api;
   else (g.TRAIN = g.TRAIN || {}).exam = api;
 })(this);

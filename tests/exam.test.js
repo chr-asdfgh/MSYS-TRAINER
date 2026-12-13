@@ -428,3 +428,139 @@ test('"Genererede spørgsmål 2": answers recomputed independently', () => {
     if (ad.meta.kind === 'addr') assert.strictEqual(parseInt(ok('g2-addr'), 16), parseInt(ad.prompt.match(/\*\*(0x[0-9A-F]{2})\*\*/)[1], 16) + 0x20, w);
   }
 });
+
+test('set "Genererede spørgsmål 3": 22 more question types, valid options, deterministic', () => {
+  const old = new Set(E.QUESTIONS.concat(E.QUESTIONS_T26, E.QUESTIONS_GEN, E.QUESTIONS_GEN2).map((q) => q.id));
+  assert.strictEqual(E.QUESTIONS_GEN3.length, 22);
+  assert.ok(E.QUESTIONS_GEN3.every((q) => !old.has(q.id)));
+  for (let seed = 1; seed <= 1500; seed++) {
+    const ex = E.makeExam(seed, 'gen3');
+    assert.strictEqual(ex.setTitle, 'Genererede spørgsmål 3');
+    assert.strictEqual(ex.questions.length, 22);
+    for (const q of ex.questions) {
+      const where = `gen3 seed ${seed} ${q.id}`;
+      assert.ok(q.prompt && q.solution.length >= 1 && q.link && q.link.href.startsWith('#/'), where);
+      assert.strictEqual(new Set(q.options.map((o) => o.text)).size, 4, `${where}: ${q.options.map((o) => o.text)}`);
+      assert.strictEqual(q.options.filter((o) => o.ok).length, 1, where);
+      for (const o of q.options) if (!o.ok) assert.ok(o.why, `${where}: missing why for ${o.text}`);
+      assert.ok(!/undefined|NaN|\[object/.test(JSON.stringify([q.prompt, q.code || '', q.options, q.solution])), where);
+    }
+    if (seed < 50) assert.strictEqual(JSON.stringify(E.makeExam(seed, 'gen3')), JSON.stringify(ex));
+  }
+});
+
+test('"alle" draws from set 3 too, "mixall" still gives the sets from before set 3', () => {
+  const g3 = new Set(E.QUESTIONS_GEN3.map((q) => q.id));
+  let n = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const ids = E.makeExam(seed, 'alle').questions.map((q) => q.id);
+    assert.strictEqual(new Set(ids).size, 22);
+    n += ids.filter((i) => g3.has(i)).length;
+    assert.ok(E.makeExam(seed, 'mixall').questions.every((q) => !g3.has(q.id)));
+  }
+  assert.ok(n > 150, String(n));
+  // pinned: an attempt saved before set 3 must show the same questions again
+  assert.deepStrictEqual(E.makeExam(4040, 'mixall').questions.slice(0, 4).map((q) => q.id), ['buttons', 't-c-asm', 't-count', 'g-bitexpr']);
+});
+
+test('"Genererede spørgsmål 3": answers recomputed from the code shown', () => {
+  const P = [0, 1, 8, 64, 256, 1024];
+  const s3 = (x) => F.num(x, { maxSig: 3 });
+  const sec = (x) => F.si(x, 's', { maxSig: 3 });
+  const b = (text, name) => parseInt(text.match(new RegExp(name + '\\s*=\\s*0b([01]{8})'))[1], 2);
+  const d = (text, name) => Number(text.match(new RegExp(name + '\\s*=\\s*(\\d+)'))[1]);
+  const REF = ['AREF', 'AVCC', 'intern 1,1 V', 'intern 2,56 V'];
+  const MODES = { 0: 'Normal', 1: 'Phase Correct 8', 2: 'Phase Correct 9', 3: 'Phase Correct 10', 4: 'CTC, TOP = OCR1A', 5: 'Fast PWM 8', 6: 'Fast PWM 9', 7: 'Fast PWM 10', 10: 'Phase Correct, TOP = ICR1', 11: 'Phase Correct, TOP = OCR1A', 12: 'CTC, TOP = ICR1', 14: 'Fast PWM, TOP = ICR1', 15: 'Fast PWM, TOP = OCR1A' };
+  const OC = { OC0A: 'B7', OC0B: 'G5', OC1A: 'B5', OC1B: 'B6', OC1C: 'B7', OC2A: 'B4', OC2B: 'H6', OC3A: 'E3', OC3B: 'E4', OC3C: 'E5', OC4A: 'H3', OC4B: 'H4', OC4C: 'H5', OC5A: 'L3', OC5B: 'L4', OC5C: 'L5' };
+  const fcpu = (q) => Number(q.prompt.match(/\*\*(\d+).MHz\*\*/)[1]) * 1e6;
+  for (let seed = 1; seed <= 400; seed++) {
+    const q = Object.fromEntries(E.makeExam(seed, 'gen3').questions.map((x) => [x.id, x]));
+    const eq = (id, want) => assert.strictEqual(correct(q[id]).text, want, `seed ${seed} ${id}`);
+    let c = q['g3-kanal'].code;
+    eq('g3-kanal', `ADC${(b(c, 'ADMUX') % 32) + (b(c, 'ADCSRB') & 8)} med ${REF[b(c, 'ADMUX') >> 6]} som reference`);
+    const u = b(q['g3-ramme'].code, 'UCSR\\dC');
+    assert.ok(correct(q['g3-ramme']).text.endsWith(`(${5 + ((u >> 1) & 3)}${['N', '?', 'E', 'O'][(u >> 4) & 3]}${1 + ((u >> 3) & 1)})`));
+    eq('g3-graense', `Cirka ${s3((Number(q['g3-graense'].code.match(/>= (\d+)/)[1]) * 4 * 5) / 1023)} V`);
+    c = q['g3-blink'].code;
+    eq('g3-blink', F.si(16e6 / (P[b(c, 'TCCR1B') & 7] * (d(c, 'OCR1A') + 1)) / Number(c.match(/n == (\d+)/)[1]) / 2, 'Hz', { maxSig: 3 }));
+    c = q['g3-ovftid'].code;
+    eq('g3-ovftid', `Cirka ${sec(((65536 - d(c, 'TCNT1')) * P[b(c, 'TCCR1B') & 7]) / fcpu(q['g3-ovftid']))}`);
+    c = q['g3-wgm1'].code;
+    const w = ((b(c, 'TCCR1B') >> 3) & 3) * 4 + (b(c, 'TCCR1A') & 3);
+    assert.ok(correct(q['g3-wgm1']).text.startsWith(`Mode ${w}: ${MODES[w]}`), `seed ${seed} wgm ${w}`);
+    // pulse: simulate the counter formula duty = OCR/TOP
+    c = q['g3-puls'].code;
+    const T = (P[b(c, 'TCCR1B') & 7] * (d(c, 'ICR1') + 1)) / 16e6;
+    const shown = correct(q['g3-puls']).text;
+    const meant = q['g3-puls'].meta.t;
+    assert.ok(Math.abs((d(c, 'OCR1A') / d(c, 'ICR1')) * T - meant) / meant < 0.01 && shown === `Cirka ${sec(meant)}`, `seed ${seed} puls`);
+    // run the 8-bit loop
+    c = q['g3-rundt'].code;
+    let r16 = Number(c.match(/R16,(\d+)/)[1]), n = 0;
+    do {
+      n++;
+      r16 = (r16 + (/DEC/.test(c) ? 255 : 1)) % 256;
+    } while (r16 !== 0);
+    eq('g3-rundt', `${n} gange`);
+    // run the PUSHes
+    c = q['g3-stackadr'].code;
+    const [hi, lo] = [...c.matchAll(/LDI {2}R20,0x([0-9A-F]{2})/g)].map((m) => parseInt(m[1], 16));
+    let sp = hi * 256 + lo;
+    const mem = {};
+    for (const m of c.matchAll(/PUSH (R\d+)/g)) mem[m[1]] = sp--;
+    const reg = q['g3-stackadr'].prompt.match(/\*\*(R\d+)\*\*/)[1];
+    const h4 = (x) => '0x' + x.toString(16).toUpperCase().padStart(4, '0');
+    eq('g3-stackadr', `${reg} ligger på ${h4(mem[reg])}, og SP = ${h4(sp)}`);
+    // SBRS/SBRC
+    const k = q['g3-skip'].code.match(/R16,0b([01]{8})\nLDI {2}R20,(\d+)\nSBR(S|C) R16,(\d)\nLDI {2}R20,(\d+)/);
+    const bit = k[1][7 - Number(k[4])];
+    eq('g3-skip', String(Number(bit === (k[3] === 'S' ? '1' : '0') ? k[2] : k[5]) + 1));
+    const pin = OC[q['g3-ocben'].prompt.match(/OC\d[ABC]/)[0]];
+    eq('g3-ocben', `DDR${pin[0]} |= (1<<${pin[1]});`);
+    const a = b(q['g3-adcsra'].code, 'ADCSRA');
+    const at = correct(q['g3-adcsra']).text;
+    assert.ok(a & 128 && at.includes('og starter') === !!(a & 64) && at.includes('slået til') === !!(a & 8) && at.endsWith(`/${2 ** (a & 7)}.`), `seed ${seed} adcsra`);
+    const bm = q['g3-bits'].code.match(/0b([01]{8});[^<]*<<(\d)[^<]*<<(\d)[^<]*<<(\d)/);
+    const bits = bm[1].split('');
+    bits[7 - bm[2]] = '1';
+    bits[7 - bm[3]] = '0';
+    bits[7 - bm[4]] = bits[7 - bm[4]] === '1' ? '0' : '1';
+    eq('g3-bits', '0b' + bits.join(''));
+    c = q['g3-heltal'].code;
+    if (/int p/.test(c)) eq('g3-heltal', 'p = 0');
+    else eq('g3-heltal', `z = ${Math.trunc(d(c, 'a') / d(c, 'b')) * d(c, 'c')}`);
+    // run the for loop with the declared type
+    const l = q['g3-loekke'].code.match(/unsigned (char|int) i;\nfor \(i = (\d+); i (<=|>=|<) (\d+); i(\+\+|--)\)/);
+    const mod = l[1] === 'char' ? 256 : 65536;
+    let i = Number(l[2]), count = 0;
+    const test1 = (x) => (l[3] === '<' ? x < l[4] : l[3] === '<=' ? x <= l[4] : x >= l[4]);
+    while (test1(i) && count < 70000) {
+      count++;
+      i = (i + (l[5] === '++' ? 1 : mod - 1)) % mod;
+    }
+    eq('g3-loekke', count >= 70000 ? 'Løkken stopper aldrig' : `${count} gange`);
+    // exactly one of the four things is wrong, and it is the one in the answer
+    c = q['g3-fejl'].code;
+    const int = Number(q['g3-fejl'].prompt.match(/INT(\d)/)[1]);
+    const bugs = [!/sei\(\);/.test(c) && 'sei()', b(c, 'EIMSK') !== 1 << int && 'EIMSK', !c.includes(`ISR(INT${int}_vect)`) && 'ISR', /DDRB\s*= 0x00/.test(c) && 'Port B'].filter(Boolean);
+    assert.strictEqual(bugs.length, 1, `seed ${seed} fejl`);
+    assert.ok(correct(q['g3-fejl']).text.startsWith(bugs[0]), `seed ${seed} fejl`);
+    assert.strictEqual((b(c, 'EICRA') >> (2 * int)) & 3, 2);
+    c = q['g3-baud'].code;
+    eq('g3-baud', `Cirka ${s3(fcpu(q['g3-baud']) / ((b(c, 'UCSR0A') & 2 ? 8 : 16) * (d(c, 'UBRR0') + 1)))} baud`);
+    const line = q['g3-linje'].prompt.match(/\*\*0 ([01]{8}) 1\*\*/)[1];
+    const byte = line.split('').reduce((s, x, j) => s + Number(x) * 2 ** j, 0);
+    eq('g3-linje', '0x' + byte.toString(16).toUpperCase().padStart(2, '0'));
+    const p = q['g3-sensor'].prompt;
+    const vr = Number(p.match(/\*\*[^*]*?([\d,]+) V\*\* som/)[1].replace(',', '.'));
+    const adc = p.match(/ADC-værdien er \*\*(\d+)/), tmp = p.match(/Temperaturen er \*\*(\d+)/);
+    eq('g3-sensor', adc ? `Cirka ${Math.round(((adc[1] * vr) / 1023) * 100)} °C` : `Cirka ${Math.round(((tmp[1] / 100) * 1023) / vr)}`);
+    eq('g3-pulser', String((d(q['g3-pulser'].code, 'TCNT0') + Number(q['g3-pulser'].prompt.match(/(\d+) pulser/)[1])) % 256));
+    const asc = q['g3-ascii'];
+    if (/char s\[\]/.test(asc.code)) eq('g3-ascii', `${Buffer.byteLength(asc.code.match(/"(.*)"/)[1]) + 1} byte`);
+    else if (/SendChar/.test(asc.code)) eq('g3-ascii', String(String(d(asc.code, 'x')).charCodeAt(0)));
+    else eq('g3-ascii', `x = ${asc.prompt.match(/\*\*(\d)\*\*/)[1]}`);
+    c = q['g3-fcpu'].code;
+    eq('g3-fcpu', `${F.num((Number(c.match(/_delay_ms\((\d+)/)[1]) * Number(c.match(/F_CPU (\d+)/)[1])) / fcpu(q['g3-fcpu']))} ms`);
+  }
+});

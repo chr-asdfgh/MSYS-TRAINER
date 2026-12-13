@@ -632,6 +632,19 @@ table.bittable tr.reset td { color: var(--muted); }
 .exam-choice { display: flex; gap: 10px; align-items: flex-start; flex: 1 1 220px; padding: 10px 14px; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; background: var(--panel); }
 .exam-choice.on { border-color: var(--accent); background: var(--accent-soft); }
 .exam-choice input { margin-top: 4px; accent-color: var(--accent); }
+.exam-answers { display: grid; gap: 6px; margin: 0 0 10px; }
+.exam-answers > div { display: flex; gap: 12px; align-items: baseline; padding: 8px 12px; border-radius: 8px; border-left: 4px solid var(--border); background: var(--panel-2); }
+.exam-answers > div > span { flex: 0 0 100px; font-size: 14px; color: var(--muted); }
+.exam-answers .mine { border-left-color: var(--bad); }
+.exam-answers .right { border-left-color: var(--ok); }
+.exam-after .why { margin-left: 0; }
+.exam-how { margin-top: 10px; }
+.exam-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.exam-filter button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.exam-q[hidden] { display: none; }
+.exam-try { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 12px 16px; margin: 0 0 10px; }
+.exam-try > div:first-child { flex: 1 1 260px; }
+.exam-try .actions { margin: 0; }
 .exam-choice > span { display: flex; flex-direction: column; gap: 2px; }
 
 /* ---------- clickable register names + pop-up (views/reglinks.js) ---------- */
