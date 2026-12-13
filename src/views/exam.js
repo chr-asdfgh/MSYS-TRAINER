@@ -94,9 +94,12 @@
     const mode = MODES[hasSet ? c : b] ? (hasSet ? c : b) : 'slut';
     if (!seed) return index(main);
     const key = `${setId}/${seed}/${mode}`;
-    if (!runs[key] || runs[key].submitted) runs[key] = { exam: TRAIN.exam.makeExam(seed, setId), mode, answers: {}, started: Date.now(), submitted: false, seconds: 0 };
+    if (!runs[key] || runs[key].submitted) runs[key] = { exam: TRAIN.exam.makeExam(seed, setId), mode, answers: {}, started: Date.now(), submitted: false, seconds: 0, pausedAt: null, pausedMs: 0 };
     render(main, runs[key]);
   }
+
+  // elapsed time in seconds, without the time spent on pause
+  const elapsed = (st) => ((st.pausedAt || Date.now()) - st.started - (st.pausedMs || 0)) / 1000;
 
   const revealed = (q, st) => st.submitted || (st.mode === 'straks' && st.answers[q.id] != null);
   const scoreOf = (st) => st.exam.questions.reduce((s, q) => s + (st.answers[q.id] != null && q.options[st.answers[q.id]].ok ? q.points : 0), 0);
@@ -150,14 +153,15 @@
       <div class="badges"><a href="#/eksamen" class="small">← Prøveeksamen</a><span class="badge">${esc(ex.setTitle)} · sæt ${ex.seed}</span><span class="badge">${esc(MODES[st.mode].title)}</span></div>
       <h1>Prøveeksamen: ${esc(title)}</h1>
       <div class="exam-bar panel">
-        <span><strong id="exam-time">${fmtTime(st.submitted ? st.seconds : (Date.now() - st.started) / 1000)}</strong> <span class="muted small">tid</span></span>
+        <span><strong id="exam-time">${fmtTime(st.submitted ? st.seconds : elapsed(st))}</strong> <span class="muted small">${st.pausedAt ? 'pause' : 'tid'}</span>${st.submitted ? '' : ` <button class="btn small" id="exam-pause" aria-pressed="${st.pausedAt ? 'true' : 'false'}">${st.pausedAt ? '▶ Fortsæt' : '⏸ Pause'}</button>`}</span>
         <span><strong id="exam-count">${answered}</strong> af ${ex.questions.length} besvaret</span>
         ${instant && !st.submitted ? `<span id="exam-running"><strong>${score}</strong> point indtil nu</span>` : ''}
         ${st.submitted ? `<span class="exam-score"><strong>${score} / ${ex.maxPoints} point</strong> (${Math.round((score / ex.maxPoints) * 100)} %)</span>` : `<button class="btn primary" id="exam-submit">${instant ? 'Afslut' : 'Aflever'}</button>`}
         <span class="exam-nav">${ex.questions.map((q) => `<a href="#/eksamen" data-jump="${q.n}" class="${navClass(q, st)}">${q.n}</a>`).join('')}</span>
       </div>
       ${st.submitted ? `<div class="result-banner ${score / ex.maxPoints >= 0.5 ? 'ok' : 'bad'}">Du fik ${score} af ${ex.maxPoints} point (${Math.round((score / ex.maxPoints) * 100)} %). Rigtige svar er grønne. Under hvert spørgsmål står løsningen.</div>` : ''}
-      <div id="exam-qs">${ex.questions.map((q) => questionHtml(q, st)).join('')}</div>
+      ${st.pausedAt ? '<div class="panel exam-paused"><h2>Pause</h2><p>Tiden står stille, og spørgsmålene er skjult. Tryk <strong>▶ Fortsæt</strong> for at gå videre.</p></div>' : ''}
+      <div id="exam-qs" ${st.pausedAt ? 'hidden' : ''}>${ex.questions.map((q) => questionHtml(q, st)).join('')}</div>
       <div class="actions">${st.submitted ? `<a class="btn primary" href="#/eksamen/${ex.set}/${TRAIN.rng.newSeed()}/${st.mode}">Nyt sæt (${esc(title)}) →</a><a class="btn" href="#/eksamen">Oversigt</a>` : `<button class="btn primary" id="exam-submit2">${instant ? 'Afslut' : 'Aflever'}</button>`}</div>`;
 
     const bindOptions = (root) =>
@@ -192,7 +196,7 @@
       const left = ex.questions.length - Object.keys(st.answers).length;
       if (left && !g.confirm(`Du mangler at svare på ${left} spørgsmål. ${instant ? 'Afslut' : 'Aflever'} alligevel?`)) return;
       st.submitted = true;
-      st.seconds = Math.round((Date.now() - st.started) / 1000);
+      st.seconds = Math.round(elapsed(st));
       store.set('examResults', [{ set: ex.set, mode: st.mode, seed: ex.seed, at: Date.now(), score: scoreOf(st), max: ex.maxPoints, seconds: st.seconds }].concat(results()).slice(0, 20));
       stopTick();
       render(main, st);
@@ -202,11 +206,21 @@
       const b = main.querySelector(id);
       if (b) b.addEventListener('click', submit);
     });
-    if (!st.submitted) {
+    const pauseBtn = main.querySelector('#exam-pause');
+    if (pauseBtn)
+      pauseBtn.addEventListener('click', () => {
+        if (st.pausedAt) {
+          st.pausedMs = (st.pausedMs || 0) + (Date.now() - st.pausedAt);
+          st.pausedAt = null;
+        } else st.pausedAt = Date.now();
+        stopTick();
+        render(main, st);
+      });
+    if (!st.submitted && !st.pausedAt) {
       tick = setInterval(() => {
         const el = document.getElementById('exam-time');
         if (!el) return stopTick();
-        el.textContent = fmtTime((Date.now() - st.started) / 1000);
+        el.textContent = fmtTime(elapsed(st));
       }, 1000);
     }
   }

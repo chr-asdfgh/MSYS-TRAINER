@@ -558,6 +558,15 @@ async function main() {
     await sleep(100);
     check(await evaluate("const st = APP.examView.runs['gen2/5151/slut']; return document.querySelector('.exam-score').textContent.includes(st.exam.maxPoints + ' / ' + st.exam.maxPoints)"), 'Genererede spørgsmål 2: alle rigtige giver fuldt point');
     await shotEach('gen2-q', '#q-3, #q-12, #q-16, #q-20');
+    await go('#/eksamen/t26/6161/slut');
+    await evaluate("document.getElementById('exam-pause').click();");
+    const tPause = await evaluate("return document.getElementById('exam-time').textContent");
+    await sleep(2200);
+    check(await evaluate("return document.getElementById('exam-time').textContent === '" + tPause + "' && document.getElementById('exam-qs').offsetParent === null && !!document.querySelector('.exam-paused') && document.getElementById('exam-pause').textContent.includes('Fortsæt')"), 'Prøveeksamen: Pause stopper tiden og skjuler spørgsmålene');
+    await shotView('exam-paused');
+    await evaluate("document.getElementById('exam-pause').click();");
+    await sleep(1300);
+    check(await evaluate("const st = APP.examView.runs['t26/6161/slut']; return st.pausedAt === null && st.pausedMs >= 2000 && document.getElementById('exam-qs').offsetParent !== null && document.getElementById('exam-time').textContent !== '" + tPause + "' && document.getElementById('exam-pause').textContent.includes('Pause')"), 'Prøveeksamen: Fortsæt starter tiden igen uden pausetiden');
     await go('#/eksamen/mixall/4040/straks');
     check(await evaluate("const st = APP.examView.runs['mixall/4040/straks']; return document.querySelectorAll('.exam-q').length === 22 && st.exam.questions.some(q => q.id.startsWith('g-') || q.id.startsWith('g2-')) && document.querySelector('h1').textContent.includes('alle sæt')"), 'Prøveeksamen: Blandet (alle sæt) har genererede spørgsmål med');
     await go('#/eksamen');
