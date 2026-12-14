@@ -33,6 +33,13 @@
   const FCPU = V.q('f_cpu', 'CPU-clock', 'Krystallets frekvens. Mega2560-boardet: 16 MHz.', 'Hz');
   const PRESC = { kind: 'presc', sym: 'N', name: 'Prescaler', desc: 'Deler f_cpu ned før timeren. Vælg "auto" for den mindste der passer.' };
   const timerMax = (ctx) => T.timerInfo(ctx.timer || 0).max;
+  // TOP depends on the PWM mode, not on the timer alone, so the text tells what to type (descFor: for the chosen timer)
+  const TOP = Object.assign(V.int('TOP', 'Tællerens top', '8 bit PWM = 255, 9 bit = 511, 10 bit = 1023; ellers tallet i OCRnA eller ICRn.', timerMax), {
+    descFor: (timer) =>
+      T.timerInfo(timer).bits === 16
+        ? `Skriv selv tallet. Det afhænger af mode: 8 bit PWM = 255, 9 bit = 511, 10 bit = 1023; ellers tallet i ICR${timer} eller OCR${timer}A.`
+        : `255 i mode 1 og 3; i mode 5 og 7 er det tallet i OCR${timer}A.`,
+  });
 
   // ---------- the formulas ----------
   // layout: what the right-hand side looks like (strings that are variable names become inputs).
@@ -158,7 +165,7 @@
         f: V.q('f_PWM', 'PWM-frekvens', 'Antal PWM-perioder pr. sekund.', 'Hz'),
         fcpu: FCPU,
         N: PRESC,
-        top: V.int('TOP', 'Tællerens top', '255 i 8-bit mode 3; ellers værdien i OCRnA eller ICRn.', timerMax),
+        top: TOP,
       },
       solve: {
         f: { rhs: '{fcpu} / ({N} · ({top} + 1))', fn: (v) => v.fcpu / (v.N * (v.top + 1)) },
@@ -185,7 +192,7 @@
         f: V.q('f_PWM', 'PWM-frekvens', 'Antal PWM-perioder pr. sekund.', 'Hz'),
         fcpu: FCPU,
         N: PRESC,
-        top: V.int('TOP', 'Tællerens top', '255 i 8-bit mode 1; ellers værdien i OCRnA eller ICRn.', timerMax),
+        top: TOP,
       },
       solve: {
         f: { rhs: '{fcpu} / (2 · {N} · ({top} + 1))', fn: (v) => v.fcpu / (2 * v.N * (v.top + 1)) },
@@ -212,7 +219,7 @@
       vars: {
         D: V.pct('D', 'Duty cycle', 'Høj-tid / periode, i procent.'),
         ocr: V.int('OCR', 'Compare-værdi', 'OCRnx for kanalen (A, B eller C).', timerMax),
-        top: V.int('TOP', 'Tællerens top', '255 i 8-bit mode; ellers OCRnA eller ICRn.', timerMax),
+        top: TOP,
       },
       solve: {
         D: { rhs: '{ocr} / {top}', fn: (v) => v.ocr / v.top },
@@ -239,7 +246,7 @@
       vars: {
         D: V.pct('D', 'Duty cycle', 'Høj-tid / periode, i procent.'),
         ocr: V.int('OCR', 'Compare-værdi', 'OCRnx for kanalen (A, B eller C).', timerMax),
-        top: V.int('TOP', 'Tællerens top', '255 i 8-bit mode; ellers OCRnA eller ICRn.', timerMax),
+        top: TOP,
       },
       solve: {
         D: { rhs: '1 − {ocr} / {top}', fn: (v) => 1 - v.ocr / v.top },

@@ -509,6 +509,9 @@ async function main() {
     await shotView('topbar-wide');
     await send('Emulation.clearDeviceMetricsOverride', {});
     await sleep(150);
+    await go('#/formler/duty-non');
+    check(await evaluate("const c = document.querySelector('[data-card=duty-non]'); const before = c.textContent.includes('1023'); const s = c.querySelector('[data-timer]'); s.value = '1'; s.dispatchEvent(new Event('change', { bubbles: true })); return !before && document.querySelector('[data-card=duty-non]').textContent.includes('10 bit = 1023')"), 'Formler: TOP-teksten viser 255, 511 og 1023, når en 16-bit timer vælges');
+    await shotEach('duty-top', '[data-card=duty-non]');
     console.log('Prøveeksamen');
     await go('#/eksamen');
     check(await evaluate("return document.querySelector('#exam-start') !== null && document.querySelector('[data-nav=exam]') !== null"), 'Prøveeksamen: oversigt med startknap og punkt i topmenuen');

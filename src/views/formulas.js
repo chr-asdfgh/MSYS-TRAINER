@@ -57,7 +57,7 @@
         return `<tr class="${isU ? 'is-unk' : ''}">
           <td>${can ? `<input type="radio" name="fx-u-${f.id}" value="${k}" ${isU ? 'checked' : ''} aria-label="Find ${esc(d.name)}">` : ''}</td>
           <td class="fx-vsym">${pretty(d.sym)}</td>
-          <td><strong>${esc(d.name)}</strong>${extra}${d.unit && d.kind !== 'pct' ? ` <span class="muted small">[${esc(d.unit)}]</span>` : ''}<div class="muted small">${pretty(d.desc)}</div></td>
+          <td><strong>${esc(d.name)}</strong>${extra}${d.unit && d.kind !== 'pct' ? ` <span class="muted small">[${esc(d.unit)}]</span>` : ''}<div class="muted small">${pretty(d.descFor ? d.descFor(st.timer) : d.desc)}</div></td>
         </tr>`;
       })
       .join('');

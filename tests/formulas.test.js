@@ -168,3 +168,11 @@ test('search finds formulas by words, symbols and topic', () => {
   assert.equal(FX.search('').length, FX.FORMULAS.length);
   assert.equal(FX.search('xyzzy').length, 0);
 });
+
+test('TOP: the text follows the chosen timer (1023 for 10 bit only on 16-bit timers)', () => {
+  for (const id of ['pwm-fast', 'pwm-phase', 'duty-non', 'duty-inv']) {
+    const top = FX.BY_ID[id].vars.top;
+    for (const n of [1, 3, 4, 5]) assert.ok(/255.*511.*1023/.test(top.descFor(n)) && top.descFor(n).includes('ICR' + n), id + ' ' + n);
+    for (const n of [0, 2]) assert.ok(!/1023|ICR/.test(top.descFor(n)) && top.descFor(n).includes('255'), id + ' ' + n);
+  }
+});
