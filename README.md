@@ -69,6 +69,7 @@ Hver simulator har eksempler fra noterne og quizzerne, inklusive typiske fejl so
 - **Formler**: skriv tal direkte ind i formlen og find den variabel, du mangler. Prescaler vælges automatisk.
 - **Cyklustæller** til assembly-delays.
 - **Register-hjælper** til TCCRnA/B.
+- **Aflæs register:** klik på bittene i et kontrolregister (timer, ADC, UART, eksterne interrupts) og se, hvad de betyder.
 - **Læs timerkode**: indsæt C-kode og få tid, frekvens eller duty.
 - **Programmør-lommeregner**: bin, hex, dec, oct, BCD og Gray, med flag.
 

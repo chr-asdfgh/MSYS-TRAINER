@@ -302,6 +302,17 @@ async function main() {
     check((await evaluate('return location.hash')) === '#/lommeregner/programmer' && !(await evaluate("return document.getElementById('sidebar').innerText.includes('Talsystemer (bin')")), 'Talsystemer er fjernet; gammelt link åbner programmør-lommeregneren');
     await go('#/lommeregner/registre');
     check((await evaluate(resultText)).includes('TCCR1B = (1<<WGM12)|(1<<CS11)|(1<<CS10);'), 'Register-hjælper: SPEC-eksemplet');
+    await evaluate("document.querySelector('.calc-switch a[href=\"#/lommeregner/aflaes\"]').click();");
+    await sleep(150);
+    const rrRow = (k) => "[...document.querySelectorAll('.rr-sum tr')].find(r => r.firstChild.textContent === '" + k + "').lastChild.textContent";
+    await evaluate("const i = document.getElementById('rr-TCCR1B'); i.value = 'TCCR1B = 0b00001011;'; i.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-reg=TCCR1A][data-bit=\"6\"]').click();");
+    check(await evaluate("return " + rrRow('Mode') + ".startsWith('4: CTC') && " + rrRow('Prescaler') + " === '64' && " + rrRow('Benet OC1A') + ".startsWith('01') && document.getElementById('rr-TCCR1A').value === '0b01000000'"), 'Aflæs register: timer 1, bits klikket og kodelinje sat ind');
+    await shotView('aflaes-timer');
+    await evaluate("const s = document.getElementById('rr-group'); s.value = 'adc'; s.dispatchEvent(new Event('change', { bubbles: true })); const i = document.getElementById('rr-ADMUX'); i.value = '0b01100101'; i.dispatchEvent(new Event('input', { bubbles: true }));");
+    check(await evaluate("return " + rrRow('Kanal') + ".startsWith('ADC5') && " + rrRow('Justering') + ".startsWith('venstre') && !/undefined/.test(document.querySelector('.custom-calc').textContent)"), 'Aflæs register: ADMUX');
+    await evaluate("const i = document.getElementById('rr-ADMUX'); i.value = '0b01'; i.value = 'xyz'; i.dispatchEvent(new Event('input', { bubbles: true }));");
+    check(await evaluate("return document.querySelector('[data-regbox=ADMUX] [data-err]').textContent.includes('8 bit')"), 'Aflæs register: forkert indtastning giver en besked');
+    await shotEach('aflaes-adc', '.custom-calc');
     await go('#/lommeregner/timerkode');
     const dec = await evaluate(resultText);
     check(dec.includes('CTC') && dec.includes('2 kHz') && dec.includes('1 kHz'), 'Læs timerkode: L14-eksemplet');

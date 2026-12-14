@@ -224,6 +224,17 @@
       );
     },
   });
+  // The other way round: bits in → meaning out (own UI, see views/regread.js)
+  CALCS.push({
+    slug: 'aflaes',
+    title: 'Aflæs register (bits → betydning)',
+    desc: 'Klik på bittene eller skriv værdien. Få at vide, hvad hver bit betyder: timere, ADC, UART og eksterne interrupts.',
+    custom: (el) => APP.regRead.mount(el),
+  });
+  // buttons between the two register pages
+  const SWITCH = [['registre', 'Vælg indstillinger → få bits'], ['aflaes', 'Indtast bits → få betydning']];
+  const switchHtml = (slug) =>
+    SWITCH.some(([s]) => s === slug) ? `<div class="actions calc-switch">${SWITCH.map(([s, t]) => `<a class="btn ${s === slug ? 'primary' : ''}" href="#/lommeregner/${s}" ${s === slug ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</div>` : '';
   function validCs(timer, cs) {
     const opts = clockOptions(timer);
     return opts.some((o) => String(o.v) === String(cs)) ? cs : String(opts[3] ? opts[3].v : opts[1].v);
@@ -332,6 +343,7 @@
       <div class="badges"><a href="#/lommeregnere" class="small">← Alle lommeregnere</a></div>
       <h1>${esc(c.title)}</h1>
       <p class="lead">${esc(c.desc)}</p>
+      ${switchHtml(c.slug)}
       <div class="custom-calc"></div>`;
       return c.custom(main.querySelector('.custom-calc'));
     }
@@ -340,6 +352,7 @@
       <div class="badges"><a href="#/lommeregnere" class="small">← Alle lommeregnere</a></div>
       <h1>${esc(c.title)}</h1>
       <p class="lead">${esc(c.desc)}</p>
+      ${switchHtml(c.slug)}
       <div class="calc">
         <form class="panel form" autocomplete="off" onsubmit="return false"></form>
         <div class="results" aria-live="polite"></div>
