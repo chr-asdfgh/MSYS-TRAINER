@@ -524,7 +524,19 @@ async function main() {
     await shot('exam-result');
     await shotEach('exam-q', '#q-1, #q-6, #q-16');
     await go('#/eksamen');
-    check(await evaluate("return document.querySelectorAll('input[name=set]').length === 7 && document.querySelectorAll('input[name=mode]').length === 2 && document.body.innerText.includes('216 point')"), 'Prøveeksamen: valg af sæt (F23, 2026, tre genererede, to blandede) og svar (efter aflevering / med det samme)');
+    check(await evaluate("return document.querySelectorAll('input[name=set]').length === 7 + Object.values(TRAIN.exam.SETS).filter(s => s.local).length && document.querySelectorAll('input[name=mode]').length === 2 && document.body.innerText.includes('216 point')"), 'Prøveeksamen: valg af sæt (F23, 2026, tre genererede, to blandede) og svar (efter aflevering / med det samme)');
+    // old exams in lokal/ (only on some computers)
+    const localIds = await evaluate("return Object.values(TRAIN.exam.SETS).filter(s => s.local).map(s => s.id)");
+    if (localIds.length) {
+      await shotEach('lokal-valg', '#exam-local');
+      for (const id of localIds) {
+        await go('#/eksamen/' + id + '/77/slut');
+        await evaluate("const st = APP.examView.runs['" + id + "/77/slut']; st.exam.questions.forEach((q, i) => { const k = q.options.findIndex(o => i === 0 ? !o.ok : o.ok); document.querySelector('#q-' + q.n + ' button.opt[data-i=\"' + k + '\"]').click(); }); document.getElementById('exam-submit').click();");
+        await sleep(100);
+        check(await evaluate("const ex = APP.examView.runs['" + id + "/77/slut'].exam; return document.querySelector('.exam-score').textContent.includes((ex.maxPoints - ex.questions[0].points) + ' / ' + ex.maxPoints) && document.querySelector('#q-1 .why.wrong') !== null && !/undefined/.test(document.getElementById('exam-qs').textContent)"), 'Lokalt sæt ' + id + ': ét forkert svar får forklaring, resten giver point');
+        await shotEach('lokal-' + id, '#q-1, #q-5, #q-7, #q-13, #q-17');
+      }
+    } else check(await evaluate("return document.getElementById('exam-local') === null"), 'Uden mappen lokal/: ingen gruppe med tidligere opgaver');
     await go('#/eksamen/gen/3131/slut');
     check(await evaluate("return document.querySelectorAll('.exam-q').length === 22 && document.querySelector('h1').textContent.includes('Genererede')"), 'Prøveeksamen: sættet Genererede spørgsmål vises');
     await evaluate("const st = APP.examView.runs['gen/3131/slut']; st.exam.questions.forEach(q => { const k = q.options.findIndex(o => o.ok); document.querySelector('#q-' + q.n + ' button.opt[data-i=\"' + k + '\"]').click(); }); document.getElementById('exam-submit').click();");

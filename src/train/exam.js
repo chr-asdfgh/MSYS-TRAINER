@@ -2321,7 +2321,17 @@
     return { seed, set: set.id, setTitle: set.title, questions, maxPoints: questions.reduce((s, q) => s + q.points, 0) };
   }
 
-  const api = { QUESTIONS, QUESTIONS_T26, QUESTIONS_GEN, QUESTIONS_GEN2, QUESTIONS_GEN3, SETS, makeExam };
+  // Old exams from the optional folder lokal/ (not in the repo). Fixed questions; only the order of the
+  // options depends on the seed. They are kept out of the mixed sets.
+  function addLocal(sets) {
+    for (const s of sets) {
+      const questions = s.questions.map((q) => ({ id: q.id, title: q.title, points: q.points, make: (rng) => Object.assign({}, q, { options: rng.shuffle(q.options.slice()) }) }));
+      SETS[s.id] = { id: s.id, title: s.title, desc: s.desc, local: true, questions };
+    }
+  }
+  if (!isNode && g.TRAIN.localExams) addLocal(g.TRAIN.localExams.sets);
+
+  const api = { QUESTIONS, QUESTIONS_T26, QUESTIONS_GEN, QUESTIONS_GEN2, QUESTIONS_GEN3, SETS, makeExam, addLocal };
   if (isNode) module.exports = api;
   else (g.TRAIN = g.TRAIN || {}).exam = api;
 })(this);

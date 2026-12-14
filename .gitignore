@@ -53,5 +53,8 @@ desktop.ini
 .env.*
 .claude/settings.local.json
 
+# --- Old exams: only on this computer, never in the repo ---
+lokal/
+
 # --- Private working notes (kept locally, not in the repo) ---
 mazidi-gennemgang.md

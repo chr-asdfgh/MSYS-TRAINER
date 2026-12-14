@@ -8,7 +8,7 @@
   const TRAIN = g.TRAIN;
   const { md, store } = APP;
   const esc = md.escapeHtml;
-  const LETTERS = 'ABCD';
+  const LETTERS = 'ABCDE';
   const MODES = {
     slut: { title: 'Svar efter aflevering', desc: 'Som til eksamen: du ser først svarene, når du afleverer.' },
     straks: { title: 'Svar med det samme', desc: 'Du ser rigtigt/forkert og løsningen, så snart du har valgt et svar.' },
@@ -21,6 +21,7 @@
   const prefs = () => {
     const p = Object.assign({ set: 'f23', mode: 'slut' }, store.get('examPrefs') || {});
     if (p.set === 'mixall') p.set = 'alle'; // the old "alle sæt", before set 3
+    if (!TRAIN.exam.SETS[p.set]) p.set = 'f23'; // a local set that is not on this computer
     return p;
   };
   const modeTitle = (m) => (MODES[m || 'slut'] || MODES.slut).title;
@@ -33,6 +34,7 @@
     const list = results();
     const p = prefs();
     const radio = (name, value, checked, title, desc) => `<label class="exam-choice ${checked ? 'on' : ''}"><input type="radio" name="${name}" value="${value}" ${checked ? 'checked' : ''}><span><strong>${esc(title)}</strong><span class="small muted">${esc(desc)}</span></span></label>`;
+    const local = Object.values(TRAIN.exam.SETS).filter((s) => s.local);
     main.innerHTML = `
       <h1>Prøveeksamen</h1>
       <p class="lead">22 multiple choice-spørgsmål med samme emner og point som et rigtigt eksamenssæt, men med nye tal hver gang.</p>
@@ -48,13 +50,16 @@
           ${radio('set', 'mix', p.set === 'mix', 'Blandet (F23 + 2026)', '22 spørgsmål fra de to eksamenslignende sæt, uden genererede')}
           ${radio('set', 'alle', p.set === 'alle', 'Blandet (alle sæt)', '22 spørgsmål fra F23, 2026 og alle tre sæt genererede spørgsmål')}
         </div>
+        ${local.length ? `<h3>Tidligere eksamensopgaver</h3>
+        <p class="small muted">De rigtige opgaver med de samme tal hver gang. Kun rækkefølgen af svarene skifter. De ligger kun på denne computer.</p>
+        <div class="exam-choices" id="exam-local">${local.map((s) => radio('set', s.id, p.set === s.id, s.title, s.desc)).join('')}</div>` : ''}
         <h3>Svar</h3>
         <div class="exam-choices">
           ${Object.entries(MODES).map(([k, m]) => radio('mode', k, p.mode === k, m.title, m.desc)).join('')}
         </div>
         <ul class="small muted">
           <li>Emner: timere (Normal, CTC, PWM), ADC, UART, interrupts, stack, porte, assembly-cyklusser, flag, talformater og C ↔ assembly.</li>
-          <li>Spørgsmålene er skrevet til appen og ligner eksamen. De er ikke kopier af de rigtige sæt.</li>
+          <li>Spørgsmålene ${local.length ? 'i de øverste sæt ' : ''}er skrevet til appen og ligner eksamen. De er ikke kopier af de rigtige sæt.</li>
           <li>Genererede spørgsmål er lavet af AI ud fra noterne og kan indeholde fejl. Giv besked, hvis et svar ser forkert ud.</li>
           <li>Lommeregneren (nederst til højre) kan bruges undervejs.</li>
         </ul>
@@ -166,7 +171,7 @@
           ${chosenWrong ? `<div class="mine"><span>Dit svar</span><div>${answer(a)}</div></div>` : ''}
           ${ok ? '' : `<div class="right"><span>Rigtigt svar</span><div>${answer(right)}</div></div>`}
         </div>
-        ${chosenWrong ? `<div class="why wrong"><strong>Derfor er ${LETTERS[a]} forkert:</strong> ${md.renderInline(chosenWrong.why || '')}</div>` : ''}
+        ${chosenWrong && chosenWrong.why ? `<div class="why wrong"><strong>Derfor er ${LETTERS[a]} forkert:</strong> ${md.renderInline(chosenWrong.why || '')}</div>` : ''}
         <div class="exam-how"><strong>Derfor er ${LETTERS[right]} rigtigt:</strong></div>
         <ol class="steps">${q.solution.map((s) => `<li>${md.renderInline(s)}</li>`).join('')}</ol>
         <a class="btn small" href="${q.link.href}">Øv det: ${esc(q.link.label)} →</a>

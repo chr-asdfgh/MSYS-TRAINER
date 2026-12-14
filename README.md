@@ -46,6 +46,8 @@ Nye, tilfældige opgaver hver gang. Bagefter vises hele mellemregningen.
 
 Der er også et sæt **Genererede spørgsmål**: 22 nye spørgsmålstyper om emner, som eksamenssættene ikke dækker (fx UBRR og baud-fejl, ADMUX, EICRB, SP efter CALL og interrupt-cyklusser). De er lavet af AI ud fra noterne. **Genererede spørgsmål 2** har 22 typer mere (fx hex og 2-komplement, mellemresultater i C, OUT eller STS, SBI/CBI, CLKPR, 16-bit registre, Fast PWM med ICR1, WGM-bits, ISR i assembly, UCSRnB og MUX5). **Genererede spørgsmål 3** har 22 typer, hvor man mest skal læse kode (fx ADC-kanal fra ADMUX og ADCSRB, WGM på Timer 1, blinkfrekvens, find fejlen, SBRS, bits på UART-linjen og forkert F_CPU). Du kan blande sættene: enten kun F23 + 2026 eller alle sæt.
 
+Ligger der en mappe `lokal/` med tidligere eksamensopgaver på computeren, kommer de som egne sæt på siden. Mappen er ikke med i repoet.
+
 Afleverede sæt gemmes med dine svar. Knappen **Se svar på tidligere forsøg** viser, hvad du svarede, hvad det rigtige svar var, og hvorfor.
 
 ### Simulering
