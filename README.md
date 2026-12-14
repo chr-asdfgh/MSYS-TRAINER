@@ -8,6 +8,10 @@ Alt kører i browseren. Der er ingen server, ingen login og ingen internetforbin
 
 > ⚠ **Der kan være fejl.** Appen er lavet af en studerende som et hjælpemiddel og er ikke officielt kursusmateriale. Noter, svar, formler og simulatorer kan indeholde fejl. Tjek altid med slides, hvis noget ser forkert ud, og **giv besked om fejl**, så programmet kan rettes (se [Fundet en fejl?](#fundet-en-fejl)).
 
+> 💻 **Vil du hellere have et program?** MSYS Trainer findes også som Windows-program, der kører helt offline i sit eget vindue uden browser: [**hent MSYS PROGRAM**](https://github.com/chr-asdfgh/MSYS-PROGRAM/releases/latest). Det er en selvstændig udgave, så nye ændringer her kommer ikke automatisk med.
+>
+> **Til eksamen:** At programmet kører offline, betyder ikke, at det automatisk er tilladt. Det gælder både browserudgaven og Windows-programmet. Tjek kursuskataloget, og kontakt din vejleder eller den kursusansvarlige først.
+
 ## Kom i gang
 
 **Uden installation**
